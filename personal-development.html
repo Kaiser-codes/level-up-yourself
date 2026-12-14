@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Level Up &ndash; Personal Development | LEVEL UP YOUR SELF</title>
+  <meta name="description" content="Level Up – Personal Development: Identifying strengths, areas for improvement, and achievable personal goals.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-logo" href="index.html">LEVEL UP YOUR SELF</a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle__icon" aria-hidden="true"></span>
+        <span class="nav-toggle__label">Menu</span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="index.html">Home</a></li>
+          <li><a class="site-nav__link" href="material-self.html">Discover Yourself</a></li>
+          <li><a class="site-nav__link" href="spiritual-self.html">Know Your Values</a></li>
+          <li><a class="site-nav__link" href="filipino-identity.html">Embrace Your Roots</a></li>
+          <li><a class="site-nav__link" href="meaning-of-life.html">Find Your Purpose</a></li>
+          <li><a class="site-nav__link" href="personal-development.html" aria-current="page">Level Up</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="page-header">
+      <div class="container">
+        <p class="eyebrow">Section 5 of 5</p>
+        <h1>Level Up &ndash; <span class="page-header__subtitle">Personal Development</span></h1>
+        <p class="page-header__topic"><strong>Topic:</strong> Identifying strengths, areas for improvement, and achievable personal goals.</p>
+        <div class="progress">
+          <p class="progress__text">Section 5 of 5</p>
+          <div class="progress__bar" role="presentation"><div class="progress__fill progress__fill--5"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" aria-labelledby="intro-heading">
+      <div class="container content-block">
+        <div class="section__header">
+          <h2 id="intro-heading">Introduction</h2>
+        </div>
+        <div class="placeholder">
+          <p class="placeholder__label">Placeholder</p>
+          <p>[Content team: add lesson-based introduction here.]</p>
+        </div>
+      </div>
+      <div class="container content-block">
+        <div class="section__header">
+          <h2 id="explanation-heading">About personal development</h2>
+        </div>
+        <div class="placeholder">
+          <p class="placeholder__label">Placeholder</p>
+          <p>[Content team: add short explanation of personal development from the lesson here.]</p>
+        </div>
+      </div>
+      <div class="container content-block">
+        <div class="section__header">
+          <h2 id="planner-heading">Self-improvement planner</h2>
+          <p>Fill in all three fields, then show your summary.</p>
+        </div>
+        <form class="card" id="planner-form" novalidate>
+          <p class="storage-note">This planner works only in your browser. When you press &ldquo;Show my summary&rdquo;, your entries are stored in this browser on this device only (never sent to a server). Use &ldquo;Clear my entries&rdquo; to remove them.</p>
+
+          <div class="form-field">
+            <label for="planner-strengths">My strengths</label>
+            <span class="form-hint" id="planner-strengths-hint">Write one strength per line.</span>
+            <textarea id="planner-strengths" name="strengths" rows="4" aria-describedby="planner-strengths-hint planner-strengths-error"></textarea>
+            <span class="field-error" id="planner-strengths-error"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="planner-improvements">Areas for improvement</label>
+            <span class="form-hint" id="planner-improvements-hint">Write one area per line.</span>
+            <textarea id="planner-improvements" name="improvements" rows="4" aria-describedby="planner-improvements-hint planner-improvements-error"></textarea>
+            <span class="field-error" id="planner-improvements-error"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="planner-goal">One achievable goal</label>
+            <span class="form-hint" id="planner-goal-hint">Make it specific and something you can realistically do.</span>
+            <input type="text" id="planner-goal" name="goal" aria-describedby="planner-goal-hint planner-goal-error">
+            <span class="field-error" id="planner-goal-error"></span>
+          </div>
+
+          <div class="button-row">
+            <button class="button" type="submit">Show my summary</button>
+            <button class="button button--secondary" type="button" id="planner-clear">Clear my entries</button>
+          </div>
+
+          <p class="feedback" id="planner-feedback" role="status" aria-live="polite"></p>
+          <div class="planner-summary" id="planner-summary" aria-live="polite"></div>
+        </form>
+      </div>
+
+    </section>
+
+    <nav class="section-pager" aria-label="Section navigation">
+      <div class="container section-pager__inner">
+        <a class="button button--secondary" href="meaning-of-life.html" rel="prev">&larr; Previous: Find Your Purpose</a>
+        <a href="index.html">All sections (homepage)</a>
+        
+      </div>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>
+        <p><strong>LEVEL UP YOUR SELF</strong></p>
+        <p>Understanding the Self (GE 1) &ndash; final examination project</p>
+      </div>
+      <p class="site-footer__note">Starter version: lesson content and final visual design are placeholders for the content and design teams.</p>
+      <p><a href="index.html">Back to homepage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

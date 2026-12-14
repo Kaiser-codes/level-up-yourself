@@ -1,0 +1,16 @@
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local server / misc
+*.log
+
+# Project lead's implementation brief (kept local, not tracked)
+PROJECT.md
