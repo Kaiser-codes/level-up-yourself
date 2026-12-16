@@ -116,7 +116,21 @@
 
           <div class="inventory-layout">
             <div class="inventory-shelf">
-              <h3 class="activity-subheading">1. Choose items to equip</h3>
+              <div class="gender-selector-block">
+                <h3 class="activity-subheading">1. Choose your character</h3>
+                <div class="gender-toggle" id="material-gender-toggle" role="group" aria-label="Character gender">
+                  <button type="button" class="gender-btn is-selected" data-gender="boy" aria-pressed="true">
+                    <span class="gender-btn__icon" aria-hidden="true">🧑</span>
+                    <span class="gender-btn__label">Boy</span>
+                  </button>
+                  <button type="button" class="gender-btn" data-gender="girl" aria-pressed="false">
+                    <span class="gender-btn__icon" aria-hidden="true">👧</span>
+                    <span class="gender-btn__label">Girl</span>
+                  </button>
+                </div>
+              </div>
+
+              <h3 class="activity-subheading">2. Choose items to equip</h3>
               <div class="item-grid" id="material-item-shelf" role="group" aria-label="Available possessions"></div>
 
               <form class="custom-item-form" id="material-custom-form" novalidate>
@@ -130,8 +144,28 @@
             </div>
 
             <div class="inventory-pack">
+              <div class="avatar-preview-card" id="material-avatar-card">
+                <div class="avatar-preview-card__head">
+                  <h3 class="activity-subheading">Pixel Avatar Preview</h3>
+                  <div class="avatar-preview-card__actions">
+                    <span class="avatar-gender-badge" id="material-avatar-gender-badge">Boy</span>
+                    <button type="button" class="avatar-download-btn" id="material-avatar-download" title="Download your pixel avatar as PNG">Save PNG</button>
+                  </div>
+                </div>
+                <div class="avatar-preview-card__body">
+                  <div class="avatar-stage" id="material-avatar-stage">
+                    <canvas class="avatar-stage__canvas" id="material-avatar-canvas" width="192" height="192" role="img" aria-label="Your customized pixel avatar"></canvas>
+                  </div>
+                  <div class="avatar-meta">
+                    <p class="avatar-meta__status" id="material-avatar-status">Select predefined items to customize your pixel avatar.</p>
+                    <div class="avatar-equipped-list" id="material-avatar-equipped" aria-label="Equipped avatar items"></div>
+                    <p class="avatar-meta__note" id="material-avatar-note" hidden></p>
+                  </div>
+                </div>
+              </div>
+
               <div class="inventory-pack__head">
-                <h3 class="activity-subheading">2. Your Life Backpack</h3>
+                <h3 class="activity-subheading">3. Your Life Backpack</h3>
                 <span class="slot-counter" id="material-slot-count">0 / 5 slots</span>
               </div>
 
