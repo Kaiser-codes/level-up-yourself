@@ -96,86 +96,83 @@
       
         </div>
         <div class="layout-block layout-block--portal" id="level-up-portal-section">
-          <div class="portal-stage">
-            <div class="portal-meadow" id="portal-gate">
-              <div class="portal-meadow__sky" aria-hidden="true">
-                <span class="portal-firefly portal-firefly--1"></span>
-                <span class="portal-firefly portal-firefly--2"></span>
-                <span class="portal-firefly portal-firefly--3"></span>
-                <span class="portal-firefly portal-firefly--4"></span>
-                <span class="portal-firefly portal-firefly--5"></span>
-                <span class="portal-firefly portal-firefly--6"></span>
-              </div>
-
-              <button type="button" class="portal-enter-banner" id="portal-enter-btn" aria-expanded="false" aria-controls="planner-block">ENTER THE PORTAL</button>
-
-              <button type="button" class="portal-meadow__trigger" id="portal-trigger-img" aria-label="Enter the Level Up portal to go to the activity">
-                <span class="portal-gate__aura" aria-hidden="true"></span>
-                <img class="portal-meadow__img" src="assets/images/portal.png" alt="Enchanted pixel-art stone portal glowing in a field of grass" width="560" height="535">
-              </button>
-
-              <div class="portal-meadow__grass" aria-hidden="true">
-                <svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" focusable="false">
-                  <!-- Distant rolling meadow hills -->
-                  <rect x="0" y="64" width="1200" height="116" fill="#183A2C"/>
-                  <rect x="0" y="54" width="280" height="14" fill="#183A2C"/>
-                  <rect x="60" y="46" width="140" height="10" fill="#183A2C"/>
-                  <rect x="880" y="50" width="320" height="16" fill="#183A2C"/>
-                  <rect x="960" y="40" width="170" height="12" fill="#183A2C"/>
-                  <!-- Mid meadow layer -->
-                  <rect x="0" y="84" width="1200" height="96" fill="#1E4D35"/>
-                  <rect x="180" y="76" width="260" height="10" fill="#1E4D35"/>
-                  <rect x="740" y="74" width="290" height="12" fill="#1E4D35"/>
-                  <!-- Lush foreground grass terraces -->
-                  <rect x="0" y="106" width="1200" height="22" fill="#316949"/>
-                  <rect x="0" y="128" width="1200" height="24" fill="#26593D"/>
-                  <rect x="0" y="152" width="1200" height="28" fill="#183A2C"/>
-                  <!-- Grass blade highlights -->
-                  <g fill="#4A8261">
-                    <rect x="30" y="100" width="24" height="6"/>
-                    <rect x="140" y="98" width="32" height="8"/>
-                    <rect x="290" y="101" width="26" height="5"/>
-                    <rect x="440" y="99" width="28" height="7"/>
-                    <rect x="730" y="99" width="28" height="7"/>
-                    <rect x="870" y="100" width="34" height="6"/>
-                    <rect x="1030" y="98" width="28" height="8"/>
-                    <rect x="1130" y="101" width="24" height="5"/>
-                  </g>
-                  <g fill="#99D4AD">
-                    <rect x="52" y="114" width="18" height="3"/>
-                    <rect x="196" y="120" width="22" height="3"/>
-                    <rect x="348" y="112" width="16" height="3"/>
-                    <rect x="520" y="136" width="26" height="3"/>
-                    <rect x="650" y="138" width="24" height="3"/>
-                    <rect x="812" y="114" width="20" height="3"/>
-                    <rect x="960" y="122" width="22" height="3"/>
-                    <rect x="1090" y="113" width="18" height="3"/>
-                  </g>
-                  <!-- Enchanted pixel wildflowers & glowing buds -->
-                  <rect x="96" y="116" width="6" height="6" fill="#FFE081"/>
-                  <rect x="242" y="134" width="6" height="6" fill="#63C5FF"/>
-                  <rect x="378" y="124" width="6" height="6" fill="#C4A1FF"/>
-                  <rect x="468" y="142" width="6" height="6" fill="#FFE081"/>
-                  <rect x="726" y="140" width="6" height="6" fill="#63C5FF"/>
-                  <rect x="838" y="126" width="6" height="6" fill="#FFE081"/>
-                  <rect x="994" y="134" width="6" height="6" fill="#C4A1FF"/>
-                  <rect x="1114" y="118" width="6" height="6" fill="#63C5FF"/>
-                </svg>
-              </div>
+          <div class="portal-meadow" id="portal-gate">
+            <div class="portal-meadow__sky" aria-hidden="true">
+              <span class="portal-firefly portal-firefly--1"></span>
+              <span class="portal-firefly portal-firefly--2"></span>
+              <span class="portal-firefly portal-firefly--3"></span>
+              <span class="portal-firefly portal-firefly--4"></span>
+              <span class="portal-firefly portal-firefly--5"></span>
+              <span class="portal-firefly portal-firefly--6"></span>
             </div>
 
-            <aside class="card portal-guide" aria-labelledby="portal-guide-heading">
+            <button type="button" class="portal-enter-banner" id="portal-enter-btn" aria-expanded="false" aria-controls="planner-block">ENTER THE PORTAL</button>
+
+            <button type="button" class="portal-meadow__trigger" id="portal-trigger-img" aria-label="Enter the Level Up portal to go to the activity">
+              <span class="portal-gate__aura" aria-hidden="true"></span>
+              <img class="portal-meadow__img" src="assets/images/portal.png" alt="Enchanted pixel-art stone portal glowing in a field of grass" width="560" height="535">
+            </button>
+
+            <aside class="portal-guide" aria-labelledby="portal-guide-heading">
               <p class="eyebrow">Traveler&rsquo;s Guide</p>
               <h2 id="portal-guide-heading">Why Enter the Portal?</h2>
-              <p>Crossing the Castle Keep threshold turns everything you learned about yourself into a real plan for growth.</p>
-              <ul class="lesson-list">
-                <li><strong>Claim your Buffs:</strong> Recognize the strengths you already carry into every challenge.</li>
-                <li><strong>Spot your Training Quests:</strong> Name habits or skills you want to improve without judgment.</li>
-                <li><strong>Set one Main Quest:</strong> Turn a realistic goal into small, checkable steps that earn XP.</li>
-                <li><strong>Forge your Character Card:</strong> Walk away with a personal Level Up sheet saved privately in your browser.</li>
+              <p>Cross the threshold to turn what you learned into a personal plan:</p>
+              <ul class="portal-guide__list">
+                <li><strong>Buffs:</strong> Claim your core strengths.</li>
+                <li><strong>Training Quests:</strong> Spot habits to improve.</li>
+                <li><strong>Main Quest:</strong> Set one goal &amp; earn XP.</li>
+                <li><strong>Character Card:</strong> Forge your Level Up sheet.</li>
               </ul>
-              <p class="portal-guide__cta">Press <strong>ENTER THE PORTAL</strong> or click the glowing archway to begin.</p>
             </aside>
+
+            <div class="portal-meadow__grass" aria-hidden="true">
+              <svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" focusable="false">
+                <!-- Distant rolling meadow hills -->
+                <rect x="0" y="64" width="1200" height="116" fill="#183A2C"/>
+                <rect x="0" y="54" width="280" height="14" fill="#183A2C"/>
+                <rect x="60" y="46" width="140" height="10" fill="#183A2C"/>
+                <rect x="880" y="50" width="320" height="16" fill="#183A2C"/>
+                <rect x="960" y="40" width="170" height="12" fill="#183A2C"/>
+                <!-- Mid meadow layer -->
+                <rect x="0" y="84" width="1200" height="96" fill="#1E4D35"/>
+                <rect x="180" y="76" width="260" height="10" fill="#1E4D35"/>
+                <rect x="740" y="74" width="290" height="12" fill="#1E4D35"/>
+                <!-- Lush foreground grass terraces -->
+                <rect x="0" y="106" width="1200" height="22" fill="#316949"/>
+                <rect x="0" y="128" width="1200" height="24" fill="#26593D"/>
+                <rect x="0" y="152" width="1200" height="28" fill="#183A2C"/>
+                <!-- Grass blade highlights -->
+                <g fill="#4A8261">
+                  <rect x="30" y="100" width="24" height="6"/>
+                  <rect x="140" y="98" width="32" height="8"/>
+                  <rect x="290" y="101" width="26" height="5"/>
+                  <rect x="440" y="99" width="28" height="7"/>
+                  <rect x="730" y="99" width="28" height="7"/>
+                  <rect x="870" y="100" width="34" height="6"/>
+                  <rect x="1030" y="98" width="28" height="8"/>
+                  <rect x="1130" y="101" width="24" height="5"/>
+                </g>
+                <g fill="#99D4AD">
+                  <rect x="52" y="114" width="18" height="3"/>
+                  <rect x="196" y="120" width="22" height="3"/>
+                  <rect x="348" y="112" width="16" height="3"/>
+                  <rect x="520" y="136" width="26" height="3"/>
+                  <rect x="650" y="138" width="24" height="3"/>
+                  <rect x="812" y="114" width="20" height="3"/>
+                  <rect x="960" y="122" width="22" height="3"/>
+                  <rect x="1090" y="113" width="18" height="3"/>
+                </g>
+                <!-- Enchanted pixel wildflowers & glowing buds -->
+                <rect x="96" y="116" width="6" height="6" fill="#FFE081"/>
+                <rect x="242" y="134" width="6" height="6" fill="#63C5FF"/>
+                <rect x="378" y="124" width="6" height="6" fill="#C4A1FF"/>
+                <rect x="468" y="142" width="6" height="6" fill="#FFE081"/>
+                <rect x="726" y="140" width="6" height="6" fill="#63C5FF"/>
+                <rect x="838" y="126" width="6" height="6" fill="#FFE081"/>
+                <rect x="994" y="134" width="6" height="6" fill="#C4A1FF"/>
+                <rect x="1114" y="118" width="6" height="6" fill="#63C5FF"/>
+              </svg>
+            </div>
           </div>
         </div>
         <div class="layout-block layout-block--planner" id="planner-block">
