@@ -456,9 +456,18 @@
   }));
 
   const clouds = [
-    { baseX: 18, y: 48, w: 34, speed: 0.14 },
-    { baseX: 112, y: 38, w: 40, speed: 0.1 },
-    { baseX: 245, y: 54, w: 30, speed: 0.18 }
+    // Far high-altitude wisps
+    { baseX: 12, y: 26, w: 36, h: 10, speed: 0.06, layer: 0, puffs: [[0, 4, 36, 4], [8, 1, 18, 4], [14, -1, 8, 2]] },
+    { baseX: 168, y: 22, w: 42, h: 10, speed: 0.05, layer: 0, puffs: [[0, 4, 42, 4], [10, 1, 22, 4], [18, -2, 10, 3]] },
+    // Mid-layer billowing cumulus clouds (inspired by palette refs)
+    { baseX: 34, y: 52, w: 54, h: 20, speed: 0.11, layer: 1, puffs: [[0, 6, 54, 6], [6, 0, 40, 7], [14, -6, 24, 7], [20, -10, 12, 5], [34, -2, 14, 6]] },
+    { baseX: 136, y: 42, w: 62, h: 24, speed: 0.09, layer: 1, puffs: [[0, 6, 62, 6], [8, 0, 46, 7], [18, -8, 26, 9], [24, -14, 14, 7], [40, -3, 16, 6]] },
+    { baseX: 244, y: 54, w: 48, h: 18, speed: 0.13, layer: 1, puffs: [[0, 5, 48, 6], [6, 0, 34, 6], [14, -6, 20, 7], [20, -9, 10, 4]] },
+    // Near lower drifting clouds & horizon bank puffs
+    { baseX: -10, y: 74, w: 46, h: 14, speed: 0.17, layer: 2, puffs: [[0, 4, 46, 5], [8, -1, 28, 6], [16, -4, 14, 4]] },
+    { baseX: 98, y: 68, w: 38, h: 12, speed: 0.19, layer: 2, puffs: [[0, 4, 38, 4], [6, 0, 24, 5], [12, -3, 12, 3]] },
+    { baseX: 208, y: 76, w: 52, h: 15, speed: 0.15, layer: 2, puffs: [[0, 4, 52, 5], [10, -1, 32, 6], [18, -5, 16, 5]] },
+    { baseX: 292, y: 64, w: 34, h: 12, speed: 0.21, layer: 2, puffs: [[0, 4, 34, 4], [6, 0, 22, 5], [12, -3, 10, 3]] }
   ];
 
   const chimneys = [
@@ -488,40 +497,123 @@
 
   function lerp(a, b, t) { return a + (b - a) * t; }
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-  function lerpRgb(c1, c2, t) {
-    return `rgb(${Math.round(lerp(c1[0], c2[0], t))},${Math.round(lerp(c1[1], c2[1], t))},${Math.round(lerp(c1[2], c2[2], t))})`;
+  function lerpRgbArr(c1, c2, t) {
+    return [
+      Math.round(lerp(c1[0], c2[0], t)),
+      Math.round(lerp(c1[1], c2[1], t)),
+      Math.round(lerp(c1[2], c2[2], t))
+    ];
+  }
+  function rgbStr(c, a) {
+    return a === undefined ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  }
+  function lerpPalette(p1, p2, t) {
+    return p1.map((c, i) => lerpRgbArr(c, p2[i], t));
+  }
+
+  // Palettes extracted from assets/color pallet/ reference images
+  const SKY_PALETTES = {
+    night: [
+      [10, 22, 66],    // #0A1642 deep midnight navy
+      [17, 34, 94],    // #11225E royal night
+      [27, 51, 122],   // #1B337A indigo night
+      [36, 66, 143],   // #24428F twilight blue
+      [46, 78, 158]    // #2E4E9E soft night horizon
+    ],
+    dawn: [
+      [100, 43, 94],   // #642B5E deep plum
+      [168, 50, 92],   // #A8325C berry rose
+      [232, 92, 74],   // #E85C4A vivid coral
+      [248, 155, 98],  // #F89B62 warm peach
+      [255, 226, 150]  // #FFE296 butter-gold horizon
+    ],
+    noon: [
+      [0, 136, 242],   // #0088F2 vivid azure
+      [24, 168, 250],  // #18A8FA bright sky blue
+      [75, 200, 255],  // #4BC8FF airy cyan
+      [126, 218, 255], // #7EDAFF soft sky
+      [174, 236, 255]  // #AEECFF pale horizon cyan
+    ],
+    dusk: [
+      [70, 98, 214],   // #4662D6 periwinkle cobalt
+      [107, 80, 196],  // #6B50C4 twilight violet
+      [154, 47, 138],  // #9A2F8A sunset magenta
+      [224, 74, 110],  // #E04A6E coral pink
+      [255, 157, 92]   // #FF9D5C apricot glow
+    ]
+  };
+
+  const CLOUD_PALETTES = {
+    night: { hi: [46, 76, 152], mid: [30, 54, 124], low: [18, 34, 88] },
+    dawn:  { hi: [255, 232, 168], mid: [240, 124, 96], low: [130, 42, 86] },
+    noon:  { hi: [255, 252, 248], mid: [204, 232, 255], low: [122, 184, 246] },
+    dusk:  { hi: [255, 224, 138], mid: [252, 146, 108], low: [116, 38, 114] }
+  };
+
+  function lerpCloudPalette(c1, c2, t) {
+    return {
+      hi: lerpRgbArr(c1.hi, c2.hi, t),
+      mid: lerpRgbArr(c1.mid, c2.mid, t),
+      low: lerpRgbArr(c1.low, c2.low, t)
+    };
   }
 
   function getCycleState(mins) {
     const h = mins / 60;
-    const nightTop = [14, 13, 28], nightBot = [30, 26, 54];
-    const dawnTop = [58, 42, 92], dawnBot = [212, 126, 98];
-    const noonTop = [52, 108, 178], noonBot = [132, 198, 224];
-    const duskTop = [46, 32, 82], duskBot = [208, 114, 78];
-
-    if (h < 5) return { top: lerpRgb(nightTop, nightTop, 0), bot: lerpRgb(nightBot, nightBot, 0), starAlpha: 1, glow: 1, shade: 0.48, phase: 'NIGHT' };
+    if (h < 5) {
+      return { bands: SKY_PALETTES.night, cloud: CLOUD_PALETTES.night, starAlpha: 1, glow: 1, shade: 0.44, phase: 'NIGHT' };
+    }
     if (h < 7.5) {
       const t = (h - 5) / 2.5;
-      return { top: lerpRgb(nightTop, dawnTop, t), bot: lerpRgb(nightBot, dawnBot, t), starAlpha: 1 - t, glow: 1 - t * 0.5, shade: lerp(0.48, 0.14, t), phase: 'DAWN' };
+      return { bands: lerpPalette(SKY_PALETTES.night, SKY_PALETTES.dawn, t), cloud: lerpCloudPalette(CLOUD_PALETTES.night, CLOUD_PALETTES.dawn, t), starAlpha: 1 - t, glow: 1 - t * 0.55, shade: lerp(0.44, 0.12, t), phase: 'DAWN' };
     }
     if (h < 10.5) {
       const t = (h - 7.5) / 3;
-      return { top: lerpRgb(dawnTop, noonTop, t), bot: lerpRgb(dawnBot, noonBot, t), starAlpha: 0, glow: 0.15 * (1 - t), shade: lerp(0.14, 0, t), phase: 'MORNING' };
+      return { bands: lerpPalette(SKY_PALETTES.dawn, SKY_PALETTES.noon, t), cloud: lerpCloudPalette(CLOUD_PALETTES.dawn, CLOUD_PALETTES.noon, t), starAlpha: 0, glow: 0.14 * (1 - t), shade: lerp(0.12, 0, t), phase: 'MORNING' };
     }
-    if (h < 14) return { top: lerpRgb(noonTop, noonTop, 0), bot: lerpRgb(noonBot, noonBot, 0), starAlpha: 0, glow: 0, shade: 0, phase: 'NOON' };
+    if (h < 14.5) {
+      return { bands: SKY_PALETTES.noon, cloud: CLOUD_PALETTES.noon, starAlpha: 0, glow: 0, shade: 0, phase: 'NOON' };
+    }
     if (h < 16.5) {
-      const t = (h - 14) / 2.5;
-      return { top: lerpRgb(noonTop, noonTop, 0), bot: lerpRgb(noonBot, noonBot, 0), starAlpha: 0, glow: t * 0.12, shade: t * 0.04, phase: 'AFTERNOON' };
+      const t = (h - 14.5) / 2;
+      return { bands: lerpPalette(SKY_PALETTES.noon, SKY_PALETTES.dusk, t * 0.28), cloud: lerpCloudPalette(CLOUD_PALETTES.noon, CLOUD_PALETTES.dusk, t * 0.28), starAlpha: 0, glow: t * 0.12, shade: t * 0.04, phase: 'AFTERNOON' };
     }
-    if (h < 19.5) {
-      const t = (h - 16.5) / 3;
-      return { top: lerpRgb(noonTop, duskTop, t), bot: lerpRgb(noonBot, duskBot, t), starAlpha: t * 0.65, glow: 0.12 + t * 0.78, shade: lerp(0.04, 0.24, t), phase: 'GOLDEN HOUR' };
+    if (h < 19.2) {
+      const t = (h - 16.5) / 2.7;
+      return { bands: lerpPalette(lerpPalette(SKY_PALETTES.noon, SKY_PALETTES.dusk, 0.28), SKY_PALETTES.dusk, t), cloud: lerpCloudPalette(lerpCloudPalette(CLOUD_PALETTES.noon, CLOUD_PALETTES.dusk, 0.28), CLOUD_PALETTES.dusk, t), starAlpha: t * 0.55, glow: 0.12 + t * 0.72, shade: lerp(0.04, 0.22, t), phase: 'GOLDEN HOUR' };
     }
     if (h < 21.5) {
-      const t = (h - 19.5) / 2;
-      return { top: lerpRgb(duskTop, nightTop, t), bot: lerpRgb(duskBot, nightBot, t), starAlpha: 0.65 + t * 0.35, glow: 0.9 + t * 0.1, shade: lerp(0.24, 0.48, t), phase: 'TWILIGHT' };
+      const t = (h - 19.2) / 2.3;
+      return { bands: lerpPalette(SKY_PALETTES.dusk, SKY_PALETTES.night, t), cloud: lerpCloudPalette(CLOUD_PALETTES.dusk, CLOUD_PALETTES.night, t), starAlpha: 0.55 + t * 0.45, glow: 0.84 + t * 0.16, shade: lerp(0.22, 0.44, t), phase: 'TWILIGHT' };
     }
-    return { top: lerpRgb(nightTop, nightTop, 0), bot: lerpRgb(nightBot, nightBot, 0), starAlpha: 1, glow: 1, shade: 0.48, phase: 'NIGHT' };
+    return { bands: SKY_PALETTES.night, cloud: CLOUD_PALETTES.night, starAlpha: 1, glow: 1, shade: 0.44, phase: 'NIGHT' };
+  }
+
+  // Pixelated horizontal banded sky with retro checkerboard Bayer dithering between bands
+  function drawPixelatedSky(ctx, bands) {
+    const numBands = bands.length;
+    const bandH = Math.ceil(H / numBands);
+    for (let i = 0; i < numBands; i++) {
+      const y0 = i * bandH;
+      ctx.fillStyle = rgbStr(bands[i]);
+      ctx.fillRect(0, y0, W, bandH + 1);
+
+      // Pixelated dithered transition strip into the next band below
+      if (i < numBands - 1) {
+        const nextCol = rgbStr(bands[i + 1]);
+        const seamY = y0 + bandH;
+        ctx.fillStyle = nextCol;
+        // Row -6: sparse 4px pixel dots
+        for (let x = 0; x < W; x += 4) ctx.fillRect(x, seamY - 6, 2, 2);
+        // Row -4: 2px checkerboard dither
+        for (let x = 2; x < W; x += 4) ctx.fillRect(x, seamY - 4, 2, 2);
+        for (let x = 0; x < W; x += 4) ctx.fillRect(x, seamY - 2, 2, 2);
+        // Row 0..2: inverse dither of upper color into lower band
+        ctx.fillStyle = rgbStr(bands[i]);
+        for (let x = 2; x < W; x += 4) ctx.fillRect(x, seamY, 2, 2);
+        for (let x = 0; x < W; x += 4) ctx.fillRect(x, seamY + 2, 2, 1);
+      }
+    }
   }
 
   // Interactive building hotspots & floating tooltip card
@@ -702,12 +794,12 @@
     });
   }
 
-  function drawWarmLightPool(ctx, x, y, radius, alpha, innerColor) {
+  function drawWarmLightPool(ctx, x, y, radius, alpha) {
     if (alpha <= 0.01) return;
     const g = ctx.createRadialGradient(x, y, 0.5, x, y, radius);
-    g.addColorStop(0, innerColor || `rgba(255, 236, 158, ${(alpha * 0.95).toFixed(3)})`);
-    g.addColorStop(0.42, `rgba(255, 206, 102, ${(alpha * 0.45).toFixed(3)})`);
-    g.addColorStop(1, 'rgba(255, 180, 75, 0)');
+    g.addColorStop(0, `rgba(255, 210, 122, ${(alpha * 0.78).toFixed(3)})`);
+    g.addColorStop(0.45, `rgba(242, 168, 82, ${(alpha * 0.34).toFixed(3)})`);
+    g.addColorStop(1, 'rgba(220, 130, 56, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -718,35 +810,35 @@
     const timeMinutes = getTimeOfDay();
     const sky = getCycleState(timeMinutes);
 
-    // === 1. SKY CANVAS (Z-0) ===
-    const grad = sCtx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, sky.top);
-    grad.addColorStop(1, sky.bot);
-    sCtx.fillStyle = grad;
-    sCtx.fillRect(0, 0, W, H);
+    // === 1. PIXELATED PALETTE SKY CANVAS (Z-0) ===
+    drawPixelatedSky(sCtx, sky.bands);
 
-    // Subtle atmospheric horizon glow during golden hour & dawn
-    if (sky.glow > 0.15 && sky.glow < 0.96) {
-      const bandAlpha = Math.sin(sky.glow * Math.PI) * 0.24;
-      const hGrad = sCtx.createLinearGradient(0, H * 0.55, 0, H);
-      hGrad.addColorStop(0, 'rgba(255, 198, 125, 0)');
-      hGrad.addColorStop(0.6, `rgba(255, 178, 110, ${bandAlpha.toFixed(2)})`);
-      hGrad.addColorStop(1, 'rgba(255, 140, 100, 0)');
-      sCtx.fillStyle = hGrad;
-      sCtx.fillRect(0, H * 0.55, W, H * 0.45);
-    }
-
-    // Twinkling Stars (purely a function of totalMinutes so reversal reverses twinkle)
+    // Twinkling Stars + periodic diagonal pixel shooting star at night
     if (sky.starAlpha > 0.05) {
       stars.forEach((s) => {
         const twinkle = 0.4 + 0.6 * Math.sin(totalMinutes * 0.28 + s.phase);
-        sCtx.fillStyle = `rgba(255, 244, 214, ${(sky.starAlpha * twinkle).toFixed(2)})`;
+        sCtx.fillStyle = `rgba(255, 246, 222, ${(sky.starAlpha * twinkle).toFixed(2)})`;
         sCtx.fillRect(s.x, s.y, 1, 1);
-        if (twinkle > 0.88) {
+        if (twinkle > 0.86) {
           sCtx.fillRect(s.x - 1, s.y, 3, 1);
           sCtx.fillRect(s.x, s.y - 1, 1, 3);
         }
       });
+
+      // Deterministic diagonal pixel shooting star (inspired by night palette ref)
+      const shootPhase = posMod(totalMinutes * 0.35, 24);
+      if (shootPhase < 2.2) {
+        const prog = shootPhase / 2.2;
+        const sx = Math.round(215 - prog * 78);
+        const sy = Math.round(8 + prog * 28);
+        const sAlpha = Math.sin(prog * Math.PI) * sky.starAlpha;
+        sCtx.fillStyle = `rgba(255, 250, 232, ${(sAlpha * 0.95).toFixed(2)})`;
+        sCtx.fillRect(sx, sy, 2, 2);
+        for (let t = 1; t <= 8; t++) {
+          sCtx.fillStyle = `rgba(220, 235, 255, ${(sAlpha * (1 - t / 9) * 0.7).toFixed(2)})`;
+          sCtx.fillRect(sx + t * 3, sy - t, 2, 1);
+        }
+      }
     }
 
     // Unified Sun & Moon Trajectories (180° opposite arcs derived solely from timeMinutes)
@@ -770,23 +862,29 @@
     drawSun(sCtx, sunX, sunY, sunAlpha);
     drawMoon(sCtx, moonX, moonY, moonAlpha);
 
-    // Drifting Layered Pixel Clouds (deterministic from totalMinutes)
-    clouds.forEach((c) => {
-      const cx = Math.round(posMod(c.baseX + totalMinutes * c.speed * 2.2, W + 50)) - 40;
-      const cloudMain = sky.glow > 0.72
-        ? 'rgba(148, 134, 184, 0.32)'
-        : sky.glow > 0.2
-          ? 'rgba(255, 212, 184, 0.52)'
-          : 'rgba(255, 248, 240, 0.78)';
-      const cloudTop = sky.glow > 0.72
-        ? 'rgba(196, 186, 224, 0.36)'
-        : 'rgba(255, 250, 236, 0.88)';
-      sCtx.fillStyle = cloudMain;
-      sCtx.fillRect(cx, c.y, c.w, 5);
-      sCtx.fillRect(cx + 5, c.y - 4, c.w - 12, 4);
-      sCtx.fillStyle = cloudTop;
-      sCtx.fillRect(cx + 10, c.y - 6, c.w - 22, 2);
-      sCtx.fillRect(cx + 6, c.y - 4, Math.floor((c.w - 14) * 0.6), 1);
+    // Dynamic Multi-Layer Pixel Clouds (billowing cumulus + wisps, palette-tinted)
+    clouds.forEach((c, ci) => {
+      const wrapW = W + c.w + 48;
+      const cx = Math.round(posMod(c.baseX + totalMinutes * c.speed * 2.4, wrapW)) - c.w - 16;
+      const driftY = Math.round(Math.sin(totalMinutes * 0.08 + ci * 1.3) * 1.4);
+      const cy = c.y + driftY;
+      const cAlpha = c.layer === 0 ? 0.65 : c.layer === 1 ? 0.92 : 0.84;
+
+      // Underside shadow
+      sCtx.fillStyle = rgbStr(sky.cloud.low, cAlpha);
+      c.puffs.forEach(([px, py, pw, ph]) => {
+        sCtx.fillRect(cx + px, cy + py + 2, pw, ph);
+      });
+      // Mid cloud body
+      sCtx.fillStyle = rgbStr(sky.cloud.mid, cAlpha);
+      c.puffs.forEach(([px, py, pw, ph]) => {
+        sCtx.fillRect(cx + px, cy + py, pw, Math.max(2, ph - 1));
+      });
+      // Sunlit / rim-lit top puffs
+      sCtx.fillStyle = rgbStr(sky.cloud.hi, cAlpha);
+      c.puffs.forEach(([px, py, pw, ph]) => {
+        sCtx.fillRect(cx + px + 1, cy + py, Math.max(2, pw - 2), Math.max(1, Math.floor(ph * 0.55)));
+      });
     });
 
     // === 2. TRANSPARENT ISLAND CANVAS (Z-20, IN FRONT OF HERO TEXT) ===
@@ -1113,62 +1211,60 @@
       iCtx.restore();
     }
 
-    // Cozy warm lighting pass drawn AFTER night shading so windows, lanterns,
-    // and castle torches genuinely glow against the twilight/night island
-    if (sky.glow > 0.18) {
-      const gStr = clamp((sky.glow - 0.18) / 0.82, 0, 1);
-      const cozyPulse = 0.92 + 0.08 * Math.sin(totalMinutes * 0.55);
+    // Soft, cozy warm night lighting pass (toned down so it feels comfy, not harsh)
+    if (sky.glow > 0.2) {
+      const gStr = clamp((sky.glow - 0.2) / 0.8, 0, 1);
+      const cozyPulse = 0.94 + 0.06 * Math.sin(totalMinutes * 0.45);
       iCtx.save();
       iCtx.translate(0, islandBob);
 
-      // Soft warm light pools (additive glow)
+      // Gentle amber light pools (soft warm glow)
       iCtx.globalCompositeOperation = 'lighter';
 
-      // Cottage windows + cozy doorstep spill
+      // Cottage windows + subtle doorstep warmth
       [62, 106, 150, 194].forEach((hx, idx) => {
-        const pulse = 0.9 + 0.1 * Math.sin(totalMinutes * 0.45 + idx * 1.4);
-        const a = gStr * 0.62 * pulse;
-        drawWarmLightPool(iCtx, hx + 6.5, 97.5, 13, a);
-        drawWarmLightPool(iCtx, hx + 27.5, 97.5, 13, a);
-        // Warm glow spilling down onto the cobblestone road
-        drawWarmLightPool(iCtx, hx + 17, 111, 16, gStr * 0.28 * pulse);
+        const pulse = 0.93 + 0.07 * Math.sin(totalMinutes * 0.4 + idx * 1.4);
+        const a = gStr * 0.26 * pulse;
+        drawWarmLightPool(iCtx, hx + 6.5, 97.5, 9, a);
+        drawWarmLightPool(iCtx, hx + 27.5, 97.5, 9, a);
+        drawWarmLightPool(iCtx, hx + 17, 111, 11, gStr * 0.12 * pulse);
       });
       // Meaning cottage roof dormer glow
-      drawWarmLightPool(iCtx, 211, 84.5, 9, gStr * 0.48 * cozyPulse);
+      drawWarmLightPool(iCtx, 211, 84.5, 6.5, gStr * 0.22 * cozyPulse);
 
-      // Front path lantern posts — strong warm beacons along the road
+      // Front path lantern posts — gentle cozy streetlamp halos
       [54, 101, 145, 189, 232].forEach((lx, idx) => {
-        const lPulse = 0.92 + 0.08 * Math.sin(totalMinutes * 0.6 + idx * 1.1);
-        drawWarmLightPool(iCtx, lx + 1, 101, 17, gStr * 0.78 * lPulse);
-        drawWarmLightPool(iCtx, lx + 1, 111, 12, gStr * 0.34 * lPulse);
+        const lPulse = 0.94 + 0.06 * Math.sin(totalMinutes * 0.5 + idx * 1.1);
+        drawWarmLightPool(iCtx, lx + 1, 101, 11.5, gStr * 0.36 * lPulse);
+        drawWarmLightPool(iCtx, lx + 1, 111, 8, gStr * 0.14 * lPulse);
       });
 
       // Left satellite islet lantern glow
       const satDy = Math.round(satBobA - islandBob);
-      drawWarmLightPool(iCtx, 31.5, 81 + satDy, 11, gStr * 0.6 * cozyPulse);
+      drawWarmLightPool(iCtx, 31.5, 81 + satDy, 8, gStr * 0.28 * cozyPulse);
 
       // Castle Keep windows & arched gate torchlight
-      drawWarmLightPool(iCtx, 129.5, 60, 12, gStr * 0.52 * cozyPulse);
-      drawWarmLightPool(iCtx, 190.5, 60, 12, gStr * 0.52 * cozyPulse);
-      drawWarmLightPool(iCtx, 160, 53.5, 15, gStr * 0.64 * cozyPulse);
-      drawWarmLightPool(iCtx, 152, 73, 13, gStr * 0.72 * cozyPulse);
-      drawWarmLightPool(iCtx, 168, 73, 13, gStr * 0.72 * cozyPulse);
+      drawWarmLightPool(iCtx, 129.5, 60, 8, gStr * 0.22 * cozyPulse);
+      drawWarmLightPool(iCtx, 190.5, 60, 8, gStr * 0.22 * cozyPulse);
+      drawWarmLightPool(iCtx, 160, 53.5, 10, gStr * 0.28 * cozyPulse);
+      drawWarmLightPool(iCtx, 152, 73, 8.5, gStr * 0.32 * cozyPulse);
+      drawWarmLightPool(iCtx, 168, 73, 8.5, gStr * 0.32 * cozyPulse);
 
-      // Crisp bright window & lantern cores on top of the night shade
+      // Cozy butter-gold window & lantern cores on top of the night shade
       iCtx.globalCompositeOperation = 'source-over';
-      const coreAlpha = clamp(gStr * 0.95, 0, 1);
-      iCtx.fillStyle = `rgba(255, 232, 138, ${coreAlpha.toFixed(2)})`;
+      const coreAlpha = clamp(gStr * 0.88, 0, 1);
+      iCtx.fillStyle = `rgba(247, 213, 126, ${coreAlpha.toFixed(2)})`;
       [62, 106, 150, 194].forEach((hx) => {
         iCtx.fillRect(hx + 4, 95, 5, 5);
         iCtx.fillRect(hx + 25, 95, 5, 5);
       });
-      iCtx.fillStyle = `rgba(255, 248, 214, ${(coreAlpha * 0.9).toFixed(2)})`;
+      iCtx.fillStyle = `rgba(255, 240, 194, ${(coreAlpha * 0.72).toFixed(2)})`;
       [62, 106, 150, 194].forEach((hx) => {
         iCtx.fillRect(hx + 4, 95, 2, 2);
         iCtx.fillRect(hx + 25, 95, 2, 2);
       });
-      // Re-draw crisp dark window muntins so panes stay sharp while glowing
-      iCtx.fillStyle = 'rgba(36, 27, 51, 0.75)';
+      // Crisp dark window muntins
+      iCtx.fillStyle = 'rgba(36, 27, 51, 0.78)';
       [62, 106, 150, 194].forEach((hx) => {
         iCtx.fillRect(hx + 6, 95, 1, 5);
         iCtx.fillRect(hx + 4, 97, 5, 1);
@@ -1176,33 +1272,33 @@
         iCtx.fillRect(hx + 25, 97, 5, 1);
       });
 
-      // Bright lantern glass cores
+      // Warm lantern glass cores
       [54, 101, 145, 189, 232].forEach((lx) => {
-        iCtx.fillStyle = `rgba(255, 232, 138, ${coreAlpha.toFixed(2)})`;
+        iCtx.fillStyle = `rgba(247, 213, 126, ${coreAlpha.toFixed(2)})`;
         iCtx.fillRect(lx - 1, 99, 4, 4);
-        iCtx.fillStyle = `rgba(255, 250, 224, ${coreAlpha.toFixed(2)})`;
+        iCtx.fillStyle = `rgba(255, 242, 200, ${(coreAlpha * 0.82).toFixed(2)})`;
         iCtx.fillRect(lx, 100, 2, 2);
       });
 
-      // Castle bright window & torch cores
-      iCtx.fillStyle = `rgba(255, 232, 138, ${coreAlpha.toFixed(2)})`;
+      // Castle warm window & torch cores
+      iCtx.fillStyle = `rgba(247, 213, 126, ${coreAlpha.toFixed(2)})`;
       iCtx.fillRect(128, 57, 3, 6);
       iCtx.fillRect(189, 57, 3, 6);
       iCtx.fillRect(158, 50, 4, 7);
       iCtx.fillRect(139, 66, 3, 4);
       iCtx.fillRect(178, 66, 3, 4);
-      iCtx.fillStyle = `rgba(255, 248, 214, ${coreAlpha.toFixed(2)})`;
+      iCtx.fillStyle = `rgba(255, 240, 194, ${(coreAlpha * 0.85).toFixed(2)})`;
       iCtx.fillRect(151, 72, 2, 2);
       iCtx.fillRect(167, 72, 2, 2);
 
-      // Bright fireflies drifting over the cozy lit island
+      // Gentle fireflies drifting over the cozy lit island
       if (sky.glow > 0.35) {
         fireflies.forEach((f) => {
           const fx = Math.round(f.bx + Math.sin(totalMinutes * 0.18 + f.phase) * f.rx);
           const fy = Math.round(f.by + Math.cos(totalMinutes * 0.22 + f.phase) * f.ry);
-          const pulse = 0.4 + 0.6 * Math.sin(totalMinutes * 0.45 + f.phase * 2);
-          const alpha = clamp((sky.glow - 0.3) * pulse, 0, 0.95);
-          iCtx.fillStyle = `rgba(255, 240, 168, ${alpha.toFixed(2)})`;
+          const pulse = 0.35 + 0.65 * Math.sin(totalMinutes * 0.45 + f.phase * 2);
+          const alpha = clamp((sky.glow - 0.32) * pulse * 0.82, 0, 0.82);
+          iCtx.fillStyle = `rgba(255, 232, 152, ${alpha.toFixed(2)})`;
           iCtx.fillRect(fx, fy, 1, 1);
         });
       }
@@ -1365,37 +1461,99 @@
         var cx = cfg.x + cfg.w / 2;
         var cyCfg = cfg.y + cfg.h / 2;
         if (cfg.isTower) {
-          // Whole castle keep, zoomed: three towers, roofs, flags, gate
-          drawHouse(ctx, { id: 'meaning', x: 292, y: 100, w: 34, h: 20, wall: '#55504A', roof: '#2E7F82', roofDark: '#1F5C5F', chimneyX: 297 }, { glow: 0.85 });
-          // Scale the whole keep up around its base so all three towers fill the frame
+          // Revamped three-tower Castle Keep matching the main island keep
+          drawHouse(ctx, { id: 'meaning', style: 'meaning', x: 292, y: 100, w: 34, h: 21, wall: '#5C564F', roof: '#2E7F82', roofLight: '#4EA8AB', roofDark: '#1C5659', chimneyX: 297 }, { glow: 0.85 });
           ctx.save();
-          ctx.translate(160, 150);
-          ctx.scale(1.35, 1.35);
-          ctx.translate(-160, -154);
-          ctx.fillStyle = '#5B5273';
-          ctx.fillRect(96, 96, 128, 58);              // base wall
-          ctx.fillStyle = '#241B33';
-          ctx.fillRect(152, 124, 16, 30);             // gate
-          ctx.fillStyle = '#6E648A';
-          ctx.fillRect(84, 84, 30, 70);               // left tower
-          ctx.fillRect(206, 84, 30, 70);              // right tower
-          ctx.fillRect(142, 64, 36, 90);              // main tower
-          ctx.fillStyle = '#2B7A78';
-          ctx.fillRect(80, 78, 38, 7); ctx.fillRect(84, 71, 30, 6);    // left roof
-          ctx.fillRect(202, 78, 38, 7); ctx.fillRect(206, 71, 30, 6);  // right roof
-          ctx.fillRect(138, 57, 44, 8); ctx.fillRect(144, 49, 32, 7);  // main roof
-          // flags on all three towers
-          ctx.fillStyle = '#FFE081';
-          [[99, 71, 0], [160, 49, 1], [221, 71, 2]].forEach(function (f) {
-            var wave = Math.floor((t * 2 + f[2]) % 2);
-            ctx.fillRect(f[0], f[1] - 8, 1, 8);
-            ctx.fillRect(f[0] + 1, f[1] - 8 + wave, 9, 3);
+          ctx.translate(160, 148);
+          ctx.scale(2.15, 2.15);
+          ctx.translate(-160, -84);
+
+          // Curtain wall & crenellations
+          ctx.fillStyle = '#534A6B';
+          ctx.fillRect(128, 57, 64, 27);
+          ctx.fillStyle = '#6A6087';
+          ctx.fillRect(128, 57, 64, 2);
+          [139, 144, 173, 178].forEach(function (cxPos) {
+            ctx.fillRect(cxPos, 54, 3, 3);
           });
-          // lit windows with a gentle deterministic flicker
-          [[94, 96], [112, 110], [214, 96], [232, 110], [154, 80], [170, 96], [160, 112]].forEach(function (win, i) {
-            ctx.globalAlpha = 0.7 + 0.3 * Math.sin(t * 3 + i * 1.7);
-            ctx.fillStyle = '#FFE081';
-            ctx.fillRect(win[0], win[1], 4, 6);
+
+          // Side towers & grand central keep with directional masonry shading
+          ctx.fillStyle = '#6B6187';
+          ctx.fillRect(121, 51, 17, 33);
+          ctx.fillRect(182, 51, 17, 33);
+          ctx.fillRect(149, 44, 22, 40);
+          ctx.fillStyle = '#857AA6';
+          ctx.fillRect(121, 51, 3, 33);
+          ctx.fillRect(182, 51, 3, 33);
+          ctx.fillRect(149, 44, 3, 40);
+          ctx.fillStyle = '#4B4263';
+          ctx.fillRect(135, 51, 3, 33);
+          ctx.fillRect(196, 51, 3, 33);
+          ctx.fillRect(168, 44, 3, 40);
+          // Stone brick highlights
+          ctx.fillStyle = '#7D729C';
+          ctx.fillRect(126, 68, 4, 2);
+          ctx.fillRect(187, 72, 4, 2);
+          ctx.fillRect(154, 62, 5, 2);
+
+          // Grand arched gate with iron portcullis & warm flanking torches
+          ctx.fillStyle = '#241B33';
+          ctx.fillRect(154, 69, 12, 15);
+          ctx.fillRect(156, 67, 8, 2);
+          ctx.fillStyle = '#140F23';
+          ctx.fillRect(156, 70, 8, 14);
+          ctx.fillStyle = '#3B3252';
+          ctx.fillRect(158, 70, 1, 14);
+          ctx.fillRect(161, 70, 1, 14);
+          ctx.fillRect(156, 74, 8, 1);
+
+          // Flanking gate torches with soft warm glow
+          var torchPulse = 0.82 + 0.18 * Math.sin(t * 4.5);
+          ctx.fillStyle = 'rgba(255, 210, 122, ' + (0.3 * torchPulse).toFixed(2) + ')';
+          ctx.fillRect(149, 70, 6, 6);
+          ctx.fillRect(165, 70, 6, 6);
+          ctx.fillStyle = '#F7D57E';
+          ctx.fillRect(151, 72, 2, 2);
+          ctx.fillRect(167, 72, 2, 2);
+
+          // Stepped teal roofs with highlight ridges & eave shadows
+          ctx.fillStyle = '#1D5755';
+          ctx.fillRect(119, 51, 21, 1);
+          ctx.fillRect(180, 51, 21, 1);
+          ctx.fillRect(146, 44, 28, 1);
+          ctx.fillStyle = '#2B7A78';
+          ctx.fillRect(119, 46, 21, 5);
+          ctx.fillRect(123, 41, 13, 5);
+          ctx.fillRect(180, 46, 21, 5);
+          ctx.fillRect(184, 41, 13, 5);
+          ctx.fillRect(146, 39, 28, 5);
+          ctx.fillRect(150, 34, 20, 5);
+          ctx.fillRect(155, 31, 10, 3);
+          ctx.fillStyle = '#48A8A5';
+          ctx.fillRect(123, 41, 13, 1);
+          ctx.fillRect(184, 41, 13, 1);
+          ctx.fillRect(155, 31, 10, 1);
+          ctx.fillRect(150, 35, 5, 2);
+
+          // Fluttering golden pennants
+          var wave0 = Math.floor((t * 2) % 2);
+          var wave1 = Math.floor((t * 2 + 1) % 2);
+          ctx.fillStyle = '#FFE081';
+          ctx.fillRect(159, 25, 1, 6);
+          ctx.fillRect(160, 25 + wave1, 6, 2);
+          ctx.fillStyle = '#E7C34C';
+          ctx.fillRect(163, 26 + wave1, 3, 1);
+          ctx.fillStyle = '#FFE081';
+          ctx.fillRect(129, 36, 1, 5);
+          ctx.fillRect(130, 36 + wave0, 4, 2);
+          ctx.fillRect(190, 36, 1, 5);
+          ctx.fillRect(191, 36 + wave0, 4, 2);
+
+          // Cozy flickering windows
+          [[128, 57, 3, 6], [189, 57, 3, 6], [158, 50, 4, 7], [139, 66, 3, 4], [178, 66, 3, 4]].forEach(function (win, idx) {
+            ctx.globalAlpha = 0.78 + 0.22 * Math.sin(t * 2.8 + idx * 1.5);
+            ctx.fillStyle = '#F7D57E';
+            ctx.fillRect(win[0], win[1], win[2], win[3]);
           });
           ctx.globalAlpha = 1;
           ctx.restore();
@@ -1487,11 +1645,9 @@
   }
 
   /* 5. Page transition
-     Clicking an internal page link sweeps a gold checkerboard with a
-     subtle simultaneous fade into the deep indigo cover + "Now entering"
-     caption, then smoothly fades out on arrival. Modified clicks,
-     same-page anchors, external links, and reduced-motion users keep
-     normal browser behaviour.
+     GPU-composited top-to-bottom feathered gold-checkerboard curtain
+     (transform-only for zero stutter) with a dedicated "Now entering"
+     banner container positioned cleanly above the curtain.
      ---------------------------------------------------------------------- */
   function initPageTransition() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1510,42 +1666,40 @@
     overlay.className = "page-transition";
     overlay.setAttribute("aria-hidden", "true");
 
-    var backdrop = document.createElement("div");
-    backdrop.className = "page-transition__backdrop";
-    var checker = document.createElement("div");
-    checker.className = "page-transition__checker";
+    var curtain = document.createElement("div");
+    curtain.className = "page-transition__curtain";
 
-    var text = document.createElement("span");
-    text.className = "page-transition__text";
+    // Dedicated "Now entering" container placed cleanly ABOVE the fade/curtain
+    var banner = document.createElement("div");
+    banner.className = "page-transition__banner";
     var label = document.createElement("span");
     label.className = "page-transition__label";
     label.textContent = "Now entering";
     var title = document.createElement("span");
     title.className = "page-transition__title";
-    text.appendChild(label);
-    text.appendChild(title);
+    banner.appendChild(label);
+    banner.appendChild(title);
 
-    overlay.appendChild(backdrop);
-    overlay.appendChild(checker);
-    overlay.appendChild(text);
+    overlay.appendChild(curtain);
+    overlay.appendChild(banner);
     document.body.appendChild(overlay);
 
-    // Subtle arrival reveal if we arrived via an internal transition
+    // Smooth GPU-composited top-to-bottom arrival reveal (no text flash)
     try {
       if (sessionStorage.getItem(TRANSITION_KEY) === "1") {
         sessionStorage.removeItem(TRANSITION_KEY);
         overlay.classList.add("is-arriving");
         window.requestAnimationFrame(function () {
           window.requestAnimationFrame(function () {
-            overlay.classList.add("is-arriving-fade");
+            overlay.classList.add("is-arriving-out");
           });
         });
         window.setTimeout(function () {
-          overlay.classList.remove("is-arriving", "is-arriving-fade");
-        }, 380);
+          overlay.classList.remove("is-arriving", "is-arriving-out");
+        }, 420);
       }
     } catch (error) {
-      /* sessionStorage unavailable: skip arrival fade */
+      /* sessionStorage unavailable */
     }
 
     var navigating = false;
@@ -1562,7 +1716,6 @@
       if (href.charAt(0) === "#" || href.indexOf(".html") === -1) return;
       if (/^(https?:)?\/\//i.test(href) || /^(mailto:|tel:)/i.test(href)) return;
 
-      // Let same-page anchors (e.g. index.html#sections) scroll normally.
       try {
         var dest = new URL(link.href, window.location.href);
         if (dest.pathname === window.location.pathname && dest.hash) return;
@@ -1585,20 +1738,18 @@
         /* ignore */
       }
 
-      overlay.classList.remove("is-arriving", "is-arriving-fade");
+      overlay.classList.remove("is-arriving", "is-arriving-out");
+      // Force initial off-screen transform before triggering GPU sweep
+      void curtain.offsetHeight;
       overlay.classList.add("is-active");
       window.setTimeout(function () {
-        overlay.classList.add("is-cover");
-      }, 280);
-      window.setTimeout(function () {
         window.location.href = link.href;
-      }, 640);
+      }, 480);
     });
 
-    // Coming back (e.g. browser Back) should never leave the overlay up.
     window.addEventListener("pageshow", function () {
       navigating = false;
-      overlay.classList.remove("is-active", "is-cover", "is-arriving", "is-arriving-fade");
+      overlay.classList.remove("is-active", "is-arriving", "is-arriving-out");
     });
   }
 
