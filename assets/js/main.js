@@ -307,17 +307,20 @@
   const sCtx = skyCanvas.getContext('2d');
   const islandCanvas = islandCanvasEl;
   const iCtx = islandCanvas.getContext('2d');
+  function sizeFlashlightCanvas() {
+    var fc = document.getElementById('flashlight-canvas');
+    if (!fc) return;
+    fc.width = window.innerWidth;
+    fc.height = window.innerHeight;
+  }
+  sizeFlashlightCanvas();
   if (finePointer) {
-    var islandStageEl = document.getElementById('island-stage');
-    if (islandStageEl) {
-      islandStageEl.addEventListener('pointermove', function (ev) {
-        var r = islandCanvas.getBoundingClientRect();
-        if (!r.width) return;
-        flashTX = (ev.clientX - r.left) / r.width * W;
-        flashTY = (ev.clientY - r.top) / r.height * H;
-        flashOn = true;
-      });
-    }
+    window.addEventListener('pointermove', function (ev) {
+      flashTX = ev.clientX;
+      flashTY = ev.clientY;
+      flashOn = true;
+    });
+    window.addEventListener('resize', sizeFlashlightCanvas);
   }
   const W = skyCanvas.width;
   const H = skyCanvas.height;
@@ -527,6 +530,49 @@
     document.querySelectorAll('.time-preset').forEach((b) => {
       b.classList.toggle('is-active', b.getAttribute('data-time') === activeTime);
     });
+  }
+
+  function drawFlashlight(intensity) {
+    var fc = document.getElementById('flashlight-canvas');
+    if (!fc) return;
+    var fctx = fc.getContext('2d');
+    if (!fctx) return;
+    if (intensity <= 0.01 || !flashOn) {
+      fctx.clearRect(0, 0, fc.width, fc.height);
+      return;
+    }
+    if (flashReduced) {
+      flashX = flashTX; flashY = flashTY;
+    } else {
+      flashX += (flashTX - flashX) * 0.18;
+      flashY += (flashTY - flashY) * 0.18;
+    }
+    fctx.clearRect(0, 0, fc.width, fc.height);
+    // Darkness over the whole viewport...
+    fctx.fillStyle = 'rgba(8,8,20,' + (0.45 * intensity) + ')';
+    fctx.fillRect(0, 0, fc.width, fc.height);
+    // ...with a light hole punched at the cursor
+    fctx.globalCompositeOperation = 'destination-out';
+    var hole = fctx.createRadialGradient(flashX, flashY, 10, flashX, flashY, 190);
+    hole.addColorStop(0, 'rgba(0,0,0,' + intensity + ')');
+    hole.addColorStop(0.55, 'rgba(0,0,0,' + (0.75 * intensity) + ')');
+    hole.addColorStop(1, 'rgba(0,0,0,0)');
+    fctx.fillStyle = hole;
+    fctx.beginPath(); fctx.arc(flashX, flashY, 190, 0, Math.PI * 2); fctx.fill();
+    // Warm halo in the air around the beam
+    fctx.globalCompositeOperation = 'lighter';
+    var halo = fctx.createRadialGradient(flashX, flashY, 4, flashX, flashY, 250);
+    halo.addColorStop(0, 'rgba(255,214,120,' + (0.16 * intensity) + ')');
+    halo.addColorStop(1, 'rgba(255,214,120,0)');
+    fctx.fillStyle = halo;
+    fctx.beginPath(); fctx.arc(flashX, flashY, 250, 0, Math.PI * 2); fctx.fill();
+    fctx.globalCompositeOperation = 'source-over';
+    // Cursor dot (OS cursor is hidden on the landing page at night)
+    fctx.fillStyle = '#FFE081';
+    fctx.beginPath(); fctx.arc(flashX, flashY, 3, 0, Math.PI * 2); fctx.fill();
+    fctx.strokeStyle = 'rgba(252,243,204,' + (0.9 * intensity) + ')';
+    fctx.lineWidth = 1.5;
+    fctx.beginPath(); fctx.arc(flashX, flashY, 8, 0, Math.PI * 2); fctx.stroke();
   }
 
   function drawScene() {
@@ -748,50 +794,14 @@
       iCtx.restore();
     }
 
-    // Night flashlight: the cursor lights the island (fades in with twilight)
+    // Night flashlight: full-viewport beam following the cursor
     var flashIntensity = Math.max(0, Math.min(1, (sky.shade - 0.34) / 0.14));
     var nightNow = flashIntensity > 0.25;
     if (nightNow !== flashNight) {
       flashNight = nightNow;
-      var stageEl = document.getElementById('island-stage');
-      if (stageEl) stageEl.classList.toggle('is-night', nightNow);
+      document.body.classList.toggle('is-night', nightNow);
     }
-    if (flashOn && flashIntensity > 0) {
-      if (flashReduced) {
-        flashX = flashTX; flashY = flashTY;
-      } else {
-        flashX += (flashTX - flashX) * 0.18;
-        flashY += (flashTY - flashY) * 0.18;
-      }
-      var beamR = 92;
-      var beam = iCtx.createRadialGradient(flashX, flashY, 4, flashX, flashY, beamR);
-      beam.addColorStop(0, 'rgba(255,224,129,' + (0.5 * flashIntensity) + ')');
-      beam.addColorStop(0.55, 'rgba(255,214,120,' + (0.22 * flashIntensity) + ')');
-      beam.addColorStop(1, 'rgba(255,214,120,0)');
-      iCtx.save();
-      iCtx.globalCompositeOperation = 'source-atop';
-      iCtx.fillStyle = beam;
-      iCtx.beginPath(); iCtx.arc(flashX, flashY, beamR, 0, Math.PI * 2); iCtx.fill();
-      iCtx.restore();
-
-      var halo = iCtx.createRadialGradient(flashX, flashY, 4, flashX, flashY, beamR * 1.35);
-      halo.addColorStop(0, 'rgba(255,224,129,' + (0.1 * flashIntensity) + ')');
-      halo.addColorStop(1, 'rgba(255,224,129,0)');
-      iCtx.save();
-      iCtx.globalCompositeOperation = 'lighter';
-      iCtx.fillStyle = halo;
-      iCtx.beginPath(); iCtx.arc(flashX, flashY, beamR * 1.35, 0, Math.PI * 2); iCtx.fill();
-      iCtx.restore();
-
-      // Cursor dot (the stage cursor is hidden while is-night)
-      iCtx.save();
-      iCtx.fillStyle = '#FFE081';
-      iCtx.beginPath(); iCtx.arc(flashX, flashY, 2.5, 0, Math.PI * 2); iCtx.fill();
-      iCtx.strokeStyle = 'rgba(252,243,204,' + (0.9 * flashIntensity) + ')';
-      iCtx.lineWidth = 1;
-      iCtx.beginPath(); iCtx.arc(flashX, flashY, 6, 0, Math.PI * 2); iCtx.stroke();
-      iCtx.restore();
-    }
+    drawFlashlight(flashIntensity);
 
     // Update clock readout & presets
     const hh = String(Math.floor(timeMinutes / 60) % 24).padStart(2, '0');
@@ -943,28 +953,57 @@
         ctx.fillRect(24, 136, 26, 2);
         ctx.fillRect(232, 136, 34, 2);
 
-        // Zoomed house: same drawHouse as the island, scaled around its centre
         var cx = cfg.x + cfg.w / 2;
         var cyCfg = cfg.y + cfg.h / 2;
-        ctx.save();
-        ctx.translate(160, cfg.cy);
-        ctx.scale(cfg.scale, cfg.scale);
-        ctx.translate(-cx, -cyCfg);
-        if (cfg.neighbor && HOUSES[cfg.neighbor]) {
-          ctx.globalAlpha = 0.55;
-          var neighborCfg = Object.assign({}, HOUSES[cfg.neighbor], { x: cfg.x + cfg.dir * 44 });
-          drawHouse(ctx, neighborCfg, { glow: 0.85 });
-          ctx.globalAlpha = 1;
-        }
-        drawHouse(ctx, cfg, { glow: 0.9 });
-        ctx.restore();
-
-        // Castle flag flutter (zoomed tower only)
         if (cfg.isTower) {
-          var flagWave = Math.floor((t * 2) % 2);
+          // Whole castle keep, zoomed: three towers, roofs, flags, gate
+          drawHouse(ctx, { id: 'meaning', x: 292, y: 100, w: 34, h: 20, wall: '#55504A', roof: '#2E7F82', roofDark: '#1F5C5F', chimneyX: 297 }, { glow: 0.85 });
+          // Scale the whole keep up around its base so all three towers fill the frame
+          ctx.save();
+          ctx.translate(160, 150);
+          ctx.scale(1.35, 1.35);
+          ctx.translate(-160, -154);
+          ctx.fillStyle = '#5B5273';
+          ctx.fillRect(96, 96, 128, 58);              // base wall
+          ctx.fillStyle = '#241B33';
+          ctx.fillRect(152, 124, 16, 30);             // gate
+          ctx.fillStyle = '#6E648A';
+          ctx.fillRect(84, 84, 30, 70);               // left tower
+          ctx.fillRect(206, 84, 30, 70);              // right tower
+          ctx.fillRect(142, 64, 36, 90);              // main tower
+          ctx.fillStyle = '#2B7A78';
+          ctx.fillRect(80, 78, 38, 7); ctx.fillRect(84, 71, 30, 6);    // left roof
+          ctx.fillRect(202, 78, 38, 7); ctx.fillRect(206, 71, 30, 6);  // right roof
+          ctx.fillRect(138, 57, 44, 8); ctx.fillRect(144, 49, 32, 7);  // main roof
+          // flags on all three towers
           ctx.fillStyle = '#FFE081';
-          ctx.fillRect(160, 38, 1, 7);
-          ctx.fillRect(161, 38 + flagWave, 8, 3);
+          [[99, 71, 0], [160, 49, 1], [221, 71, 2]].forEach(function (f) {
+            var wave = Math.floor((t * 2 + f[2]) % 2);
+            ctx.fillRect(f[0], f[1] - 8, 1, 8);
+            ctx.fillRect(f[0] + 1, f[1] - 8 + wave, 9, 3);
+          });
+          // lit windows with a gentle deterministic flicker
+          [[94, 96], [112, 110], [214, 96], [232, 110], [154, 80], [170, 96], [160, 112]].forEach(function (win, i) {
+            ctx.globalAlpha = 0.7 + 0.3 * Math.sin(t * 3 + i * 1.7);
+            ctx.fillStyle = '#FFE081';
+            ctx.fillRect(win[0], win[1], 4, 6);
+          });
+          ctx.globalAlpha = 1;
+          ctx.restore();
+        } else {
+          // Zoomed house: same drawHouse as the island, scaled around its centre
+          ctx.save();
+          ctx.translate(160, cfg.cy);
+          ctx.scale(cfg.scale, cfg.scale);
+          ctx.translate(-cx, -cyCfg);
+          if (cfg.neighbor && HOUSES[cfg.neighbor]) {
+            ctx.globalAlpha = 0.55;
+            var neighborCfg = Object.assign({}, HOUSES[cfg.neighbor], { x: cfg.x + cfg.dir * 44 });
+            drawHouse(ctx, neighborCfg, { glow: 0.85 });
+            ctx.globalAlpha = 1;
+          }
+          drawHouse(ctx, cfg, { glow: 0.9 });
+          ctx.restore();
         }
 
         // Chimney smoke rising from the zoomed house

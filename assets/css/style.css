@@ -426,15 +426,32 @@ a:hover {
 }
 
 .sky-canvas {
-  position: absolute;
-  inset: 0;
+  /* Fixed behind the whole landing page: one continuous sky scene */
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100svh;
+  z-index: 0;
   object-fit: cover;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   /* Fallback ground if canvas/JS is unavailable */
   background: linear-gradient(180deg, #3b1e4c, #8b446e 55%, #d98a7a);
+}
+
+.flashlight-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 80;
+  pointer-events: none;
+}
+
+.landing-page main {
+  position: relative;
+  z-index: 1;
 }
 
 .hero__inner {
@@ -509,10 +526,10 @@ a:hover {
   pointer-events: none;
 }
 
-/* At night the cursor becomes a flashlight (beam drawn on the island
-   canvas); hide the OS cursor only while that beam is active */
-.island-stage.is-night,
-.island-stage.is-night a {
+/* At night the cursor becomes a flashlight (beam drawn on the fixed
+   overlay canvas); hide the OS cursor only while that beam is active */
+body.landing-page.is-night,
+body.landing-page.is-night * {
   cursor: none !important;
 }
 
@@ -607,7 +624,7 @@ a:hover {
   align-items: flex-end;
   gap: var(--s-5);
   /* HUD cards overlap the island's lower corners like the castle hero */
-  margin-top: calc(var(--s-7) * -1);
+  margin-top: calc(var(--s-9) * -1);
 }
 
 .hero-card,
@@ -1423,17 +1440,27 @@ textarea[aria-invalid="true"] {
    with small decorative floating islands behind the content; the footer
    is topped by a tiny pixel town (design only, no links). */
 body.landing-page {
-  background: linear-gradient(180deg, #3b1e4c 0, #8b446e 480px, #d98a7a 980px, #f2c79a 1120px, #24152a 1500px, #140f23 2100px);
+  /* The fixed sky canvas is the page background; sections scrim over it */
+  background: transparent;
+}
+
+.landing-page .hero {
+  background: transparent;
+  border-bottom: none;
+}
+
+.landing-page .hero__inner {
+  padding-bottom: var(--s-5);
 }
 
 .landing-page .section {
   position: relative;
   overflow: hidden;
-  background: transparent;
+  background: linear-gradient(180deg, rgba(20, 15, 35, 0.45), rgba(20, 15, 35, 0.88) 240px);
 }
 
 .landing-page .section--alt {
-  background: transparent;
+  background: linear-gradient(180deg, rgba(20, 15, 35, 0.55), rgba(20, 15, 35, 0.94) 240px);
   border-block: none;
 }
 
@@ -1443,7 +1470,9 @@ body.landing-page {
 }
 
 .landing-page .site-footer {
-  background: linear-gradient(180deg, #24152a, #0f0d12);
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(36, 21, 42, 0.92), #0f0d12);
   border-top: none;
 }
 
