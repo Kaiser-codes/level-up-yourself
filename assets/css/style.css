@@ -4154,12 +4154,15 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   grid-column: 1 / -1;
 }
 
+.portal-guides {
+  display: contents;
+}
+
 .portal-guide {
   position: absolute;
-  right: var(--s-5);
   bottom: var(--s-5);
   z-index: 4;
-  width: min(295px, 32%);
+  width: min(265px, 27%);
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
@@ -4171,9 +4174,19 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   border-top: 3px solid var(--gold);
   border-radius: var(--radius-md);
   box-shadow: 0 14px 32px rgba(6, 4, 16, 0.55);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   line-height: 1.48;
   min-width: 0;
+}
+
+.portal-guide--left {
+  left: var(--s-5);
+}
+
+.portal-guide--right {
+  right: var(--s-5);
+  border-top-color: #63c5ff;
+  border-color: rgba(99, 197, 255, 0.42);
 }
 
 .portal-guide .eyebrow {
@@ -4389,17 +4402,31 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
+  .portal-guides {
+    position: relative;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+    width: min(680px, 100%);
+    margin-top: var(--s-4);
+  }
+
   .portal-guide {
     position: relative;
+    left: auto;
     right: auto;
     bottom: auto;
-    width: min(460px, 100%);
-    margin-top: var(--s-4);
+    width: 100%;
   }
 }
 
 @media (max-width: 640px) {
+  .portal-guides {
+    grid-template-columns: 1fr;
+  }
+
   .portal-meadow {
     min-height: 390px;
     padding: var(--s-5) var(--s-3) var(--s-4);
