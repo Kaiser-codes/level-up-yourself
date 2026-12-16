@@ -2738,42 +2738,165 @@
   }
 
   /* 5. Page transition
-     Simple downward curtain + "Now entering" banner on link click.
-     No arrival overlay on the destination page so it loads cleanly.
+     60fps Canvas 2D diagonal pixel-dither tile wipe (gold leading/trailing
+     scatter edge + deep indigo fill) with centered "Now entering" typography.
      ---------------------------------------------------------------------- */
   function initPageTransition() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    var TRANSITION_KEY = "levelUpYourSelf.pixelTransition";
     var PAGE_TITLES = {
-      "material-self.html": "Discover Yourself",
-      "spiritual-self.html": "Know Your Values",
-      "filipino-identity.html": "Embrace Your Roots",
-      "meaning-of-life.html": "Find Your Purpose",
-      "personal-development.html": "Level Up",
-      "credits.html": "Developer Credits",
-      "index.html": "The Town",
+      "material-self.html": "The Observatory",
+      "spiritual-self.html": "The Chapel",
+      "filipino-identity.html": "The Bahay Kubo",
+      "meaning-of-life.html": "The Workshop",
+      "personal-development.html": "The Castle Keep",
+      "credits.html": "The Guild Hall",
+      "index.html": "The Floating Town",
     };
 
     var overlay = document.createElement("div");
     overlay.className = "page-transition";
     overlay.setAttribute("aria-hidden", "true");
 
-    var curtain = document.createElement("div");
-    curtain.className = "page-transition__curtain";
+    var canvas = document.createElement("canvas");
+    canvas.className = "page-transition__canvas";
+    var ctx = canvas.getContext("2d");
 
     var banner = document.createElement("div");
     banner.className = "page-transition__banner";
     var label = document.createElement("span");
     label.className = "page-transition__label";
-    label.textContent = "Now entering";
+    label.textContent = "NOW ENTERING";
     var title = document.createElement("span");
     title.className = "page-transition__title";
     banner.appendChild(label);
     banner.appendChild(title);
 
-    overlay.appendChild(curtain);
+    overlay.appendChild(canvas);
     overlay.appendChild(banner);
     document.body.appendChild(overlay);
+
+    var TILE = 26;
+    var GOLD = "#F5E171";
+    var DARK = "#140F23";
+    var BAND = 0.16;
+
+    function buildGrid() {
+      var w = window.innerWidth;
+      var h = window.innerHeight;
+      canvas.width = w;
+      canvas.height = h;
+      var cols = Math.ceil(w / TILE);
+      var rows = Math.ceil(h / TILE);
+      var thresholds = new Float32Array(cols * rows);
+
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var diag = (c / Math.max(1, cols - 1)) * 0.56 + (r / Math.max(1, rows - 1)) * 0.44;
+          thresholds[r * cols + c] = diag * 0.7 + Math.random() * 0.3;
+        }
+      }
+      return { w: w, h: h, cols: cols, rows: rows, thresholds: thresholds };
+    }
+
+    function runWipe(mode, duration, onMid, onDone) {
+      if (!ctx) {
+        if (onDone) onDone();
+        return;
+      }
+      var grid = buildGrid();
+      var start = null;
+      var midFired = false;
+
+      function frame(ts) {
+        if (start === null) start = ts;
+        var raw = Math.min(1, (ts - start) / duration);
+        // Smooth ease-in-out
+        var eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+        var progress = eased * (1 + BAND);
+
+        if (mode === "in" && !midFired && raw >= 0.55) {
+          midFired = true;
+          if (onMid) onMid();
+        }
+
+        ctx.clearRect(0, 0, grid.w, grid.h);
+        var cols = grid.cols;
+        var rows = grid.rows;
+        var th = grid.thresholds;
+
+        if (mode === "in") {
+          for (var r = 0; r < rows; r++) {
+            var y = r * TILE;
+            var rowOff = r * cols;
+            for (var c = 0; c < cols; c++) {
+              var t = th[rowOff + c];
+              if (t < progress - BAND) {
+                ctx.fillStyle = DARK;
+                ctx.fillRect(c * TILE, y, TILE + 1, TILE + 1);
+              } else if (t < progress) {
+                ctx.fillStyle = GOLD;
+                ctx.fillRect(c * TILE, y, TILE, TILE);
+              }
+            }
+          }
+        } else {
+          for (var r2 = 0; r2 < rows; r2++) {
+            var y2 = r2 * TILE;
+            var rowOff2 = r2 * cols;
+            for (var c2 = 0; c2 < cols; c2++) {
+              var t2 = th[rowOff2 + c2];
+              if (t2 > progress) {
+                ctx.fillStyle = DARK;
+                ctx.fillRect(c2 * TILE, y2, TILE + 1, TILE + 1);
+              } else if (t2 > progress - BAND) {
+                ctx.fillStyle = GOLD;
+                ctx.fillRect(c2 * TILE, y2, TILE, TILE);
+              }
+            }
+          }
+        }
+
+        if (raw < 1) {
+          window.requestAnimationFrame(frame);
+        } else {
+          if (mode === "in") {
+            ctx.fillStyle = DARK;
+            ctx.fillRect(0, 0, grid.w, grid.h);
+          } else {
+            ctx.clearRect(0, 0, grid.w, grid.h);
+          }
+          if (onDone) onDone();
+        }
+      }
+
+      window.requestAnimationFrame(frame);
+    }
+
+    // Arrival dissolve on destination page
+    try {
+      if (sessionStorage.getItem(TRANSITION_KEY) === "1") {
+        sessionStorage.removeItem(TRANSITION_KEY);
+        if (ctx) {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          ctx.fillStyle = DARK;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        overlay.classList.add("is-visible");
+
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            runWipe("out", 460, null, function () {
+              overlay.classList.remove("is-visible", "is-showing-title");
+            });
+          });
+        });
+      }
+    } catch (error) {
+      /* sessionStorage unavailable */
+    }
 
     var navigating = false;
 
@@ -2805,16 +2928,33 @@
         link.textContent.trim().replace(/\s+/g, " ").slice(0, 60) ||
         "LEVEL UP YOUR SELF";
 
-      void curtain.offsetHeight;
-      overlay.classList.add("is-active");
-      window.setTimeout(function () {
-        window.location.href = link.href;
-      }, 460);
+      try {
+        sessionStorage.setItem(TRANSITION_KEY, "1");
+      } catch (error) {
+        /* ignore */
+      }
+
+      overlay.classList.add("is-visible", "is-blocking");
+      runWipe(
+        "in",
+        420,
+        function () {
+          overlay.classList.add("is-showing-title");
+        },
+        function () {
+          window.setTimeout(function () {
+            window.location.href = link.href;
+          }, 260);
+        }
+      );
     });
 
-    window.addEventListener("pageshow", function () {
+    window.addEventListener("pageshow", function (event) {
       navigating = false;
-      overlay.classList.remove("is-active");
+      if (event && event.persisted) {
+        overlay.classList.remove("is-visible", "is-blocking", "is-showing-title");
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
     });
   }
 
