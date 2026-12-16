@@ -6,6 +6,7 @@
    1. Mobile navigation menu
    2. Choice / response scaffold (Spiritual Self page)
    3. Personal development planner (Level Up page)
+   4. Island town + house navigation (homepage only)
    ========================================================================== */
 
 (function () {
@@ -225,9 +226,527 @@
     }
   }
 
+  /* 4. Island town (homepage only)
+     Procedural pixel sky + floating island with clickable houses,
+     ported and adapted from the `castle` concept branch: houses are
+     real links to the five section pages, tooltip follows hover/focus,
+     day/night clock scrubs the scene. Reduced-motion users get a
+     static dusk scene with manual scrubbing only.
+     ---------------------------------------------------------------------- */
+  function initIsland() {
+  var skyCanvasEl = document.getElementById('sky-canvas');
+  var islandCanvasEl = document.getElementById('island-canvas');
+  if (!skyCanvasEl || !islandCanvasEl) return;
+  const skyCanvas = skyCanvasEl;
+  const sCtx = skyCanvas.getContext('2d');
+  const islandCanvas = islandCanvasEl;
+  const iCtx = islandCanvas.getContext('2d');
+  const W = skyCanvas.width;
+  const H = skyCanvas.height;
+
+  let totalMinutes = 1122; // Continuous unwrapped simulated time (single source of truth)
+  let playing = true;
+  let timeDirection = 1; // 1 = forward, -1 = backward
+  let hoveredBuilding = null;
+
+  function posMod(n, m) {
+    return ((n % m) + m) % m;
+  }
+
+  function getTimeOfDay() {
+    return posMod(totalMinutes, 1440);
+  }
+
+  const stars = Array.from({ length: 64 }, (_, i) => ({
+    x: (i * 41 + 11) % W,
+    y: (i * 17 + 5) % 92,
+    phase: i * 0.65
+  }));
+
+  const clouds = [
+    { baseX: 18, y: 48, w: 34, speed: 0.14 },
+    { baseX: 112, y: 38, w: 40, speed: 0.1 },
+    { baseX: 245, y: 54, w: 30, speed: 0.18 }
+  ];
+
+  const chimneys = [
+    { x: 97, y: 85 },
+    { x: 129, y: 85 },
+    { x: 161, y: 85 },
+    { x: 193, y: 85 }
+  ];
+  const smokePuffs = Array.from({ length: 18 }, (_, i) => ({
+    origin: chimneys[i % chimneys.length],
+    offset: i * 5
+  }));
+
+  const waterDrops = Array.from({ length: 30 }, (_, i) => ({
+    x: 179 + (i % 7),
+    offset: (i * 4) % 74,
+    speed: 1.6 + (i % 3) * 0.45
+  }));
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+  function lerpRgb(c1, c2, t) {
+    return `rgb(${Math.round(lerp(c1[0], c2[0], t))},${Math.round(lerp(c1[1], c2[1], t))},${Math.round(lerp(c1[2], c2[2], t))})`;
+  }
+
+  function getCycleState(mins) {
+    const h = mins / 60;
+    const nightTop = [14, 13, 28], nightBot = [30, 26, 54];
+    const dawnTop = [58, 42, 92], dawnBot = [212, 126, 98];
+    const noonTop = [52, 108, 178], noonBot = [132, 198, 224];
+    const duskTop = [46, 32, 82], duskBot = [208, 114, 78];
+
+    if (h < 5) return { top: lerpRgb(nightTop, nightTop, 0), bot: lerpRgb(nightBot, nightBot, 0), starAlpha: 1, glow: 1, shade: 0.48, phase: 'STARLIT NIGHT' };
+    if (h < 7.5) {
+      const t = (h - 5) / 2.5;
+      return { top: lerpRgb(nightTop, dawnTop, t), bot: lerpRgb(nightBot, dawnBot, t), starAlpha: 1 - t, glow: 1 - t * 0.5, shade: lerp(0.48, 0.14, t), phase: 'DAWN' };
+    }
+    if (h < 10.5) {
+      const t = (h - 7.5) / 3;
+      return { top: lerpRgb(dawnTop, noonTop, t), bot: lerpRgb(dawnBot, noonBot, t), starAlpha: 0, glow: 0.15 * (1 - t), shade: lerp(0.14, 0, t), phase: 'MORNING' };
+    }
+    if (h < 14) return { top: lerpRgb(noonTop, noonTop, 0), bot: lerpRgb(noonBot, noonBot, 0), starAlpha: 0, glow: 0, shade: 0, phase: 'HIGH NOON' };
+    if (h < 16.5) {
+      const t = (h - 14) / 2.5;
+      return { top: lerpRgb(noonTop, noonTop, 0), bot: lerpRgb(noonBot, noonBot, 0), starAlpha: 0, glow: t * 0.12, shade: t * 0.04, phase: 'AFTERNOON' };
+    }
+    if (h < 19.5) {
+      const t = (h - 16.5) / 3;
+      return { top: lerpRgb(noonTop, duskTop, t), bot: lerpRgb(noonBot, duskBot, t), starAlpha: t * 0.65, glow: 0.12 + t * 0.78, shade: lerp(0.04, 0.24, t), phase: 'GOLDEN HOUR' };
+    }
+    if (h < 21.5) {
+      const t = (h - 19.5) / 2;
+      return { top: lerpRgb(duskTop, nightTop, t), bot: lerpRgb(duskBot, nightBot, t), starAlpha: 0.65 + t * 0.35, glow: 0.9 + t * 0.1, shade: lerp(0.24, 0.48, t), phase: 'TWILIGHT' };
+    }
+    return { top: lerpRgb(nightTop, nightTop, 0), bot: lerpRgb(nightBot, nightBot, 0), starAlpha: 1, glow: 1, shade: 0.48, phase: 'STARLIT NIGHT' };
+  }
+
+  // Interactive building hotspots & floating tooltip card
+  const tooltip = document.getElementById('building-tooltip');
+  const tooltipTitle = document.getElementById('tooltip-title');
+  const tooltipDesc = document.getElementById('tooltip-desc');
+
+  function setBuildingActive(spot, active) {
+    const id = spot.getAttribute('data-building');
+    hoveredBuilding = active ? id : null;
+    document.querySelectorAll('[data-building-pill]').forEach((p) => {
+      const match = active && p.getAttribute('data-building-pill') === id;
+      p.classList.toggle('is-active', match);
+    });
+    if (!tooltip || !tooltipTitle || !tooltipDesc) return;
+    if (!active) {
+      tooltip.hidden = true;
+      return;
+    }
+    tooltipTitle.textContent = spot.getAttribute('data-title') || '';
+    tooltipDesc.textContent = spot.getAttribute('data-desc') || '';
+    const stage = document.getElementById('island-stage');
+    if (!stage) return;
+    const sRect = stage.getBoundingClientRect();
+    const r = spot.getBoundingClientRect();
+    tooltip.style.left = ((r.left - sRect.left + r.width / 2) / sRect.width * 100) + '%';
+    tooltip.style.top = ((r.top - sRect.top) / sRect.height * 100) + '%';
+    tooltip.hidden = false;
+  }
+
+  // Collapsible Studio Intro Card (with close button for mobile & uncluttered island viewing)
+  const introCard = document.getElementById('intro-card');
+  const closeIntroCardBtn = document.getElementById('close-intro-card');
+  const openIntroCardBtn = document.getElementById('open-intro-card');
+  if (closeIntroCardBtn && introCard && openIntroCardBtn) {
+    closeIntroCardBtn.addEventListener('click', () => {
+      introCard.hidden = true;
+      openIntroCardBtn.hidden = false;
+    });
+    openIntroCardBtn.addEventListener('click', () => {
+      introCard.hidden = false;
+      openIntroCardBtn.hidden = true;
+    });
+  }
+
+  document.querySelectorAll('.island-hotspot').forEach((spot) => {
+    spot.addEventListener('mouseenter', () => setBuildingActive(spot, true));
+    spot.addEventListener('mouseleave', () => setBuildingActive(spot, false));
+    spot.addEventListener('focus', () => setBuildingActive(spot, true));
+    spot.addEventListener('blur', () => setBuildingActive(spot, false));
+  });
+
+  // Also highlight corresponding island building when hovering intro card pills
+  document.querySelectorAll('[data-building-pill]').forEach((pill) => {
+    const id = pill.getAttribute('data-building-pill');
+    const matchingSpot = document.querySelector(`.island-hotspot[data-building="${id}"]`);
+    pill.addEventListener('mouseenter', () => {
+      if (matchingSpot) setBuildingActive(matchingSpot, true);
+    });
+    pill.addEventListener('mouseleave', () => {
+      if (matchingSpot) setBuildingActive(matchingSpot, false);
+    });
+  });
+
+  function drawSatelliteIslet(ctx, x, y, w) {
+    ctx.fillStyle = '#3A2E4D';
+    ctx.fillRect(x + 2, y + 3, w - 4, 5);
+    ctx.fillRect(x + 4, y + 8, w - 8, 4);
+    ctx.fillStyle = '#316949';
+    ctx.fillRect(x, y, w, 3);
+    ctx.fillStyle = '#99D4AD';
+    ctx.fillRect(x + 2, y, w - 6, 1);
+    // Tiny tree
+    ctx.fillStyle = '#165133';
+    ctx.fillRect(x + Math.floor(w / 2) - 3, y - 5, 6, 5);
+    ctx.fillStyle = '#4A8261';
+    ctx.fillRect(x + Math.floor(w / 2) - 2, y - 7, 4, 3);
+  }
+
+  function drawHouse(ctx, cfg, sky) {
+    const { id, x, y, w, h, wall, roof, roofDark, chimneyX, isTower } = cfg;
+    const isHover = hoveredBuilding === id;
+
+    // Hover golden aura outline behind building
+    if (isHover) {
+      ctx.fillStyle = '#FFE081';
+      ctx.fillRect(x - 2, y - 7, w + 4, h + 9);
+    }
+
+    // Walls
+    ctx.fillStyle = wall;
+    ctx.fillRect(x, y, w, h);
+
+    // Roof
+    ctx.fillStyle = roof;
+    if (isTower) {
+      ctx.fillRect(x - 2, y - 4, w + 4, 5);
+      ctx.fillRect(x + 1, y - 8, w - 2, 4);
+      ctx.fillStyle = '#FFE081';
+      ctx.fillRect(x + Math.floor(w / 2), y - 10, 2, 2); // Tower beacon
+    } else {
+      ctx.fillRect(x - 2, y - 4, w + 4, 5);
+      ctx.fillRect(x + 1, y - 7, w - 2, 3);
+      ctx.fillStyle = roofDark;
+      ctx.fillRect(x - 2, y, w + 4, 1);
+    }
+
+    // Chimney
+    if (chimneyX) {
+      ctx.fillStyle = '#5E557A';
+      ctx.fillRect(chimneyX, y - 9, 4, 6);
+    }
+
+    // Glowing Windows & Door
+    const winColor = (isHover || sky.glow > 0.25) ? '#FFE081' : '#8BA4C8';
+    ctx.fillStyle = winColor;
+    if (isTower) {
+      ctx.fillRect(x + 5, y + 5, 4, 5);
+      ctx.fillRect(x + 5, y + 14, 4, 4);
+    } else {
+      ctx.fillRect(x + 4, y + 5, 4, 4);
+      ctx.fillRect(x + w - 8, y + 5, 4, 4);
+      ctx.fillStyle = '#2B1F1A';
+      ctx.fillRect(x + Math.floor(w / 2) - 2, y + h - 7, 5, 7);
+    }
+  }
+
+  function drawSun(ctx, x, y, alpha) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Warm outer glow
+    ctx.fillStyle = 'rgba(255, 224, 129, 0.28)';
+    ctx.fillRect(x - 8, y - 8, 16, 16);
+    ctx.fillStyle = 'rgba(255, 224, 129, 0.55)';
+    ctx.fillRect(x - 6, y - 6, 12, 12);
+    // Sun core
+    ctx.fillStyle = '#FFE081';
+    ctx.fillRect(x - 5, y - 5, 10, 10);
+    ctx.fillStyle = '#FFF3CF';
+    ctx.fillRect(x - 3, y - 3, 6, 6);
+    ctx.restore();
+  }
+
+  function drawMoon(ctx, x, y, alpha) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Soft lunar halo
+    ctx.fillStyle = 'rgba(231, 222, 255, 0.22)';
+    ctx.fillRect(x - 7, y - 7, 14, 14);
+    // Moon disc
+    ctx.fillStyle = '#E7DEFF';
+    ctx.fillRect(x - 4, y - 5, 8, 10);
+    ctx.fillRect(x - 5, y - 4, 10, 8);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x - 3, y - 3, 6, 6);
+    // Subtle crater pixels
+    ctx.fillStyle = '#B8ADD9';
+    ctx.fillRect(x - 2, y - 2, 2, 2);
+    ctx.fillRect(x + 1, y + 1, 2, 2);
+    ctx.restore();
+  }
+
+  function syncPresetHighlight(mins) {
+    let activeTime = '1122';
+    if (mins >= 240 && mins < 540) activeTime = '360';
+    else if (mins >= 540 && mins < 960) activeTime = '750';
+    else if (mins >= 960 && mins < 1260) activeTime = '1122';
+    else activeTime = '1360';
+    document.querySelectorAll('.time-preset').forEach((b) => {
+      b.classList.toggle('is-active', b.getAttribute('data-time') === activeTime);
+    });
+  }
+
+  function drawScene() {
+    const timeMinutes = getTimeOfDay();
+    const sky = getCycleState(timeMinutes);
+
+    // === 1. SKY CANVAS (Z-0) ===
+    const grad = sCtx.createLinearGradient(0, 0, 0, H * 0.78);
+    grad.addColorStop(0, sky.top);
+    grad.addColorStop(1, sky.bot);
+    sCtx.fillStyle = grad;
+    sCtx.fillRect(0, 0, W, H);
+
+    // Twinkling Stars (purely a function of totalMinutes so reversal reverses twinkle)
+    if (sky.starAlpha > 0.05) {
+      stars.forEach((s) => {
+        const twinkle = 0.4 + 0.6 * Math.sin(totalMinutes * 0.28 + s.phase);
+        sCtx.fillStyle = `rgba(255, 244, 214, ${(sky.starAlpha * twinkle).toFixed(2)})`;
+        sCtx.fillRect(s.x, s.y, 1, 1);
+        if (twinkle > 0.88) {
+          sCtx.fillRect(s.x - 1, s.y, 3, 1);
+          sCtx.fillRect(s.x, s.y - 1, 1, 3);
+        }
+      });
+    }
+
+    // Unified Sun & Moon Trajectories (180┬░ opposite arcs derived solely from timeMinutes)
+    // 06:00 (360) -> Sun rises on left horizon (x=38, y=104), Moon sets on right (x=282, y=104)
+    // 12:00 (720) -> Sun reaches zenith (x=160, y=32)
+    // 18:00 (1080) -> Sun sets on right horizon (x=282, y=104), Moon rises on left (x=38, y=104)
+    // 00:00 (0) -> Moon reaches zenith (x=160, y=32)
+    const dayProgress = (timeMinutes - 360) / 1440;
+    const sunAngle = dayProgress * Math.PI * 2 + Math.PI;
+    const moonAngle = sunAngle + Math.PI;
+
+    const orbitCx = W * 0.5;
+    const orbitCy = 104;
+    const orbitRx = 122;
+    const orbitRy = 72;
+
+    const sunX = Math.round(orbitCx + Math.cos(sunAngle) * orbitRx);
+    const sunY = Math.round(orbitCy + Math.sin(sunAngle) * orbitRy);
+    const moonX = Math.round(orbitCx + Math.cos(moonAngle) * orbitRx);
+    const moonY = Math.round(orbitCy + Math.sin(moonAngle) * orbitRy);
+
+    const sunAlpha = clamp((122 - sunY) / 22, 0, 1);
+    const moonAlpha = clamp((122 - moonY) / 22, 0, 1);
+
+    drawSun(sCtx, sunX, sunY, sunAlpha);
+    drawMoon(sCtx, moonX, moonY, moonAlpha);
+
+    // Drifting Pixel Clouds (deterministic from totalMinutes)
+    clouds.forEach((c) => {
+      const cx = Math.round(posMod(c.baseX + totalMinutes * c.speed * 2.2, W + 50)) - 40;
+      sCtx.fillStyle = sky.glow > 0.6 ? 'rgba(180, 165, 210, 0.35)' : 'rgba(255, 245, 232, 0.72)';
+      sCtx.fillRect(cx, c.y, c.w, 5);
+      sCtx.fillRect(cx + 6, c.y - 4, c.w - 14, 4);
+      sCtx.fillRect(cx + 12, c.y - 6, c.w - 24, 2);
+    });
+
+    // Distant horizon cloud bank
+    sCtx.fillStyle = sky.glow > 0.6 ? 'rgba(42, 34, 68, 0.55)' : 'rgba(240, 198, 178, 0.38)';
+    sCtx.fillRect(0, 142, W, 48);
+
+    // Satellite floating islets
+    drawSatelliteIslet(sCtx, 48, 86, 18);
+    drawSatelliteIslet(sCtx, 256, 94, 16);
+
+    // === 2. TRANSPARENT ISLAND CANVAS (Z-20, IN FRONT OF HERO TEXT) ===
+    iCtx.clearRect(0, 0, W, H);
+
+    // Floating Island Craggy Underside Rock
+    iCtx.fillStyle = '#2B223B';
+    iCtx.fillRect(92, 118, 136, 12);
+    iCtx.fillRect(102, 130, 116, 11);
+    iCtx.fillRect(114, 141, 92, 10);
+    iCtx.fillRect(128, 151, 64, 9);
+    iCtx.fillRect(142, 160, 36, 8);
+    iCtx.fillRect(152, 168, 16, 6);
+    // Rock highlight ledges
+    iCtx.fillStyle = '#483D5C';
+    iCtx.fillRect(96, 120, 34, 4);
+    iCtx.fillRect(154, 124, 44, 4);
+    iCtx.fillRect(122, 136, 28, 3);
+
+    // Island Grass Plateau (tiered)
+    iCtx.fillStyle = '#1E4D35';
+    iCtx.fillRect(88, 108, 144, 11);
+    iCtx.fillStyle = '#316949';
+    iCtx.fillRect(90, 96, 140, 14);
+    iCtx.fillRect(104, 82, 112, 16);
+    iCtx.fillStyle = '#4A8261';
+    iCtx.fillRect(94, 96, 132, 4);
+    iCtx.fillRect(108, 82, 104, 4);
+    iCtx.fillStyle = '#99D4AD';
+    iCtx.fillRect(98, 96, 24, 2);
+    iCtx.fillRect(184, 96, 28, 2);
+
+    // Stone Castle Keep at Summit (sits over the middle of "I build small worlds." & highlights on hover)
+    const castleHover = hoveredBuilding === 'castle';
+    if (castleHover) {
+      iCtx.fillStyle = '#FFE081';
+      iCtx.fillRect(130, 43, 20, 41);
+      iCtx.fillRect(170, 43, 20, 41);
+      iCtx.fillRect(148, 35, 24, 49);
+    }
+    iCtx.fillStyle = '#5B5273';
+    iCtx.fillRect(138, 60, 44, 24);
+    // Castle side towers
+    iCtx.fillStyle = '#6E648A';
+    iCtx.fillRect(134, 54, 12, 30);
+    iCtx.fillRect(174, 54, 12, 30);
+    iCtx.fillRect(152, 48, 16, 36);
+    // Teal-domed castle roofs
+    iCtx.fillStyle = '#2B7A78';
+    iCtx.fillRect(132, 49, 16, 5);
+    iCtx.fillRect(135, 45, 10, 4);
+    iCtx.fillRect(172, 49, 16, 5);
+    iCtx.fillRect(175, 45, 10, 4);
+    iCtx.fillRect(150, 42, 20, 6);
+    iCtx.fillRect(154, 37, 12, 5);
+    // Fluttering golden castle flags (deterministic from totalMinutes)
+    const flagWave = Math.floor(posMod(totalMinutes * 0.25, 2));
+    iCtx.fillStyle = '#FFE081';
+    iCtx.fillRect(159, 32, 1, 5);
+    iCtx.fillRect(160, 32 + flagWave, 4, 2);
+    iCtx.fillRect(139, 41, 1, 4);
+    iCtx.fillRect(140, 41 + flagWave, 3, 2);
+    iCtx.fillRect(179, 41, 1, 4);
+    iCtx.fillRect(180, 41 + flagWave, 3, 2);
+    // Castle lit slits
+    iCtx.fillStyle = (castleHover || sky.glow > 0.25) ? '#FFE081' : '#8BA4C8';
+    iCtx.fillRect(139, 60, 2, 4);
+    iCtx.fillRect(179, 60, 2, 4);
+    iCtx.fillRect(159, 55, 2, 5);
+
+    // Cascading Waterfall (front-right cliff, deterministic from totalMinutes)
+    iCtx.fillStyle = '#4B96B8';
+    iCtx.fillRect(177, 114, 11, 76);
+    iCtx.fillStyle = '#7FD0E8';
+    iCtx.fillRect(179, 114, 7, 76);
+    iCtx.fillStyle = '#E0FAFF';
+    waterDrops.forEach((d) => {
+      const dy = 115 + posMod(d.offset + totalMinutes * d.speed * 2.2, 74);
+      iCtx.fillRect(Math.round(d.x), Math.round(dy), 1, 4);
+    });
+    const mistShift = Math.round(Math.sin(totalMinutes * 0.45) * 1.5);
+    iCtx.fillStyle = 'rgba(225, 250, 255, 0.75)';
+    iCtx.fillRect(176 + mistShift, 114, 13, 2);
+
+    // 4 Interactive Town Cottages (one per UTS section) + Castle Keep (Level Up) above
+    drawHouse(iCtx, { id: 'material', x: 92, y: 94, w: 24, h: 16, wall: '#4F466B', roof: '#3B6E8C', roofDark: '#264B63', chimneyX: 97 }, sky);
+    drawHouse(iCtx, { id: 'spiritual', x: 124, y: 94, w: 24, h: 16, wall: '#5A4A63', roof: '#B85D3B', roofDark: '#823D24', chimneyX: 129 }, sky);
+    drawHouse(iCtx, { id: 'filipino', x: 156, y: 94, w: 24, h: 16, wall: '#4B3E5E', roof: '#C98A33', roofDark: '#8C5C1C', chimneyX: 161 }, sky);
+    drawHouse(iCtx, { id: 'meaning', x: 188, y: 94, w: 24, h: 16, wall: '#55504A', roof: '#2E7F82', roofDark: '#1F5C5F', chimneyX: 193 }, sky);
+
+    // Rising Chimney Smoke Puffs (deterministic from totalMinutes)
+    smokePuffs.forEach((p) => {
+      const age = posMod(p.offset + totalMinutes * 1.1, 90);
+      const sx = Math.round(p.origin.x + age * 0.14 + Math.sin(age * 0.14) * 1.5);
+      const sy = Math.round(p.origin.y - age * 0.38);
+      const alpha = Math.max(0, 0.72 - age / 92);
+      const size = age < 32 ? 2 : 3;
+      iCtx.fillStyle = `rgba(235, 230, 240, ${alpha.toFixed(2)})`;
+      iCtx.fillRect(sx, sy, size, size);
+    });
+
+    // Pine trees on island edges
+    [[84, 104], [218, 102]].forEach(([tx, ty]) => {
+      iCtx.fillStyle = '#165133';
+      iCtx.fillRect(tx, ty - 7, 7, 8);
+      iCtx.fillStyle = '#316949';
+      iCtx.fillRect(tx + 1, ty - 10, 5, 4);
+    });
+
+    // Day/night shading on island pixels via source-atop
+    if (sky.shade > 0.02) {
+      iCtx.save();
+      iCtx.globalCompositeOperation = 'source-atop';
+      iCtx.fillStyle = `rgba(14, 16, 44, ${sky.shade.toFixed(2)})`;
+      iCtx.fillRect(0, 0, W, H);
+      iCtx.restore();
+    }
+
+    // Update clock readout & presets
+    const hh = String(Math.floor(timeMinutes / 60) % 24).padStart(2, '0');
+    const mm = String(Math.floor(timeMinutes % 60)).padStart(2, '0');
+    const clockStr = `${hh}:${mm}`;
+    document.getElementById('clock-display').textContent = clockStr;
+    document.getElementById('phase-display').textContent = sky.phase;
+    document.getElementById('footer-clock').textContent = `TOWN CLOCK ${clockStr}`;
+    document.getElementById('time-slider').value = Math.floor(timeMinutes);
+    syncPresetHighlight(timeMinutes);
+  }
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lastFrameTime = null;
+  function loop(now) {
+    if (lastFrameTime === null) lastFrameTime = now;
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+    if (playing) {
+      totalMinutes += timeDirection * dt * 24;
+    }
+    drawScene();
+    if (!reducedMotion) requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // Clock Controls
+  const toggleBtn = document.getElementById('cycle-toggle');
+  const cycleLabel = document.getElementById('cycle-label');
+  toggleBtn.addEventListener('click', () => {
+    playing = !playing;
+    cycleLabel.textContent = playing ? 'PAUSE' : 'PLAY';
+  });
+
+  const directionBtn = document.getElementById('direction-toggle');
+  const directionLabel = document.getElementById('direction-label');
+  if (directionBtn) {
+    directionBtn.addEventListener('click', () => {
+      timeDirection = -timeDirection;
+        directionLabel.textContent = timeDirection === 1 ? 'FWD' : 'REV';
+    });
+  }
+
+  document.getElementById('time-slider').addEventListener('input', (e) => {
+    const targetMin = Number(e.target.value);
+    const currentMin = getTimeOfDay();
+    totalMinutes += (targetMin - currentMin);
+    drawScene();
+  });
+
+  document.querySelectorAll('.time-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetMin = Number(btn.getAttribute('data-time'));
+      const currentMin = getTimeOfDay();
+      totalMinutes += (targetMin - currentMin);
+      drawScene();
+    });
+  });
+    if (reducedMotion) {
+      playing = false;
+      toggleBtn.hidden = true;
+      if (directionBtn) directionBtn.hidden = true;
+      drawScene();
+    }
+  }
   document.addEventListener("DOMContentLoaded", function () {
     initMobileNav();
     initChoiceForms();
     initPlanner();
+    initIsland();
   });
 })();

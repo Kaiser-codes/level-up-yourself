@@ -38,6 +38,22 @@ level-up-your-self/
 └── README.md
 ```
 
+## Design — island town house navigation
+
+The homepage hero is a pixel-art floating island (procedural canvas sky + island, adapted from the `castle` concept branch). Each building is a real link to its section page — hover or tab to a house to see its name, click/tap/Enter to enter it:
+
+| Building | Page |
+| --- | --- |
+| Cottage 1 (blue roof) | `material-self.html` — Discover Yourself |
+| Cottage 2 (red roof) | `spiritual-self.html` — Know Your Values |
+| Cottage 3 (gold roof) | `filipino-identity.html` — Embrace Your Roots |
+| Cottage 4 (teal roof) | `meaning-of-life.html` — Find Your Purpose |
+| Castle keep | `personal-development.html` — Level Up |
+
+The day/night clock widget (bottom-right of the hero) scrubs or plays/pauses the island's time-of-day scene. The top navigation, hero buttons, building pills, and section cards all link to the same pages, so navigation works on mobile, by keyboard, and without JavaScript (the canvas is decorative; a CSS sky gradient shows instead). Topic pages keep the original boilerplate layout and content placeholders, restyled to the same dark pixel system (Silkscreen/Geist type, castle neutrals + gold accent) via tokens at the top of `assets/css/style.css`.
+
+Design guidance was adapted from the `taste-skill` skill (equal content edges, one token system, 44px targets, visible focus, hover step/press micro-motion, reduced-motion support). Because lesson content is still placeholder text for the content team, the skill's full commercial finish gate is not expected to pass yet.
+
 ## Run it locally
 
 Either:

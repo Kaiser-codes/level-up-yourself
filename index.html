@@ -1,11 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LEVEL UP YOUR SELF</title>
   <meta name="description" content="LEVEL UP YOUR SELF: an interactive self-discovery and personal growth website for Understanding the Self (GE 1).">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <meta name="theme-color" content="#141317">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23E7C34C'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
 </head>
 <body>
@@ -13,7 +20,7 @@
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="site-logo" href="index.html">LEVEL UP YOUR SELF</a>
+      <a class="site-logo" href="index.html"><span class="site-logo__mark" aria-hidden="true"></span><span>LEVEL UP YOUR SELF</span></a>
 
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="nav-toggle__icon" aria-hidden="true"></span>
@@ -35,16 +42,62 @@
 
   <main id="main-content">
     <section class="hero" aria-labelledby="hero-heading">
-      <div class="container">
-       <div class="hero__inner">
-        <p class="eyebrow">Understanding the Self (GE 1)</p>
-        <h1 id="hero-heading">LEVEL UP YOUR SELF</h1>
-        <p class="hero__lead">An interactive journey of self-discovery and personal growth. Move through five sections that connect reflection, culture, values, and personal development.</p>
-        <div class="button-row">
-          <a class="button" href="material-self.html">Start with Discover Yourself</a>
-          <a class="button button--secondary" href="#sections">See all five sections</a>
+      <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
+      <div class="container hero__inner">
+        <div class="island-stage" id="island-stage">
+          <h1 id="hero-heading" class="hero__title">LEVEL UP YOUR SELF</h1>
+          <canvas id="island-canvas" class="island-canvas" width="320" height="190" aria-hidden="true"></canvas>
+          <div class="island-hotspots">
+            <a class="island-hotspot hotspot--castle" href="personal-development.html" data-building="castle" data-title="Level Up" data-desc="The castle keep · Personal Development" aria-label="Level Up, Personal Development — enter the castle"><span>Level Up</span></a>
+            <a class="island-hotspot hotspot--material" href="material-self.html" data-building="material" data-title="Discover Yourself" data-desc="The Material Self · possessions and identity" aria-label="Discover Yourself, The Material Self — enter the first cottage"><span>Discover</span></a>
+            <a class="island-hotspot hotspot--spiritual" href="spiritual-self.html" data-building="spiritual" data-title="Know Your Values" data-desc="The Spiritual Self · beliefs and decisions" aria-label="Know Your Values, The Spiritual Self — enter the second cottage"><span>Values</span></a>
+            <a class="island-hotspot hotspot--filipino" href="filipino-identity.html" data-building="filipino" data-title="Embrace Your Roots" data-desc="Filipino Identity · values and culture" aria-label="Embrace Your Roots, Filipino Identity — enter the third cottage"><span>Roots</span></a>
+            <a class="island-hotspot hotspot--meaning" href="meaning-of-life.html" data-building="meaning" data-title="Find Your Purpose" data-desc="Meaning of Life · purpose, love, courage" aria-label="Find Your Purpose, Meaning of Life — enter the fourth cottage"><span>Purpose</span></a>
+            <div id="building-tooltip" class="building-tooltip" hidden>
+              <span id="tooltip-title"></span>
+              <span id="tooltip-desc"></span>
+              <span class="building-tooltip__cta">Click to enter</span>
+            </div>
+          </div>
         </div>
-       </div>
+        <div class="hero-hud">
+          <div class="hero-hud__left">
+            <button id="open-intro-card" type="button" class="hud-reopen" hidden>TOWN INFO</button>
+            <div class="hero-card" id="intro-card">
+              <button id="close-intro-card" type="button" class="hero-card__close" aria-label="Close town info card">&times;</button>
+              <p class="eyebrow">Understanding the Self (GE 1)</p>
+              <p class="hero-card__title">Explore the town, one self at a time.</p>
+              <p class="hero__lead">An interactive journey of self-discovery and personal growth. Move through five sections that connect reflection, culture, values, and personal development.</p>
+              <div class="button-row">
+                <a class="button" href="material-self.html">Start with Discover Yourself</a>
+                <a class="button button--secondary" href="#sections">See all five sections</a>
+              </div>
+              <nav class="building-pills" aria-label="Town buildings">
+                <a href="material-self.html" data-building-pill="material"><span class="building-pills__dot building-pills__dot--material" aria-hidden="true"></span>Discover</a>
+                <a href="spiritual-self.html" data-building-pill="spiritual"><span class="building-pills__dot building-pills__dot--spiritual" aria-hidden="true"></span>Values</a>
+                <a href="filipino-identity.html" data-building-pill="filipino"><span class="building-pills__dot building-pills__dot--filipino" aria-hidden="true"></span>Roots</a>
+                <a href="meaning-of-life.html" data-building-pill="meaning"><span class="building-pills__dot building-pills__dot--meaning" aria-hidden="true"></span>Purpose</a>
+                <a href="personal-development.html" data-building-pill="castle"><span class="building-pills__dot building-pills__dot--castle" aria-hidden="true"></span>Level Up</a>
+              </nav>
+            </div>
+          </div>
+          <div class="clock-card">
+            <div class="clock-card__row">
+              <span class="clock-card__time"><span id="clock-display">18:42</span><span id="phase-display" class="clock-card__phase">DUSK</span></span>
+              <span class="clock-card__btns">
+                <button type="button" id="direction-toggle" class="clock-btn" aria-label="Toggle time direction"><span id="direction-label">FWD</span></button>
+                <button type="button" id="cycle-toggle" class="clock-btn clock-btn--primary"><span id="cycle-label">PAUSE</span></button>
+              </span>
+            </div>
+            <input id="time-slider" type="range" min="0" max="1439" value="1122" aria-label="Time of day scrubber">
+            <div class="time-presets">
+              <button type="button" class="time-preset" data-time="360">DAWN</button>
+              <button type="button" class="time-preset" data-time="750">NOON</button>
+              <button type="button" class="time-preset is-active" data-time="1122">DUSK</button>
+              <button type="button" class="time-preset" data-time="1360">NIGHT</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -125,6 +178,7 @@
       </div>
       <p class="site-footer__note">Starter version: lesson content and final visual design are placeholders for the content and design teams.</p>
       <p><a href="index.html">Back to homepage</a></p>
+      <p><span id="footer-clock" class="footer-clock">TOWN CLOCK 18:42</span></p>
     </div>
   </footer>
 </body>
