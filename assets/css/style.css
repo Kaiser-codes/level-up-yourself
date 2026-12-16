@@ -4160,33 +4160,36 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
 
 .portal-guide {
   position: absolute;
-  bottom: var(--s-5);
+  top: 50%;
   z-index: 4;
   width: min(265px, 27%);
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
   padding: var(--s-4);
-  background: rgba(15, 13, 24, 0.88);
+  background: rgba(15, 13, 24, 0.86);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(231, 195, 76, 0.42);
   border-top: 3px solid var(--gold);
   border-radius: var(--radius-md);
-  box-shadow: 0 14px 32px rgba(6, 4, 16, 0.55);
+  box-shadow: 0 22px 42px rgba(6, 4, 16, 0.65), 0 0 18px rgba(99, 197, 255, 0.14);
   font-size: 0.85rem;
   line-height: 1.48;
   min-width: 0;
+  animation: portal-card-float 3.8s ease-in-out infinite alternate;
 }
 
 .portal-guide--left {
   left: var(--s-5);
+  animation-delay: 0s;
 }
 
 .portal-guide--right {
   right: var(--s-5);
   border-top-color: #63c5ff;
   border-color: rgba(99, 197, 255, 0.42);
+  animation-delay: 1.4s;
 }
 
 .portal-guide .eyebrow {
@@ -4391,6 +4394,15 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   }
 }
 
+@keyframes portal-card-float {
+  from {
+    transform: translateY(-54%);
+  }
+  to {
+    transform: translateY(-44%);
+  }
+}
+
 @keyframes portal-reveal {
   from {
     opacity: 0;
@@ -4415,10 +4427,13 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
 
   .portal-guide {
     position: relative;
+    top: auto;
     left: auto;
     right: auto;
     bottom: auto;
     width: 100%;
+    animation: none;
+    transform: none;
   }
 }
 
@@ -4445,7 +4460,12 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
 @media (prefers-reduced-motion: reduce) {
   .portal-meadow__img,
   .portal-firefly,
+  .portal-guide,
   .layout-block--planner.is-portal-revealed {
     animation: none;
+  }
+
+  .portal-guide {
+    transform: translateY(-50%);
   }
 }
