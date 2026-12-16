@@ -244,8 +244,10 @@ ul + p {
 /* 3. Header and navigation
    ========================================================================== */
 .site-header {
-  background: var(--bg-deep);
-  border-bottom: 1px solid var(--line-soft);
+  background: rgba(15, 13, 18, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(231, 195, 76, 0.22);
   position: sticky;
   top: 0;
   z-index: 60;
@@ -273,9 +275,10 @@ ul + p {
 
 .site-logo__mark {
   flex: none;
-  width: 20px;
+  width: 22px;
   height: 20px;
-  background: var(--gold);
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  clip-path: polygon(0 100%, 0 30%, 20% 30%, 20% 55%, 40% 55%, 40% 10%, 60% 10%, 60% 55%, 80% 55%, 80% 30%, 100% 30%, 100% 100%);
 }
 
 .site-logo:hover {
@@ -571,12 +574,12 @@ body.landing-page.is-night * {
   color: var(--gold-bright);
 }
 
-/* Centres computed from the enlarged canvas house coordinates (320x190) */
-.hotspot--material { left: 24.7%; top: 51.3%; width: 10.6%; height: 15.3%; }
-.hotspot--spiritual { left: 38.4%; top: 51.3%; width: 10.6%; height: 15.3%; }
-.hotspot--filipino { left: 52.2%; top: 51.3%; width: 10.6%; height: 15.3%; }
-.hotspot--meaning { left: 65.9%; top: 51.3%; width: 10.6%; height: 15.3%; }
-.hotspot--castle { left: 50%; top: 31.3%; width: 23.8%; height: 25.8%; }
+/* Centres computed from the revamped canvas house coordinates (320x190) */
+.hotspot--material { left: 24.7%; top: 50.5%; width: 11.2%; height: 16.5%; }
+.hotspot--spiritual { left: 38.4%; top: 50.5%; width: 11.2%; height: 16.5%; }
+.hotspot--filipino { left: 52.2%; top: 50.5%; width: 11.2%; height: 16.5%; }
+.hotspot--meaning { left: 65.9%; top: 50.5%; width: 11.2%; height: 16.5%; }
+.hotspot--castle { left: 50%; top: 30.2%; width: 25.5%; height: 27.5%; }
 
 .building-tooltip {
   position: absolute;
@@ -654,11 +657,14 @@ body.landing-page.is-night * {
 
 .hero-card {
   position: relative;
-  background: var(--panel);
-  border: 1px solid var(--line-soft);
+  background: rgba(16, 13, 26, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(231, 195, 76, 0.28);
+  box-shadow: 0 18px 40px rgba(8, 6, 16, 0.45), inset 0 1px 0 rgba(255, 224, 129, 0.14);
   border-radius: var(--radius-lg);
   padding: var(--s-5);
-  width: min(400px, 100%);
+  width: min(420px, 100%);
 }
 
 .hero-card__close {
@@ -746,8 +752,11 @@ body.landing-page.is-night * {
 .building-pills__dot--castle { background: var(--b-castle-roof); }
 
 .clock-card {
-  background: var(--panel);
-  border: 1px solid var(--line-soft);
+  background: rgba(16, 13, 26, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(231, 195, 76, 0.28);
+  box-shadow: 0 18px 40px rgba(8, 6, 16, 0.45), inset 0 1px 0 rgba(255, 224, 129, 0.14);
   border-radius: var(--radius-lg);
   padding: var(--s-4);
   width: min(340px, 100%);
@@ -865,7 +874,87 @@ body.landing-page.is-night * {
   color: var(--on-gold);
 }
 
-/* Section cards (homepage list under the hero) */
+/* About section: balanced editorial two-column split + stat strip */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: var(--s-7);
+  align-items: center;
+}
+
+.about-grid__lead h2 {
+  text-shadow: 0 2px 12px rgba(15, 13, 18, 0.65), 3px 3px 0 rgba(15, 13, 18, 0.55);
+}
+
+.about-grid__summary {
+  margin-top: var(--s-3);
+  max-width: 48ch;
+  color: var(--text);
+  text-shadow: 0 1px 8px rgba(15, 13, 18, 0.8);
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+  list-style: none;
+  margin-top: var(--s-5);
+}
+
+.stat-strip__item {
+  background: rgba(16, 13, 26, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(231, 195, 76, 0.22);
+  border-radius: var(--radius-md);
+  padding: var(--s-3) var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.stat-strip__value {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--gold-bright);
+  line-height: 1.1;
+}
+
+.stat-strip__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.about-grid__panel {
+  background: rgba(15, 13, 24, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 16px 36px rgba(8, 6, 16, 0.4);
+  min-height: 11rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.section__header--split {
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--s-4);
+}
+
+.section__header--split p {
+  margin-top: 0;
+  max-width: 44ch;
+}
+
+/* Section cards (homepage Bento 3+2 showcase under the hero) */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -873,27 +962,59 @@ body.landing-page.is-night * {
   list-style: none;
 }
 
+.card-grid--bento {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.card-grid--bento .section-card:nth-child(1),
+.card-grid--bento .section-card:nth-child(2),
+.card-grid--bento .section-card:nth-child(3) {
+  grid-column: span 2;
+}
+
+.card-grid--bento .section-card:nth-child(4),
+.card-grid--bento .section-card:nth-child(5) {
+  grid-column: span 3;
+}
+
 .section-card {
-  background: var(--raised);
-  border: 1px solid var(--line-soft);
+  position: relative;
+  background: rgba(24, 21, 36, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   border-top: 6px solid var(--line);
   border-radius: var(--radius-lg);
   padding: var(--s-5);
   display: flex;
   flex-direction: column;
-  gap: var(--s-1);
-  transition: transform var(--ease-step), border-color var(--ease-step);
+  gap: var(--s-2);
+  box-shadow: 0 14px 32px rgba(8, 6, 16, 0.38);
+  transition: transform var(--ease-step), border-color var(--ease-step), box-shadow var(--ease-step), background var(--ease-step);
 }
 
 .section-card:nth-child(1) { border-top-color: var(--b-material-roof); }
 .section-card:nth-child(2) { border-top-color: var(--b-spiritual-roof); }
 .section-card:nth-child(3) { border-top-color: var(--b-filipino-roof); }
 .section-card:nth-child(4) { border-top-color: var(--b-meaning-roof); }
-.section-card:nth-child(5) { border-top-color: var(--b-castle-roof); }
+.section-card:nth-child(5) {
+  border-top-color: var(--gold);
+  background: linear-gradient(155deg, rgba(38, 30, 58, 0.94), rgba(20, 16, 34, 0.94));
+  border-color: rgba(231, 195, 76, 0.28);
+}
 
 .section-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
   border-color: var(--gold);
+  box-shadow: 0 20px 42px rgba(8, 6, 16, 0.55), 0 0 0 1px rgba(231, 195, 76, 0.2);
+}
+
+.section-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-bottom: var(--s-1);
 }
 
 .section-card__number {
@@ -903,6 +1024,25 @@ body.landing-page.is-night * {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.section-card__badge {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  background: rgba(15, 13, 24, 0.78);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.section-card__badge--gold {
+  color: var(--gold-bright);
+  border-color: rgba(231, 195, 76, 0.55);
+  background: rgba(231, 195, 76, 0.12);
 }
 
 .section-card h3 {
@@ -915,6 +1055,7 @@ body.landing-page.is-night * {
 
 .section-card__subtitle {
   font-family: var(--font-display);
+  font-size: 0.95rem;
   color: var(--text);
 }
 
@@ -928,6 +1069,7 @@ body.landing-page.is-night * {
   align-items: center;
   min-height: 44px;
   font-family: var(--font-display);
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--gold);
   text-decoration: none;
@@ -944,15 +1086,29 @@ body.landing-page.is-night * {
 }
 
 .cta-band {
-  background: var(--raised);
-  border: 1px solid var(--line-soft);
+  background:
+    linear-gradient(rgba(245, 225, 113, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 225, 113, 0.04) 1px, transparent 1px),
+    rgba(19, 15, 33, 0.92);
+  background-size: 24px 24px, 24px 24px, auto;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(231, 195, 76, 0.32);
+  box-shadow: 0 22px 48px rgba(8, 6, 16, 0.5), inset 0 1px 0 rgba(255, 224, 129, 0.14);
   border-radius: var(--radius-lg);
-  padding: var(--s-7);
-  max-width: 52rem;
+  padding: var(--s-8) var(--s-7);
+  max-width: 56rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.cta-band .eyebrow {
+  justify-content: center;
 }
 
 .cta-band p {
   margin-top: var(--s-2);
+  margin-inline: auto;
   max-width: var(--reading-width);
 }
 
@@ -961,13 +1117,26 @@ body.landing-page.is-night * {
 .page-header {
   position: relative;
   overflow: hidden;
-  padding-block: var(--s-8);
+  padding-block: var(--s-7) var(--s-8);
   border-bottom: 1px solid var(--line-soft);
-  background: var(--bg-deep);
+  background:
+    radial-gradient(circle at 82% 24%, color-mix(in srgb, var(--page-accent, #f5e171) 20%, transparent), transparent 52%),
+    linear-gradient(180deg, var(--bg-deep) 0%, #120d22 100%);
+}
+
+.page-header__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(300px, 420px);
+  gap: var(--s-6);
+  align-items: center;
+}
+
+.page-header__copy {
+  min-width: 0;
 }
 
 .page-header h1 {
-  max-width: 14ch;
+  max-width: 16ch;
 }
 
 .page-header__subtitle {
@@ -975,20 +1144,24 @@ body.landing-page.is-night * {
   font-family: var(--font-body);
   font-size: 0.42em;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--page-accent, var(--muted));
   margin-top: var(--s-2);
 }
 
 .page-header__topic {
   margin-top: var(--s-4);
   max-width: var(--reading-width);
+  color: var(--text-soft);
+  font-size: 1.0625rem;
+}
+
+.page-header__topic strong {
   color: var(--text);
-  font-size: 1.125rem;
 }
 
 .progress {
   margin-top: var(--s-5);
-  max-width: 20rem;
+  max-width: 24rem;
 }
 
 .progress__text {
@@ -1003,27 +1176,72 @@ body.landing-page.is-night * {
 .progress__bar {
   height: 10px;
   background: var(--raised);
-  border: 1px solid var(--line-soft);
+  border: 1px solid var(--line);
+  border-radius: 2px;
   overflow: hidden;
   margin-top: var(--s-2);
 }
 
 .progress__fill {
   height: 100%;
-  background: var(--gold);
+  background: linear-gradient(90deg, var(--page-accent, var(--gold)), var(--gold-bright));
+}
+
+/* 5-stop interactive Journey Stepper */
+.journey-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+
+.journey-steps__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(20, 15, 35, 0.75);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--ease-step), color var(--ease-step), background var(--ease-step), transform var(--ease-step);
+}
+
+.journey-steps__dot:hover {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  transform: translateY(-1px);
+}
+
+.journey-steps__dot.is-done {
+  border-color: rgba(245, 225, 113, 0.4);
+  color: var(--text-soft);
+  background: rgba(245, 225, 113, 0.08);
+}
+
+.journey-steps__dot.is-current {
+  border-color: var(--page-accent, var(--gold));
+  background: var(--page-accent, var(--gold));
+  color: #140f23;
+  font-weight: 700;
 }
 
 /* Framed scene: the house you entered, in a picture frame on its page */
 .building-mark {
-  position: absolute;
-  right: var(--gutter);
-  top: var(--s-7);
-  width: 300px;
+  position: relative;
+  width: 100%;
   aspect-ratio: 16 / 10;
-  padding: 8px;
+  padding: 10px;
   background: var(--raised);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
+  border: 2px solid color-mix(in srgb, var(--page-accent, var(--gold)) 45%, var(--line));
+  border-radius: var(--radius-md);
+  box-shadow: 0 20px 44px rgba(6, 4, 14, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
 
@@ -1031,7 +1249,7 @@ body.landing-page.is-night * {
   /* sky inside the frame */
   content: "";
   position: absolute;
-  inset: 8px;
+  inset: 10px;
   background: linear-gradient(180deg, var(--sky-a, #3b1e4c), var(--sky-b, #d98a7a));
 }
 
@@ -1039,9 +1257,9 @@ body.landing-page.is-night * {
    drawn large on grass inside the frame */
 .house-canvas {
   position: absolute;
-  inset: 8px;
-  width: calc(100% - 16px);
-  height: calc(100% - 16px);
+  inset: 10px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   transition: transform 600ms steps(6, end);
@@ -1637,14 +1855,33 @@ body.landing-page.is-lit .footer-town .ft-glow {
 }
 
 @media (max-width: 1000px) {
+  .page-header__grid {
+    grid-template-columns: 1fr;
+    gap: var(--s-5);
+  }
+
   .building-mark {
-    display: none;
+    max-width: 420px;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: var(--s-5);
   }
 }
 
 @media (max-width: 960px) {
-  .card-grid {
+  .card-grid,
+  .card-grid--bento {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .card-grid--bento .section-card:nth-child(n) {
+    grid-column: span 1;
+  }
+
+  .card-grid--bento .section-card:nth-child(5) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1708,8 +1945,21 @@ body.landing-page.is-lit .footer-town .ft-glow {
   }
 
   .card-grid,
+  .card-grid--bento,
   .prompt-grid {
     grid-template-columns: 1fr;
+  }
+
+  .card-grid--bento .section-card:nth-child(n) {
+    grid-column: span 1;
+  }
+
+  .stat-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .cta-band {
+    padding: var(--s-6) var(--s-5);
   }
 
   .section {
@@ -1774,10 +2024,7 @@ body.landing-page.is-lit .footer-town .ft-glow {
   }
 }
 
-/* 11. Inner pages: DESIGN.md palette, layouts, transitions
-   Scoped to body.inner-page so the landing page keeps its exact
-   pushed look (castle neutrals); topic pages switch to the DESIGN.md
-   night palette when you "enter" a house. */
+/* 11. Inner pages: DESIGN.md palette, per-page thematic accents, layouts, transitions */
 body.inner-page {
   --bg: #140f23;
   --bg-deep: #0e0a1b;
@@ -1795,13 +2042,20 @@ body.inner-page {
   --error: #ffab9e;
   --line: #3e3560;
   --line-soft: #2e2650;
+  --page-accent: var(--gold);
 
   background-color: var(--bg);
   background-image:
-    linear-gradient(rgba(252, 243, 204, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(252, 243, 204, 0.045) 1px, transparent 1px);
+    linear-gradient(rgba(252, 243, 204, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(252, 243, 204, 0.04) 1px, transparent 1px);
   background-size: 32px 32px;
 }
+
+body.page--material { --page-accent: #5c98ba; }
+body.page--spiritual { --page-accent: #dc805c; }
+body.page--filipino { --page-accent: #e8b15a; }
+body.page--meaning { --page-accent: #4ea8ab; }
+body.page--personal { --page-accent: #f5e171; }
 
 /* Entrance only (never on scroll): page header settles once on load */
 body.inner-page .page-header .eyebrow {
@@ -1848,6 +2102,30 @@ body.inner-page .progress__bar {
   );
 }
 
+/* Inner-page elevated cards, placeholders & interactive choice highlight */
+body.inner-page .placeholder {
+  border: 1.5px dashed color-mix(in srgb, var(--page-accent) 60%, var(--line));
+  background: linear-gradient(180deg, rgba(16, 12, 30, 0.92), rgba(22, 17, 40, 0.92));
+  box-shadow: 0 12px 28px rgba(6, 4, 14, 0.35);
+}
+
+body.inner-page .card {
+  background: linear-gradient(180deg, rgba(31, 25, 53, 0.95), rgba(22, 17, 40, 0.95));
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 32px rgba(6, 4, 14, 0.38);
+}
+
+body.inner-page .choice-list__option:has(input:checked) {
+  border-color: var(--page-accent);
+  background: color-mix(in srgb, var(--page-accent) 14%, var(--bg-deep));
+}
+
+body.inner-page .section-pager {
+  background: rgba(14, 10, 27, 0.72);
+  border-top: 1px solid var(--line);
+  padding-block: var(--s-6);
+}
+
 /* Per-page creative layouts over the same boilerplate content blocks */
 .page-layout__grid {
   display: grid;
@@ -1867,18 +2145,26 @@ body.inner-page .progress__bar {
 
 .layout-block .section__header {
   margin-bottom: var(--s-4);
+  padding-left: var(--s-3);
+  border-left: 3px solid var(--page-accent);
 }
 
-/* Material Self: side-by-side intro/concepts, wide possessions, prompts */
+/* Page 1 — Material Self: Artifact Dossier layout */
 .page--material .layout-block--intro { grid-column: span 7; }
 .page--material .layout-block--concepts { grid-column: span 5; }
 .page--material .layout-block--possessions { grid-column: span 12; }
 .page--material .layout-block--prompts { grid-column: span 12; }
 
+.page--material .layout-block--concepts .placeholder {
+  border-style: solid;
+  border-top: 4px solid var(--page-accent);
+  background: var(--raised);
+}
+
 @media (min-width: 861px) {
   .page--material .layout-block--possessions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
     gap: var(--s-5);
   }
 
@@ -1889,6 +2175,8 @@ body.inner-page .progress__bar {
 
   .page--material .layout-block--possessions .image-placeholder {
     margin-top: 0;
+    min-height: 14rem;
+    border-color: color-mix(in srgb, var(--page-accent) 50%, var(--line));
   }
 }
 
@@ -1899,49 +2187,73 @@ body.inner-page .progress__bar {
 .page--material .prompt-grid .card {
   position: relative;
   padding-top: var(--s-7);
-  transition: transform var(--ease-step), border-color var(--ease-step);
+  border-top: 3px solid var(--page-accent);
+  transition: transform var(--ease-step), border-color var(--ease-step), box-shadow var(--ease-step);
 }
 
 .page--material .prompt-grid .card::before {
   counter-increment: prompt;
   content: counter(prompt, decimal-leading-zero);
   position: absolute;
-  top: var(--s-4);
+  top: var(--s-3);
   right: var(--s-4);
   font-family: var(--font-display);
-  font-size: 1rem;
-  color: var(--gold);
+  font-size: 1.15rem;
+  color: var(--page-accent);
 }
 
 .page--material .prompt-grid .card:hover {
   transform: translateY(-2px);
   border-color: var(--gold);
+  box-shadow: 0 18px 36px rgba(6, 4, 14, 0.5);
 }
 
-/* Spiritual Self: signpost concepts beside the dilemma card */
-.page--spiritual .layout-block--intro { grid-column: span 12; }
-.page--spiritual .layout-block--concepts { grid-column: span 4; }
-.page--spiritual .layout-block--situations { grid-column: span 8; }
+/* Page 2 — Spiritual Self: Crossroads / Dilemma Compass layout */
+.page--spiritual .layout-block--intro { grid-column: span 6; }
+.page--spiritual .layout-block--concepts { grid-column: span 6; }
+.page--spiritual .layout-block--situations { grid-column: span 12; }
 .page--spiritual .layout-block--reflection { grid-column: span 12; }
 
 .page--spiritual .layout-block--situations form.card {
-  border-top: 4px solid var(--b-spiritual-roof);
+  border-top: 5px solid var(--page-accent);
+  padding: var(--s-6);
 }
 
-/* Filipino Identity: plaza — activity beside intro, values as a wide board */
-.page--filipino .layout-block--intro { grid-column: 1 / 9; }
+.page--spiritual .layout-block--reflection {
+  background: rgba(24, 19, 42, 0.72);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--s-6);
+}
+
+/* Page 3 — Filipino Identity: Town Plaza / Cultural Tapestry layout */
+.page--filipino .layout-block--intro { grid-column: 1 / 8; }
 .page--filipino .layout-block--activity {
-  grid-column: 9 / 13;
+  grid-column: 8 / 13;
   grid-row: 1;
 }
 .page--filipino .layout-block--values { grid-column: 1 / -1; }
 .page--filipino .layout-block--reflection { grid-column: span 12; }
 
 .page--filipino .layout-block--activity .placeholder {
+  border-style: solid;
+  border-top: 4px solid var(--page-accent);
   background: var(--raised);
 }
 
-/* Meaning of Life: numbered journey chapters */
+.page--filipino .layout-block--values .placeholder {
+  border-left: 5px solid var(--page-accent);
+  padding: var(--s-6);
+}
+
+.page--filipino .layout-block--reflection {
+  background: rgba(24, 19, 42, 0.72);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--s-6);
+}
+
+/* Page 4 — Meaning of Life: Lantern Path / 2x2 Chapter Grid */
 .page--meaning .layout-block--intro { grid-column: span 5; }
 .page--meaning .layout-block--concepts { grid-column: span 7; }
 .page--meaning .layout-block--guided { grid-column: span 12; }
@@ -1951,41 +2263,91 @@ body.inner-page .progress__bar {
   counter-reset: chapter;
 }
 
+@media (min-width: 861px) {
+  .page--meaning .layout-block--guided {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
+    align-items: start;
+  }
+
+  .page--meaning .layout-block--guided .section__header {
+    grid-column: 1 / -1;
+    margin-bottom: var(--s-2);
+  }
+
+  .page--meaning .accordion {
+    margin-top: 0;
+  }
+}
+
 .page--meaning .accordion {
   counter-increment: chapter;
-  transition: border-color var(--ease-step);
+  border-left: 3px solid var(--page-accent);
+  transition: border-color var(--ease-step), transform var(--ease-step);
 }
 
 .page--meaning .accordion:hover {
   border-color: var(--gold);
 }
 
+.page--meaning .accordion summary {
+  justify-content: flex-start;
+  position: relative;
+  padding-right: var(--s-7);
+}
+
 .page--meaning .accordion summary::before {
   content: counter(chapter, decimal-leading-zero);
   width: auto;
   height: auto;
-  background: none;
+  background: rgba(78, 168, 171, 0.16);
+  border: 1px solid rgba(78, 168, 171, 0.45);
+  border-radius: var(--radius-sm);
+  padding: 2px 7px;
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  color: var(--page-accent);
+}
+
+.page--meaning .accordion summary::after {
+  content: "+";
+  position: absolute;
+  right: var(--s-4);
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
   color: var(--gold);
+}
+
+.page--meaning .accordion[open] summary::after {
+  content: "−";
 }
 
 .page--meaning .layout-block--activity .placeholder {
   border-style: solid;
   border-color: var(--line);
+  border-top: 4px solid var(--page-accent);
   background: var(--raised);
 }
 
-/* Personal Development: planner as a quest board */
+/* Page 5 — Personal Development: Castle Quest Board */
 .page--personal .layout-block--intro { grid-column: span 7; }
 .page--personal .layout-block--explanation { grid-column: span 5; }
 .page--personal .layout-block--planner { grid-column: span 12; }
+
+.page--personal .layout-block--explanation .placeholder {
+  border-style: solid;
+  border-top: 4px solid var(--gold);
+  background: var(--raised);
+}
 
 .page--personal #planner-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: var(--s-5);
+  border-top: 5px solid var(--gold);
+  padding: var(--s-6);
 }
 
 .page--personal #planner-form .storage-note,
@@ -1997,8 +2359,8 @@ body.inner-page .progress__bar {
 }
 
 body.inner-page .planner-summary:not(:empty) {
-  background: var(--bg-deep);
-  border: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, rgba(14, 10, 27, 0.96), rgba(22, 17, 40, 0.96));
+  border: 1px solid rgba(245, 225, 113, 0.35);
   border-left: 6px solid var(--gold);
   border-radius: var(--radius-md);
   padding: var(--s-5);
@@ -2012,6 +2374,7 @@ body.inner-page .planner-summary:not(:empty) {
 
   .page--personal #planner-form {
     grid-template-columns: 1fr;
+    padding: var(--s-5);
   }
 
   .page--personal #planner-form > * {
@@ -2019,8 +2382,8 @@ body.inner-page .planner-summary:not(:empty) {
   }
 }
 
-/* Page transition: gold checkerboard wipe between pages (DESIGN.md §7,
-   shortened for demo pacing; skipped entirely under reduced motion) */
+/* Page transition: gold checkerboard sweep with a subtle simultaneous fade
+   and smooth indigo cover + arrival reveal (skipped under reduced motion) */
 .page-transition {
   position: fixed;
   inset: 0;
@@ -2028,32 +2391,93 @@ body.inner-page .planner-summary:not(:empty) {
   display: grid;
   place-items: center;
   visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease-out, visibility 0s 260ms;
+}
+
+.page-transition__backdrop {
+  position: absolute;
+  inset: 0;
+  background: #140f23;
+  opacity: 0;
+  transition: opacity 320ms ease-out;
+}
+
+.page-transition__checker {
+  position: absolute;
+  inset: 0;
   background-color: #f5e171;
   background-image: conic-gradient(#140f23 25%, transparent 0 50%, #140f23 0 75%, transparent 0);
   background-size: 32px 32px;
+  opacity: 0;
   clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
-  transition: clip-path 320ms steps(8, end), visibility 0s 320ms;
+  transition:
+    clip-path 340ms steps(8, end),
+    opacity 260ms ease-out;
 }
 
 .page-transition.is-active {
   visibility: visible;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  transition: clip-path 320ms steps(8, end), visibility 0s;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 220ms ease-out, visibility 0s;
 }
 
-.page-transition.is-cover {
-  background-color: #140f23;
-  background-image: none;
+.page-transition.is-active .page-transition__backdrop {
+  opacity: 0.72;
+}
+
+.page-transition.is-active .page-transition__checker {
+  opacity: 0.92;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.page-transition.is-cover .page-transition__backdrop {
+  opacity: 1;
+}
+
+.page-transition.is-cover .page-transition__checker {
+  opacity: 0.08;
+  transition: opacity 280ms ease-out;
+}
+
+/* Smooth arrival reveal when landing on the destination page */
+.page-transition.is-arriving {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 340ms ease-out, visibility 0s;
+}
+
+.page-transition.is-arriving .page-transition__backdrop {
+  opacity: 1;
+  transition: none;
+}
+
+.page-transition.is-arriving .page-transition__checker {
+  opacity: 0.1;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  transition: none;
+}
+
+.page-transition.is-arriving-fade {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 340ms ease-out, visibility 0s 340ms;
 }
 
 .page-transition__text {
+  position: relative;
+  z-index: 2;
   text-align: center;
   opacity: 0;
-  transition: opacity 120ms steps(2, end);
+  transform: translateY(8px);
+  transition: opacity 220ms ease-out, transform 220ms ease-out;
 }
 
 .page-transition.is-cover .page-transition__text {
   opacity: 1;
+  transform: translateY(0);
 }
 
 .page-transition__label {
@@ -2061,7 +2485,7 @@ body.inner-page .planner-summary:not(:empty) {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #f5e171;
 }
@@ -2072,6 +2496,7 @@ body.inner-page .planner-summary:not(:empty) {
   font-size: clamp(1.75rem, 5vw, 3rem);
   color: #fcf3cc;
   margin-top: var(--s-2);
+  text-shadow: 0 4px 18px rgba(8, 6, 16, 0.65);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -104,13 +104,29 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="about-heading">
+    <section class="section section--about" aria-labelledby="about-heading">
       <span class="bg-island bg-island--about" aria-hidden="true"><span class="bg-island__house"></span></span>
-      <div class="container">
-        <div class="section__header">
+      <div class="container about-grid">
+        <div class="about-grid__lead">
+          <p class="eyebrow">Understanding the Self &middot; GE 1</p>
           <h2 id="about-heading">About this project</h2>
+          <p class="about-grid__summary">Explore five interactive stops across the floating town—each cottage opens a focused reflection on identity, values, culture, and personal growth.</p>
+          <ul class="stat-strip" aria-label="Project overview">
+            <li class="stat-strip__item">
+              <span class="stat-strip__value">05</span>
+              <span class="stat-strip__label">Town Sections</span>
+            </li>
+            <li class="stat-strip__item">
+              <span class="stat-strip__value">100%</span>
+              <span class="stat-strip__label">Browser Private</span>
+            </li>
+            <li class="stat-strip__item">
+              <span class="stat-strip__value">GE 1</span>
+              <span class="stat-strip__label">Self-Discovery</span>
+            </li>
+          </ul>
         </div>
-        <div class="placeholder">
+        <div class="placeholder about-grid__panel">
           <p class="placeholder__label">Placeholder</p>
           <p>[Content team: add lesson-based project introduction here.]</p>
         </div>
@@ -121,41 +137,59 @@
       <span class="bg-island bg-island--sections-a" aria-hidden="true"><span class="bg-island__house"></span></span>
       <span class="bg-island bg-island--sections-b" aria-hidden="true"><span class="bg-island__house"></span></span>
       <div class="container">
-        <div class="section__header">
-          <h2 id="sections-heading">The five sections</h2>
-          <p>Follow them in order, or jump to the one you want.</p>
+        <div class="section__header section__header--split">
+          <div>
+            <p class="eyebrow">Town Directory</p>
+            <h2 id="sections-heading">The five sections</h2>
+          </div>
+          <p>Follow the cottages in order along the island road, or jump straight to the stop you want to explore.</p>
         </div>
-        <ul class="card-grid">
-          <li class="section-card">
-            <p class="section-card__number">Section 1</p>
+        <ul class="card-grid card-grid--bento">
+          <li class="section-card section-card--material">
+            <div class="section-card__meta">
+              <span class="section-card__number">Section 01</span>
+              <span class="section-card__badge">Blue Cottage</span>
+            </div>
             <h3>Discover Yourself</h3>
             <p class="section-card__subtitle">The Material Self</p>
             <p class="section-card__text">Explore possessions, appearance, and personal identity.</p>
             <a class="section-card__link" href="material-self.html">Go to Discover Yourself<span class="visually-hidden"> &ndash; The Material Self</span> &rarr;</a>
           </li>
-          <li class="section-card">
-            <p class="section-card__number">Section 2</p>
+          <li class="section-card section-card--spiritual">
+            <div class="section-card__meta">
+              <span class="section-card__number">Section 02</span>
+              <span class="section-card__badge">Terracotta Cottage</span>
+            </div>
             <h3>Know Your Values</h3>
             <p class="section-card__subtitle">The Spiritual Self</p>
             <p class="section-card__text">Reflect on beliefs, values, and ethical decisions.</p>
             <a class="section-card__link" href="spiritual-self.html">Go to Know Your Values<span class="visually-hidden"> &ndash; The Spiritual Self</span> &rarr;</a>
           </li>
-          <li class="section-card">
-            <p class="section-card__number">Section 3</p>
+          <li class="section-card section-card--filipino">
+            <div class="section-card__meta">
+              <span class="section-card__number">Section 03</span>
+              <span class="section-card__badge">Amber Cottage</span>
+            </div>
             <h3>Embrace Your Roots</h3>
             <p class="section-card__subtitle">Filipino Identity</p>
             <p class="section-card__text">Look at Filipino values and cultural practices and how they shape identity.</p>
             <a class="section-card__link" href="filipino-identity.html">Go to Embrace Your Roots<span class="visually-hidden"> &ndash; Filipino Identity</span> &rarr;</a>
           </li>
-          <li class="section-card">
-            <p class="section-card__number">Section 4</p>
+          <li class="section-card section-card--meaning">
+            <div class="section-card__meta">
+              <span class="section-card__number">Section 04</span>
+              <span class="section-card__badge">Teal Cottage</span>
+            </div>
             <h3>Find Your Purpose</h3>
             <p class="section-card__subtitle">Meaning of Life</p>
             <p class="section-card__text">Reflect on purpose, love, courage, and overcoming challenges.</p>
             <a class="section-card__link" href="meaning-of-life.html">Go to Find Your Purpose<span class="visually-hidden"> &ndash; Meaning of Life</span> &rarr;</a>
           </li>
-          <li class="section-card">
-            <p class="section-card__number">Section 5</p>
+          <li class="section-card section-card--castle">
+            <div class="section-card__meta">
+              <span class="section-card__number">Section 05</span>
+              <span class="section-card__badge section-card__badge--gold">Castle Keep</span>
+            </div>
             <h3>Level Up</h3>
             <p class="section-card__subtitle">Personal Development</p>
             <p class="section-card__text">Plan your strengths, areas to improve, and an achievable goal.</p>
@@ -165,13 +199,17 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="cta-heading">
+    <section class="section section--cta" aria-labelledby="cta-heading">
       <span class="bg-island bg-island--cta" aria-hidden="true"><span class="bg-island__house"></span></span>
-      <div class="container cta-band">
-        <h2 id="cta-heading">Ready to begin?</h2>
-        <p>Take your time. There are no right or wrong answers in a reflection.</p>
-        <div class="button-row button-row--center">
-          <a class="button" href="material-self.html">Start your journey</a>
+      <div class="container">
+        <div class="cta-band">
+          <p class="eyebrow">Begin the Quest</p>
+          <h2 id="cta-heading">Ready to begin?</h2>
+          <p>Take your time. There are no right or wrong answers in a reflection.</p>
+          <div class="button-row button-row--center">
+            <a class="button" href="material-self.html">Start your journey</a>
+            <a class="button button--secondary" href="personal-development.html">Jump to Level Up Planner</a>
+          </div>
         </div>
       </div>
     </section>
