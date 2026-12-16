@@ -535,9 +535,18 @@ a:hover {
   transition: background var(--ease-step);
 }
 
-.island-hotspot:hover,
+.island-hotspot:hover {
+  background: transparent;
+}
+
 .island-hotspot:focus-visible {
-  background: rgba(255, 224, 129, 0.16);
+  background: transparent;
+  outline: none;
+}
+
+.island-hotspot:focus-visible span {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
 }
 
 .island-hotspot span {

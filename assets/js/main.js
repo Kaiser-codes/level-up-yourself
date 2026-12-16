@@ -252,8 +252,12 @@
       // 1. OBSERVATORY (Discover Yourself) — domed stone tower + brass telescope
       // =====================================================================
       if (isHover) {
+        ctx.save();
         ctx.strokeStyle = '#FFE081';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = 'rgba(255, 224, 129, 0.85)';
+        ctx.shadowBlur = 5;
         ctx.beginPath();
         ctx.moveTo(x - 2, y + 3);
         ctx.lineTo(x - 2, y - 3);
@@ -273,6 +277,7 @@
         ctx.lineTo(x + 1, y + 3);
         ctx.closePath();
         ctx.stroke();
+        ctx.restore();
       }
 
       // Upper stone drum behind balcony
@@ -421,8 +426,12 @@
       // 2. CHAPEL (Know Your Values) — stone sanctuary, bell tower & stained glass
       // =====================================================================
       if (isHover) {
+        ctx.save();
         ctx.strokeStyle = '#FFE081';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = 'rgba(255, 224, 129, 0.85)';
+        ctx.shadowBlur = 5;
         ctx.beginPath();
         ctx.moveTo(x - 2, y + 4);
         ctx.lineTo(x + 1, y - 2);
@@ -442,6 +451,7 @@
         ctx.lineTo(x, y + 4);
         ctx.closePath();
         ctx.stroke();
+        ctx.restore();
       }
 
       // Main warm-stone chapel walls
@@ -582,8 +592,12 @@
       // 3. TRADITIONAL BAHAY KUBO (Embrace Your Roots) — nipa stilt house
       // =====================================================================
       if (isHover) {
+        ctx.save();
         ctx.strokeStyle = '#FFE081';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = 'rgba(255, 224, 129, 0.85)';
+        ctx.shadowBlur = 5;
         ctx.beginPath();
         ctx.moveTo(x - 4, y + 3);
         ctx.lineTo(x + 4, y - 10);
@@ -595,6 +609,7 @@
         ctx.lineTo(x, y + 3);
         ctx.closePath();
         ctx.stroke();
+        ctx.restore();
       }
 
       // Grass tufts under stilts
@@ -720,8 +735,12 @@
     // 4. WORKSHOP (Find Your Purpose) — open timber craft shed + chimney
     // =====================================================================
     if (isHover) {
+      ctx.save();
       ctx.strokeStyle = '#FFE081';
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(255, 224, 129, 0.85)';
+      ctx.shadowBlur = 5;
       ctx.beginPath();
       ctx.moveTo(x - 3, y + 3);
       ctx.lineTo(x + 3, y - 9);
@@ -736,6 +755,7 @@
       ctx.lineTo(x, y + 3);
       ctx.closePath();
       ctx.stroke();
+      ctx.restore();
     }
 
     // Brick chimney behind roof ridge (right side)
@@ -2041,8 +2061,12 @@
     const castleHover = sharedHoveredBuilding === 'castle';
     const castleLit = castleHover || sky.glow > 0.25;
     if (castleHover) {
+      iCtx.save();
       iCtx.strokeStyle = '#FFE081';
-      iCtx.lineWidth = 1;
+      iCtx.lineWidth = 2;
+      iCtx.lineJoin = 'round';
+      iCtx.shadowColor = 'rgba(255, 224, 129, 0.85)';
+      iCtx.shadowBlur = 5;
       iCtx.beginPath();
       iCtx.moveTo(119, 52); iCtx.lineTo(119, 46); iCtx.lineTo(123, 46); iCtx.lineTo(123, 41);
       iCtx.lineTo(137, 41); iCtx.lineTo(137, 46); iCtx.lineTo(141, 46); iCtx.lineTo(141, 54);
@@ -2052,6 +2076,7 @@
       iCtx.lineTo(197, 41); iCtx.lineTo(197, 46); iCtx.lineTo(201, 46); iCtx.lineTo(201, 84);
       iCtx.lineTo(119, 84); iCtx.closePath();
       iCtx.stroke();
+      iCtx.restore();
     }
     // Curtain wall & crenellations
     iCtx.fillStyle = '#534A6B';
