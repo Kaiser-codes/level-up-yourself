@@ -4630,29 +4630,10 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   font-size: 1.08rem;
 }
 
-.guild-box .lesson-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: var(--s-2);
-}
-
-.guild-box .lesson-list li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: var(--bg-deep);
-  border: 1px solid var(--line-soft);
-  border-left: 3px solid var(--gold);
-  border-radius: var(--radius-sm);
-}
-
 .guild-box .lesson-list strong {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   letter-spacing: 0.03em;
   color: var(--text);
 }
