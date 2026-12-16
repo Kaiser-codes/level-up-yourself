@@ -4595,10 +4595,11 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
 
 .contributors-list {
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s-3) var(--s-5);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3) var(--s-6);
+  max-width: 780px;
+  margin-inline: auto;
 }
 
 .contributors-list li {
@@ -4607,6 +4608,12 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   font-size: 0.92rem;
   letter-spacing: 0.03em;
   color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .contributors-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 960px) {
