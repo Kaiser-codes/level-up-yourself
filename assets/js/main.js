@@ -417,6 +417,435 @@
     }
   }
 
+  /* Shared pixel-art cloud & sky utilities
+     Referenced from assets/color pallet/clouds.png, clouds2.png, clouds3.png, clouds4.png.
+     Pre-bakes integer-pixel rounded cloud sprites with 4-tone directional shading
+     (rim, hi, mid, low) into horizontal spans for crisp pixel art at 60fps. */
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+  function lerpRgbArr(c1, c2, t) {
+    return [
+      Math.round(lerp(c1[0], c2[0], t)),
+      Math.round(lerp(c1[1], c2[1], t)),
+      Math.round(lerp(c1[2], c2[2], t))
+    ];
+  }
+  function rgbStr(c, a) {
+    return a === undefined ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  }
+  function lerpPalette(p1, p2, t) {
+    return p1.map((c, i) => lerpRgbArr(c, p2[i], t));
+  }
+  function lerpCloudPalette(c1, c2, t) {
+    return {
+      rim: lerpRgbArr(c1.rim, c2.rim, t),
+      hi: lerpRgbArr(c1.hi, c2.hi, t),
+      mid: lerpRgbArr(c1.mid, c2.mid, t),
+      low: lerpRgbArr(c1.low, c2.low, t)
+    };
+  }
+
+  function buildCloudSprite(spec) {
+    var w = spec.w;
+    var h = spec.h;
+    var grid = new Uint8Array(w * h);
+    var baseY = spec.baseY !== undefined ? spec.baseY : h - 1;
+    var lobes = spec.lobes || [];
+    var tails = spec.tails || [];
+    var streaks = spec.streaks || [];
+    var swirls = spec.swirls || [];
+
+    // 1. Rasterize silhouette (1 = filled)
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var inside = false;
+        // Organic 1px bottom irregularity near baseY
+        var localBase = baseY + ((x * 7 + 3) % 5 === 0 ? 1 : 0);
+        if (y <= localBase) {
+          for (var i = 0; i < lobes.length; i++) {
+            var lb = lobes[i];
+            var dx = (x - lb.cx) / lb.rx;
+            var dy = (y - lb.cy) / lb.ry;
+            if (dx * dx + dy * dy <= 1) {
+              inside = true;
+              break;
+            }
+          }
+        }
+        if (!inside) {
+          for (var t = 0; t < tails.length; t++) {
+            var tl = tails[t];
+            if (x >= tl.x && x < tl.x + tl.w && y >= tl.y && y < tl.y + tl.h) {
+              inside = true;
+              break;
+            }
+          }
+        }
+        if (!inside) {
+          for (var s = 0; s < streaks.length; s++) {
+            var st = streaks[s];
+            if (x >= st.x && x < st.x + st.w && y >= st.y && y < st.y + st.h) {
+              inside = true;
+              break;
+            }
+          }
+        }
+        if (inside) grid[y * w + x] = 1;
+      }
+    }
+
+    // 2. Assign 4-tone pixel shading (1=low, 2=mid, 3=hi, 4=rim)
+    // Light source: top-left (matching clouds.png, clouds2.png, clouds4.png)
+    var shaded = new Uint8Array(w * h);
+    for (var y2 = 0; y2 < h; y2++) {
+      for (var x2 = 0; x2 < w; x2++) {
+        var idx = y2 * w + x2;
+        if (!grid[idx]) continue;
+
+        // Check if pixel belongs only to a detached streak
+        var isStreak = false;
+        for (var sk = 0; sk < streaks.length; sk++) {
+          var sr = streaks[sk];
+          if (x2 >= sr.x && x2 < sr.x + sr.w && y2 >= sr.y && y2 < sr.y + sr.h) {
+            isStreak = true;
+            break;
+          }
+        }
+        if (isStreak) {
+          shaded[idx] = y2 % 2 === 0 ? 3 : 2;
+          continue;
+        }
+
+        // Compute best directional light score among containing lobes
+        var bestLight = -2;
+        for (var li = 0; li < lobes.length; li++) {
+          var l = lobes[li];
+          var ldx = (x2 - l.cx) / l.rx;
+          var ldy = (y2 - l.cy) / l.ry;
+          var d2 = ldx * ldx + ldy * ldy;
+          if (d2 <= 1.25) {
+            // Top-left lit, bottom-right shaded
+            var score = (-ldx * 0.45 - ldy * 0.85) + (1 - Math.min(1, d2)) * 0.25;
+            if (score > bestLight) bestLight = score;
+          }
+        }
+
+        var vRatio = y2 / Math.max(1, baseY);
+        var emptyUp = y2 === 0 || !grid[(y2 - 1) * w + x2];
+        var emptyLeft = x2 === 0 || !grid[y2 * w + (x2 - 1)];
+        var emptyUpLeft = y2 === 0 || x2 === 0 || !grid[(y2 - 1) * w + (x2 - 1)];
+        var emptyUp2 = y2 <= 1 || !grid[(y2 - 2) * w + x2];
+        var emptyDown = y2 >= h - 1 || !grid[(y2 + 1) * w + x2];
+        var emptyDown2 = y2 >= h - 2 || !grid[(y2 + 2) * w + x2];
+
+        var tone = 3; // default sunlit body
+        if (vRatio > 0.78 || emptyDown || (emptyDown2 && vRatio > 0.62) || bestLight < -0.22) {
+          tone = 1; // deep underside shadow
+        } else if (vRatio > 0.56 || bestLight < 0.16) {
+          tone = 2; // soft mid-tone billow shadow
+        } else {
+          tone = 3; // bright lit body
+        }
+
+        // Creamy sunlit rim on top-left curves (signature of clouds.png & clouds4.png)
+        if ((emptyUp || emptyLeft || emptyUpLeft || (emptyUp2 && bestLight > 0.42)) && vRatio < 0.7 && bestLight > 0.18) {
+          tone = 4;
+        }
+
+        // Optional swirl curl shadow accent (echoing clouds.png curling wisps)
+        for (var sw = 0; sw < swirls.length; sw++) {
+          var swl = swirls[sw];
+          var sdx = (x2 - swl.cx) / swl.rx;
+          var sdy = (y2 - swl.cy) / swl.ry;
+          var sd = sdx * sdx + sdy * sdy;
+          if (sd <= 1 && sd >= 0.42 && sdy > -0.15) {
+            tone = 1;
+          }
+        }
+
+        shaded[idx] = tone;
+      }
+    }
+
+    // 3. Optional horizontal mirror for organic variety
+    if (spec.flip) {
+      var mirrored = new Uint8Array(w * h);
+      for (var my = 0; my < h; my++) {
+        for (var mx = 0; mx < w; mx++) {
+          mirrored[my * w + (w - 1 - mx)] = shaded[my * w + mx];
+        }
+      }
+      shaded = mirrored;
+    }
+
+    // 4. Run-length encode horizontal spans by tone
+    var spans = { 1: [], 2: [], 3: [], 4: [] };
+    for (var sy = 0; sy < h; sy++) {
+      var sx = 0;
+      while (sx < w) {
+        var tVal = shaded[sy * w + sx];
+        if (!tVal) { sx++; continue; }
+        var startX = sx;
+        while (sx < w && shaded[sy * w + sx] === tVal) sx++;
+        spans[tVal].push([startX, sy, sx - startX]);
+      }
+    }
+    return { w: w, h: h, spans: spans };
+  }
+
+  function drawCloudSprite(ctx, x, y, sprite, palette, alpha) {
+    var tones = [
+      [1, palette.low],
+      [2, palette.mid],
+      [3, palette.hi],
+      [4, palette.rim]
+    ];
+    for (var i = 0; i < tones.length; i++) {
+      var list = sprite.spans[tones[i][0]];
+      if (!list.length) continue;
+      ctx.fillStyle = rgbStr(tones[i][1], alpha);
+      for (var j = 0; j < list.length; j++) {
+        var sp = list[j];
+        ctx.fillRect(x + sp[0], y + sp[1], sp[2], 1);
+      }
+    }
+  }
+
+  // Varied pixel-art cloud archetypes inspired by clouds.png, clouds2.png, clouds3.png, clouds4.png
+  var CLOUD_SPRITES = {
+    // Towering dramatic cumulus (clouds2.png)
+    tower: buildCloudSprite({
+      w: 68, h: 42, baseY: 38,
+      lobes: [
+        { cx: 14, cy: 33, rx: 12, ry: 8 },
+        { cx: 28, cy: 30, rx: 15, ry: 11 },
+        { cx: 44, cy: 32, rx: 14, ry: 9 },
+        { cx: 56, cy: 35, rx: 9, ry: 6 },
+        { cx: 24, cy: 20, rx: 12, ry: 10 },
+        { cx: 36, cy: 18, rx: 13, ry: 11 },
+        { cx: 46, cy: 23, rx: 10, ry: 9 },
+        { cx: 31, cy: 10, rx: 10, ry: 8 },
+        { cx: 38, cy: 12, rx: 8, ry: 7 }
+      ],
+      tails: [
+        { x: 2, y: 36, w: 62, h: 3 },
+        { x: 0, y: 38, w: 66, h: 2 }
+      ],
+      streaks: [
+        { x: 56, y: 9, w: 7, h: 2 },
+        { x: 60, y: 7, w: 5, h: 2 },
+        { x: 52, y: 14, w: 5, h: 2 },
+        { x: 4, y: 20, w: 5, h: 2 }
+      ]
+    }),
+    // Fluffy twilight cumulus (clouds4.png main cloud)
+    fluffy: buildCloudSprite({
+      w: 58, h: 26, baseY: 23,
+      lobes: [
+        { cx: 10, cy: 20, rx: 8, ry: 5 },
+        { cx: 19, cy: 16, rx: 10, ry: 8 },
+        { cx: 28, cy: 10, rx: 11, ry: 9 },
+        { cx: 39, cy: 14, rx: 10, ry: 8 },
+        { cx: 48, cy: 19, rx: 8, ry: 5 }
+      ],
+      tails: [
+        { x: 2, y: 21, w: 52, h: 3 },
+        { x: 50, y: 22, w: 7, h: 2 }
+      ],
+      streaks: [
+        { x: 48, y: 11, w: 6, h: 1 }
+      ]
+    }),
+    // Sweeping wispy swirl cloud (clouds.png)
+    swirl: buildCloudSprite({
+      w: 54, h: 18, baseY: 15,
+      lobes: [
+        { cx: 13, cy: 10, rx: 7, ry: 6 },
+        { cx: 22, cy: 12, rx: 7, ry: 5 },
+        { cx: 29, cy: 9, rx: 8, ry: 7 },
+        { cx: 38, cy: 13, rx: 6, ry: 4 }
+      ],
+      swirls: [
+        { cx: 30, cy: 10, rx: 4, ry: 3 }
+      ],
+      tails: [
+        { x: 2, y: 14, w: 46, h: 2 },
+        { x: 0, y: 15, w: 52, h: 1 },
+        { x: 43, y: 13, w: 8, h: 2 },
+        { x: 49, y: 14, w: 5, h: 1 }
+      ]
+    }),
+    // Mirrored sweeping swirl cloud for variety
+    swirlFlip: buildCloudSprite({
+      w: 48, h: 16, baseY: 13, flip: true,
+      lobes: [
+        { cx: 12, cy: 9, rx: 6, ry: 5 },
+        { cx: 20, cy: 10, rx: 7, ry: 5 },
+        { cx: 27, cy: 8, rx: 7, ry: 6 },
+        { cx: 35, cy: 11, rx: 5, ry: 3 }
+      ],
+      swirls: [
+        { cx: 28, cy: 9, rx: 3.5, ry: 2.5 }
+      ],
+      tails: [
+        { x: 2, y: 12, w: 42, h: 2 },
+        { x: 0, y: 13, w: 46, h: 1 },
+        { x: 40, y: 12, w: 7, h: 1 }
+      ]
+    }),
+    // Compact medium-small fluffy puff (clouds4.png lower cloud)
+    puff: buildCloudSprite({
+      w: 32, h: 14, baseY: 12,
+      lobes: [
+        { cx: 8, cy: 10, rx: 5, ry: 4 },
+        { cx: 15, cy: 7, rx: 7, ry: 6 },
+        { cx: 23, cy: 9, rx: 6, ry: 4 }
+      ],
+      tails: [
+        { x: 2, y: 11, w: 28, h: 2 },
+        { x: 0, y: 12, w: 32, h: 1 }
+      ]
+    }),
+    // Tiny drifting puff
+    tiny: buildCloudSprite({
+      w: 20, h: 9, baseY: 7,
+      lobes: [
+        { cx: 7, cy: 6, rx: 5, ry: 3 },
+        { cx: 13, cy: 5, rx: 5, ry: 4 }
+      ],
+      tails: [
+        { x: 2, y: 7, w: 16, h: 1 }
+      ]
+    }),
+    // High-altitude wispy streak
+    wisp: buildCloudSprite({
+      w: 28, h: 6, baseY: 5,
+      lobes: [
+        { cx: 10, cy: 4, rx: 6, ry: 2 },
+        { cx: 18, cy: 4, rx: 5, ry: 2 }
+      ],
+      tails: [
+        { x: 1, y: 4, w: 24, h: 1 },
+        { x: 5, y: 5, w: 22, h: 1 }
+      ]
+    })
+  };
+
+  // Smooth multi-stop gradient sky with subtle atmospheric warmth
+  function drawSmoothSky(ctx, W, H, bands) {
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    var n = bands.length;
+    for (var i = 0; i < n; i++) {
+      grad.addColorStop(i / (n - 1), rgbStr(bands[i]));
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Distant layered billowy horizon cloud bank (overlapping organic domes, inspired by clouds3.png & clouds4.png)
+  function drawHorizonCloudBank(ctx, W, H, cloudPalette, driftOffset, alpha) {
+    var baseAlpha = alpha === undefined ? 0.34 : alpha;
+    // Back scalloped tier (wide overlapping billows, no picket-fence gaps)
+    var backDomes = [
+      { x: 0,   r: 22, yOff: 18 },
+      { x: 26,  r: 28, yOff: 24 },
+      { x: 58,  r: 20, yOff: 16 },
+      { x: 84,  r: 30, yOff: 26 },
+      { x: 118, r: 24, yOff: 19 },
+      { x: 148, r: 19, yOff: 15 },
+      { x: 176, r: 29, yOff: 25 },
+      { x: 212, r: 22, yOff: 18 },
+      { x: 240, r: 27, yOff: 23 },
+      { x: 274, r: 21, yOff: 16 },
+      { x: 302, r: 26, yOff: 22 }
+    ];
+    var cycleW = 330;
+    ctx.fillStyle = rgbStr(cloudPalette.mid, baseAlpha * 0.68);
+    for (var i = 0; i < backDomes.length; i++) {
+      var d = backDomes[i];
+      var x0 = Math.round(((d.x + driftOffset * 0.35) % cycleW + cycleW) % cycleW) - 16;
+      var y0 = H - d.yOff;
+      for (var dy = -d.r; dy <= 0; dy++) {
+        var halfW = Math.round(Math.sqrt(d.r * d.r - dy * dy));
+        ctx.fillRect(x0 - halfW, y0 + dy, halfW * 2, 1);
+      }
+      ctx.fillRect(x0 - d.r, y0, d.r * 2, H - y0);
+    }
+
+    // Front lower mist bank (softer, slightly faster overlapping billows)
+    var frontDomes = [
+      { x: 12,  r: 18, yOff: 8 },
+      { x: 38,  r: 22, yOff: 12 },
+      { x: 68,  r: 16, yOff: 7 },
+      { x: 96,  r: 24, yOff: 13 },
+      { x: 130, r: 19, yOff: 9 },
+      { x: 162, r: 23, yOff: 12 },
+      { x: 196, r: 17, yOff: 8 },
+      { x: 224, r: 25, yOff: 14 },
+      { x: 258, r: 20, yOff: 10 },
+      { x: 290, r: 18, yOff: 8 },
+      { x: 316, r: 21, yOff: 11 }
+    ];
+    ctx.fillStyle = rgbStr(cloudPalette.low, baseAlpha * 0.58);
+    for (var j = 0; j < frontDomes.length; j++) {
+      var fd = frontDomes[j];
+      var fx0 = Math.round(((fd.x + driftOffset * 0.6) % cycleW + cycleW) % cycleW) - 16;
+      var fy0 = H - fd.yOff;
+      for (var fdy = -fd.r; fdy <= 0; fdy++) {
+        var fhw = Math.round(Math.sqrt(fd.r * fd.r - fdy * fdy));
+        ctx.fillRect(fx0 - fhw, fy0 + fdy, fhw * 2, 1);
+      }
+      ctx.fillRect(fx0 - fd.r, fy0, fd.r * 2, H - fy0);
+    }
+  }
+
+  // Palettes extracted from assets/color pallet/ reference images
+  var SKY_PALETTES = {
+    night: [
+      [8, 17, 54],     // #081136 deep midnight navy (Pasted image 5 / clouds3)
+      [16, 34, 94],    // #10225E royal night
+      [28, 54, 133],   // #1C3685 indigo night
+      [47, 80, 166],   // #2F50A6 twilight blue
+      [74, 110, 194]   // #4A6EC2 soft periwinkle horizon
+    ],
+    dawn: [
+      [88, 36, 86],    // #582456 deep plum (Pasted image 3)
+      [152, 46, 88],   // #982E58 berry rose
+      [216, 78, 82],   // #D84E52 vivid coral
+      [242, 138, 92],  // #F28A5C warm peach
+      [252, 206, 138]  // #FCCE8A butter-gold horizon
+    ],
+    noon: [
+      [0, 134, 238],   // #0086EE vivid azure (Pasted image 1 & 2)
+      [30, 167, 250],  // #1EA7FA bright sky blue
+      [91, 203, 255],  // #5BCBFF airy cyan
+      [152, 226, 255], // #98E2FF soft sky
+      [205, 245, 255]  // #CDF5FF pale horizon cyan
+    ],
+    dusk: [
+      [60, 84, 188],   // #3C54BC cobalt twilight (Pasted image 4)
+      [107, 69, 176],  // #6B45B0 twilight violet
+      [161, 48, 143],  // #A1308F sunset magenta
+      [224, 79, 121],  // #E04F79 coral pink
+      [247, 155, 110]  // #F79B6E apricot glow
+    ],
+    pastel: [
+      [116, 104, 196], // #7468C4 lavender twilight (clouds4.png)
+      [166, 120, 201], // #A678C9 soft orchid
+      [223, 138, 180], // #DF8AB4 rose pink
+      [243, 167, 155], // #F3A79B warm coral-peach
+      [252, 213, 181]  // #FCD5B5 creamy apricot
+    ]
+  };
+
+  var CLOUD_PALETTES = {
+    night:  { rim: [168, 210, 255], hi: [122, 164, 238], mid: [76, 108, 192], low: [38, 56, 126] },
+    dawn:   { rim: [255, 246, 204], hi: [255, 218, 172], mid: [232, 130, 112], low: [134, 52, 92] },
+    noon:   { rim: [255, 255, 244], hi: [250, 252, 255], mid: [188, 218, 242], low: [118, 166, 214] },
+    dusk:   { rim: [255, 244, 194], hi: [246, 216, 224], mid: [228, 136, 146], low: [126, 62, 138] },
+    pastel: { rim: [255, 250, 212], hi: [236, 234, 250], mid: [198, 194, 232], low: [158, 154, 206] }
+  };
+
   /* 4. Island town (homepage only)
      Procedural pixel sky + floating island with clickable houses,
      ported and adapted from the `castle` concept branch: houses are
@@ -455,19 +884,21 @@
     phase: i * 0.65
   }));
 
+  // Varied cloud fleet: tiny wisps, small puffs, sweeping swirl clouds, fluffy cumulus & towering cumulus
   const clouds = [
-    // Far high-altitude wisps
-    { baseX: 12, y: 26, w: 36, h: 10, speed: 0.06, layer: 0, puffs: [[0, 4, 36, 4], [8, 1, 18, 4], [14, -1, 8, 2]] },
-    { baseX: 168, y: 22, w: 42, h: 10, speed: 0.05, layer: 0, puffs: [[0, 4, 42, 4], [10, 1, 22, 4], [18, -2, 10, 3]] },
-    // Mid-layer billowing cumulus clouds (inspired by palette refs)
-    { baseX: 34, y: 52, w: 54, h: 20, speed: 0.11, layer: 1, puffs: [[0, 6, 54, 6], [6, 0, 40, 7], [14, -6, 24, 7], [20, -10, 12, 5], [34, -2, 14, 6]] },
-    { baseX: 136, y: 42, w: 62, h: 24, speed: 0.09, layer: 1, puffs: [[0, 6, 62, 6], [8, 0, 46, 7], [18, -8, 26, 9], [24, -14, 14, 7], [40, -3, 16, 6]] },
-    { baseX: 244, y: 54, w: 48, h: 18, speed: 0.13, layer: 1, puffs: [[0, 5, 48, 6], [6, 0, 34, 6], [14, -6, 20, 7], [20, -9, 10, 4]] },
-    // Near lower drifting clouds & horizon bank puffs
-    { baseX: -10, y: 74, w: 46, h: 14, speed: 0.17, layer: 2, puffs: [[0, 4, 46, 5], [8, -1, 28, 6], [16, -4, 14, 4]] },
-    { baseX: 98, y: 68, w: 38, h: 12, speed: 0.19, layer: 2, puffs: [[0, 4, 38, 4], [6, 0, 24, 5], [12, -3, 12, 3]] },
-    { baseX: 208, y: 76, w: 52, h: 15, speed: 0.15, layer: 2, puffs: [[0, 4, 52, 5], [10, -1, 32, 6], [18, -5, 16, 5]] },
-    { baseX: 292, y: 64, w: 34, h: 12, speed: 0.21, layer: 2, puffs: [[0, 4, 34, 4], [6, 0, 22, 5], [12, -3, 10, 3]] }
+    // Far high-altitude wisps & tiny puffs
+    { baseX: 16,  y: 16, sprite: CLOUD_SPRITES.wisp,      speed: 0.045, layer: 0, alpha: 0.62 },
+    { baseX: 142, y: 12, sprite: CLOUD_SPRITES.tiny,      speed: 0.055, layer: 0, alpha: 0.68 },
+    { baseX: 256, y: 20, sprite: CLOUD_SPRITES.wisp,      speed: 0.04,  layer: 0, alpha: 0.58 },
+    // Mid-sky grand & swirling pixel-art clouds (varying shapes & sizes)
+    { baseX: 18,  y: 34, sprite: CLOUD_SPRITES.swirl,     speed: 0.085, layer: 1, alpha: 0.88 },
+    { baseX: 122, y: 18, sprite: CLOUD_SPRITES.tower,     speed: 0.065, layer: 1, alpha: 0.94 },
+    { baseX: 232, y: 36, sprite: CLOUD_SPRITES.fluffy,    speed: 0.095, layer: 1, alpha: 0.92 },
+    // Lower foreground puffs & sweeping tails
+    { baseX: -12, y: 66, sprite: CLOUD_SPRITES.puff,      speed: 0.135, layer: 2, alpha: 0.84 },
+    { baseX: 96,  y: 58, sprite: CLOUD_SPRITES.swirlFlip, speed: 0.115, layer: 2, alpha: 0.82 },
+    { baseX: 204, y: 68, sprite: CLOUD_SPRITES.tiny,      speed: 0.155, layer: 2, alpha: 0.76 },
+    { baseX: 284, y: 60, sprite: CLOUD_SPRITES.puff,      speed: 0.125, layer: 2, alpha: 0.84 }
   ];
 
   const chimneys = [
@@ -481,10 +912,10 @@
     offset: i * 5
   }));
 
-  const waterDrops = Array.from({ length: 34 }, (_, i) => ({
+  const waterDrops = Array.from({ length: 28 }, (_, i) => ({
     x: 240 + (i % 9),
-    offset: (i * 4) % 74,
-    speed: 1.6 + (i % 3) * 0.45
+    offset: (i * 3.7) % 56,
+    speed: 1.5 + (i % 3) * 0.4
   }));
 
   const fireflies = Array.from({ length: 14 }, (_, i) => ({
@@ -494,69 +925,6 @@
     rx: 4 + (i % 4),
     ry: 2 + (i % 3)
   }));
-
-  function lerp(a, b, t) { return a + (b - a) * t; }
-  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-  function lerpRgbArr(c1, c2, t) {
-    return [
-      Math.round(lerp(c1[0], c2[0], t)),
-      Math.round(lerp(c1[1], c2[1], t)),
-      Math.round(lerp(c1[2], c2[2], t))
-    ];
-  }
-  function rgbStr(c, a) {
-    return a === undefined ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-  }
-  function lerpPalette(p1, p2, t) {
-    return p1.map((c, i) => lerpRgbArr(c, p2[i], t));
-  }
-
-  // Palettes extracted from assets/color pallet/ reference images
-  const SKY_PALETTES = {
-    night: [
-      [10, 22, 66],    // #0A1642 deep midnight navy
-      [17, 34, 94],    // #11225E royal night
-      [27, 51, 122],   // #1B337A indigo night
-      [36, 66, 143],   // #24428F twilight blue
-      [46, 78, 158]    // #2E4E9E soft night horizon
-    ],
-    dawn: [
-      [100, 43, 94],   // #642B5E deep plum
-      [168, 50, 92],   // #A8325C berry rose
-      [232, 92, 74],   // #E85C4A vivid coral
-      [248, 155, 98],  // #F89B62 warm peach
-      [255, 226, 150]  // #FFE296 butter-gold horizon
-    ],
-    noon: [
-      [0, 136, 242],   // #0088F2 vivid azure
-      [24, 168, 250],  // #18A8FA bright sky blue
-      [75, 200, 255],  // #4BC8FF airy cyan
-      [126, 218, 255], // #7EDAFF soft sky
-      [174, 236, 255]  // #AEECFF pale horizon cyan
-    ],
-    dusk: [
-      [70, 98, 214],   // #4662D6 periwinkle cobalt
-      [107, 80, 196],  // #6B50C4 twilight violet
-      [154, 47, 138],  // #9A2F8A sunset magenta
-      [224, 74, 110],  // #E04A6E coral pink
-      [255, 157, 92]   // #FF9D5C apricot glow
-    ]
-  };
-
-  const CLOUD_PALETTES = {
-    night: { hi: [46, 76, 152], mid: [30, 54, 124], low: [18, 34, 88] },
-    dawn:  { hi: [255, 232, 168], mid: [240, 124, 96], low: [130, 42, 86] },
-    noon:  { hi: [255, 252, 248], mid: [204, 232, 255], low: [122, 184, 246] },
-    dusk:  { hi: [255, 224, 138], mid: [252, 146, 108], low: [116, 38, 114] }
-  };
-
-  function lerpCloudPalette(c1, c2, t) {
-    return {
-      hi: lerpRgbArr(c1.hi, c2.hi, t),
-      mid: lerpRgbArr(c1.mid, c2.mid, t),
-      low: lerpRgbArr(c1.low, c2.low, t)
-    };
-  }
 
   function getCycleState(mins) {
     const h = mins / 60;
@@ -587,33 +955,6 @@
       return { bands: lerpPalette(SKY_PALETTES.dusk, SKY_PALETTES.night, t), cloud: lerpCloudPalette(CLOUD_PALETTES.dusk, CLOUD_PALETTES.night, t), starAlpha: 0.55 + t * 0.45, glow: 0.84 + t * 0.16, shade: lerp(0.22, 0.44, t), phase: 'TWILIGHT' };
     }
     return { bands: SKY_PALETTES.night, cloud: CLOUD_PALETTES.night, starAlpha: 1, glow: 1, shade: 0.44, phase: 'NIGHT' };
-  }
-
-  // Pixelated horizontal banded sky with retro checkerboard Bayer dithering between bands
-  function drawPixelatedSky(ctx, bands) {
-    const numBands = bands.length;
-    const bandH = Math.ceil(H / numBands);
-    for (let i = 0; i < numBands; i++) {
-      const y0 = i * bandH;
-      ctx.fillStyle = rgbStr(bands[i]);
-      ctx.fillRect(0, y0, W, bandH + 1);
-
-      // Pixelated dithered transition strip into the next band below
-      if (i < numBands - 1) {
-        const nextCol = rgbStr(bands[i + 1]);
-        const seamY = y0 + bandH;
-        ctx.fillStyle = nextCol;
-        // Row -6: sparse 4px pixel dots
-        for (let x = 0; x < W; x += 4) ctx.fillRect(x, seamY - 6, 2, 2);
-        // Row -4: 2px checkerboard dither
-        for (let x = 2; x < W; x += 4) ctx.fillRect(x, seamY - 4, 2, 2);
-        for (let x = 0; x < W; x += 4) ctx.fillRect(x, seamY - 2, 2, 2);
-        // Row 0..2: inverse dither of upper color into lower band
-        ctx.fillStyle = rgbStr(bands[i]);
-        for (let x = 2; x < W; x += 4) ctx.fillRect(x, seamY, 2, 2);
-        for (let x = 0; x < W; x += 4) ctx.fillRect(x, seamY + 2, 2, 1);
-      }
-    }
   }
 
   // Interactive building hotspots & floating tooltip card
@@ -810,8 +1151,8 @@
     const timeMinutes = getTimeOfDay();
     const sky = getCycleState(timeMinutes);
 
-    // === 1. PIXELATED PALETTE SKY CANVAS (Z-0) ===
-    drawPixelatedSky(sCtx, sky.bands);
+    // === 1. SMOOTH PALETTE SKY CANVAS (Z-0) ===
+    drawSmoothSky(sCtx, W, H, sky.bands);
 
     // Twinkling Stars + periodic diagonal pixel shooting star at night
     if (sky.starAlpha > 0.05) {
@@ -862,29 +1203,17 @@
     drawSun(sCtx, sunX, sunY, sunAlpha);
     drawMoon(sCtx, moonX, moonY, moonAlpha);
 
-    // Dynamic Multi-Layer Pixel Clouds (billowing cumulus + wisps, palette-tinted)
-    clouds.forEach((c, ci) => {
-      const wrapW = W + c.w + 48;
-      const cx = Math.round(posMod(c.baseX + totalMinutes * c.speed * 2.4, wrapW)) - c.w - 16;
-      const driftY = Math.round(Math.sin(totalMinutes * 0.08 + ci * 1.3) * 1.4);
-      const cy = c.y + driftY;
-      const cAlpha = c.layer === 0 ? 0.65 : c.layer === 1 ? 0.92 : 0.84;
+    // Soft distant horizon cloud bank (inspired by clouds3.png & clouds4.png)
+    drawHorizonCloudBank(sCtx, W, H, sky.cloud, totalMinutes * 0.14, 0.36);
 
-      // Underside shadow
-      sCtx.fillStyle = rgbStr(sky.cloud.low, cAlpha);
-      c.puffs.forEach(([px, py, pw, ph]) => {
-        sCtx.fillRect(cx + px, cy + py + 2, pw, ph);
-      });
-      // Mid cloud body
-      sCtx.fillStyle = rgbStr(sky.cloud.mid, cAlpha);
-      c.puffs.forEach(([px, py, pw, ph]) => {
-        sCtx.fillRect(cx + px, cy + py, pw, Math.max(2, ph - 1));
-      });
-      // Sunlit / rim-lit top puffs
-      sCtx.fillStyle = rgbStr(sky.cloud.hi, cAlpha);
-      c.puffs.forEach(([px, py, pw, ph]) => {
-        sCtx.fillRect(cx + px + 1, cy + py, Math.max(2, pw - 2), Math.max(1, Math.floor(ph * 0.55)));
-      });
+    // Dynamic Varied Pixel-Art Clouds (referencing clouds.png – clouds4.png)
+    clouds.forEach((c, ci) => {
+      const sp = c.sprite;
+      const wrapW = W + sp.w + 48;
+      const cx = Math.round(posMod(c.baseX + totalMinutes * c.speed * 2.2, wrapW)) - sp.w - 16;
+      const driftY = Math.round(Math.sin(totalMinutes * 0.08 + ci * 1.3) * 1.3);
+      const cy = c.y + driftY;
+      drawCloudSprite(sCtx, cx, cy, sp, sky.cloud, c.alpha);
     });
 
     // === 2. TRANSPARENT ISLAND CANVAS (Z-20, IN FRONT OF HERO TEXT) ===
@@ -1126,23 +1455,76 @@
     iCtx.fillRect(139, 66, 3, 4);
     iCtx.fillRect(178, 66, 3, 4);
 
-    // Cascading Waterfall (front-right cliff, deterministic from totalMinutes)
+    // Cascading Waterfall (tapers & evaporates into sky mist before reaching the town below)
+    const wfTop = 112;
+    const wfFullEnd = 142;
+    const wfFadeEnd = 168;
+    const wfCenter = 245;
+
+    // Upper solid cascading stream
     iCtx.fillStyle = '#3B82A6';
-    iCtx.fillRect(238, 112, 14, 78);
+    iCtx.fillRect(238, wfTop, 14, wfFullEnd - wfTop);
     iCtx.fillStyle = '#6CC4E0';
-    iCtx.fillRect(240, 112, 9, 78);
+    iCtx.fillRect(240, wfTop, 9, wfFullEnd - wfTop);
     iCtx.fillStyle = '#B8F2FF';
-    iCtx.fillRect(242, 112, 4, 78);
-    iCtx.fillStyle = '#E8FCFF';
+    iCtx.fillRect(242, wfTop, 4, wfFullEnd - wfTop);
+
+    // Lower tapering & fading tail (evaporates cleanly ~22px above canvas bottom)
+    for (let wy = wfFullEnd; wy < wfFadeEnd; wy += 2) {
+      const p = (wy - wfFullEnd) / (wfFadeEnd - wfFullEnd);
+      const fade = (1 - p) * (1 - p);
+      const sway = Math.round(Math.sin(totalMinutes * 0.35 + wy * 0.25) * (0.6 + p * 0.8));
+      const outerW = Math.max(2, Math.round(14 * (1 - p * 0.86)));
+      const midW = Math.max(1, Math.round(9 * (1 - p * 0.88)));
+      const coreW = Math.max(0, Math.round(4 * (1 - p * 0.95)));
+
+      iCtx.fillStyle = `rgba(59, 130, 166, ${(fade * 0.92).toFixed(2)})`;
+      iCtx.fillRect(Math.round(wfCenter - outerW / 2) + sway, wy, outerW, 2);
+      iCtx.fillStyle = `rgba(108, 196, 224, ${(fade * 0.92).toFixed(2)})`;
+      iCtx.fillRect(Math.round(wfCenter - midW / 2) + sway, wy, midW, 2);
+      if (coreW > 0) {
+        iCtx.fillStyle = `rgba(184, 242, 255, ${(fade * 0.95).toFixed(2)})`;
+        iCtx.fillRect(Math.round(wfCenter - coreW / 2) + sway, wy, coreW, 2);
+      }
+    }
+
+    // Animated water droplets that taper inward and dissolve into mist
     waterDrops.forEach((d) => {
-      const dy = 113 + posMod(d.offset + totalMinutes * d.speed * 2.2, 74);
-      iCtx.fillRect(Math.round(d.x), Math.round(dy), 1, 4);
+      const fallDist = posMod(d.offset + totalMinutes * d.speed * 2.1, wfFadeEnd - wfTop);
+      const dy = wfTop + 1 + fallDist;
+      let dx = d.x;
+      let dropH = 4;
+      let dropAlpha = 0.95;
+      if (dy > wfFullEnd) {
+        const dp = clamp((dy - wfFullEnd) / (wfFadeEnd - wfFullEnd), 0, 1);
+        dx = lerp(d.x, wfCenter, dp * 0.72);
+        dropH = dp > 0.55 ? 1 : 2;
+        dropAlpha = (1 - dp) * (1 - dp) * 0.9;
+      }
+      if (dropAlpha > 0.04) {
+        iCtx.fillStyle = `rgba(232, 252, 255, ${dropAlpha.toFixed(2)})`;
+        iCtx.fillRect(Math.round(dx), Math.round(dy), 1, dropH);
+      }
     });
+
+    // Top crest foam
     const mistShift = Math.round(Math.sin(totalMinutes * 0.45) * 1.5);
     iCtx.fillStyle = 'rgba(232, 252, 255, 0.82)';
     iCtx.fillRect(236 + mistShift, 111, 18, 3);
     iCtx.fillStyle = 'rgba(232, 252, 255, 0.45)';
     iCtx.fillRect(234 - mistShift, 113, 22, 2);
+
+    // Dispersing sky-mist puffs where the waterfall fades out
+    for (let mp = 0; mp < 6; mp++) {
+      const mAge = posMod(totalMinutes * 0.9 + mp * 4.5, 27) / 27;
+      const mx = Math.round(wfCenter + (mp % 2 === 0 ? -1 : 1) * (2 + mAge * 7) + Math.sin(totalMinutes * 0.3 + mp) * 1.5);
+      const my = Math.round(wfFadeEnd - 10 + mAge * 8);
+      const mAlpha = Math.sin(mAge * Math.PI) * 0.48;
+      if (mAlpha > 0.03) {
+        iCtx.fillStyle = `rgba(220, 248, 255, ${mAlpha.toFixed(2)})`;
+        iCtx.fillRect(mx, my, mAge < 0.5 ? 3 : 2, 2);
+      }
+    }
 
     // 4 Interactive Town Cottages (distinct architectural styles, one per UTS section)
     drawHouse(iCtx, { id: 'material', style: 'material', x: 62, y: 90, w: 34, h: 21, wall: '#544B73', roof: '#3B6E8C', roofLight: '#5C98BA', roofDark: '#23465C', chimneyX: 68 }, sky);
@@ -1385,7 +1767,154 @@
       drawScene();
     }
   }
-  /* 4b. Framed zoomed house (inner pages)
+  /* 4b. Inner-page continuous live sky (same atmosphere as landing page)
+     Each section page gets a signature smooth color palette from
+     assets/color pallet/ with varied pixel-art clouds, celestial details,
+     and gentle motion (static under prefers-reduced-motion). */
+  function initInnerSky() {
+    var skyCanvas = document.getElementById('sky-canvas');
+    if (!skyCanvas || document.getElementById('island-canvas')) return;
+    var ctx = skyCanvas.getContext('2d');
+    if (!ctx) return;
+
+    var W = skyCanvas.width;
+    var H = skyCanvas.height;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cls = document.body.classList;
+
+    var themeKey = 'pastel';
+    if (cls.contains('page--material')) themeKey = 'pastel';
+    else if (cls.contains('page--spiritual')) themeKey = 'dawn';
+    else if (cls.contains('page--filipino')) themeKey = 'noon';
+    else if (cls.contains('page--meaning')) themeKey = 'dusk';
+    else if (cls.contains('page--personal')) themeKey = 'night';
+
+    var THEME_CFG = {
+      pastel: { bands: SKY_PALETTES.pastel, cloud: CLOUD_PALETTES.pastel, stars: 0.45, moon: false, sun: false, shoot: true,  flare: false, bankAlpha: 0.42 },
+      dawn:   { bands: SKY_PALETTES.dawn,   cloud: CLOUD_PALETTES.dawn,   stars: 0.18, moon: false, sun: true,  shoot: false, flare: false, bankAlpha: 0.36 },
+      noon:   { bands: SKY_PALETTES.noon,   cloud: CLOUD_PALETTES.noon,   stars: 0,    moon: false, sun: true,  shoot: false, flare: false, bankAlpha: 0.44 },
+      dusk:   { bands: SKY_PALETTES.dusk,   cloud: CLOUD_PALETTES.dusk,   stars: 0.62, moon: false, sun: false, shoot: false, flare: true,  bankAlpha: 0.38 },
+      night:  { bands: SKY_PALETTES.night,  cloud: CLOUD_PALETTES.night,  stars: 1.0,  moon: true,  sun: false, shoot: true,  flare: false, bankAlpha: 0.48 }
+    };
+    var cfg = THEME_CFG[themeKey] || THEME_CFG.pastel;
+
+    var stars = Array.from({ length: 56 }, function (_, i) {
+      return { x: (i * 43 + 13) % W, y: (i * 19 + 7) % 86, phase: i * 0.72 };
+    });
+
+    var innerClouds = [
+      { baseX: 12,  y: 14, sprite: CLOUD_SPRITES.wisp,      speed: 2.2, alpha: 0.58 },
+      { baseX: 174, y: 10, sprite: CLOUD_SPRITES.tiny,      speed: 2.8, alpha: 0.65 },
+      { baseX: 274, y: 20, sprite: CLOUD_SPRITES.wisp,      speed: 2.0, alpha: 0.52 },
+      { baseX: 24,  y: 34, sprite: CLOUD_SPRITES.swirl,     speed: 3.6, alpha: 0.84 },
+      { baseX: 138, y: 22, sprite: CLOUD_SPRITES.tower,     speed: 2.6, alpha: 0.88 },
+      { baseX: 246, y: 40, sprite: CLOUD_SPRITES.fluffy,    speed: 4.1, alpha: 0.86 },
+      { baseX: -14, y: 74, sprite: CLOUD_SPRITES.puff,      speed: 5.2, alpha: 0.78 },
+      { baseX: 110, y: 66, sprite: CLOUD_SPRITES.swirlFlip, speed: 4.6, alpha: 0.78 },
+      { baseX: 224, y: 78, sprite: CLOUD_SPRITES.tiny,      speed: 5.8, alpha: 0.70 }
+    ];
+
+    function mod(n, m) { return ((n % m) + m) % m; }
+
+    function drawFrame(t) {
+      drawSmoothSky(ctx, W, H, cfg.bands);
+
+      // Stars & optional shooting star
+      if (cfg.stars > 0) {
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          var tw = 0.42 + 0.58 * Math.sin(t * 1.4 + s.phase);
+          ctx.fillStyle = 'rgba(255, 248, 228, ' + (cfg.stars * tw).toFixed(2) + ')';
+          ctx.fillRect(s.x, s.y, 1, 1);
+          if (tw > 0.88 && cfg.stars > 0.5) {
+            ctx.fillRect(s.x - 1, s.y, 3, 1);
+            ctx.fillRect(s.x, s.y - 1, 1, 3);
+          }
+        }
+        if (cfg.shoot) {
+          var sp = mod(t * 0.22, 10);
+          if (sp < 1.4) {
+            var prog = sp / 1.4;
+            var sx = Math.round(230 - prog * 86);
+            var sy = Math.round(10 + prog * 30);
+            var sa = Math.sin(prog * Math.PI) * Math.min(1, cfg.stars + 0.25);
+            ctx.fillStyle = 'rgba(255, 250, 236, ' + (sa * 0.92).toFixed(2) + ')';
+            ctx.fillRect(sx, sy, 2, 2);
+            for (var k = 1; k <= 8; k++) {
+              ctx.fillStyle = 'rgba(224, 236, 255, ' + (sa * (1 - k / 9) * 0.65).toFixed(2) + ')';
+              ctx.fillRect(sx + k * 3, sy - k, 2, 1);
+            }
+          }
+        }
+      }
+
+      // Celestial accent matching each reference palette
+      if (cfg.sun) {
+        var sunX = themeKey === 'dawn' ? 68 : 262;
+        var sunY = themeKey === 'dawn' ? 126 : 38;
+        ctx.fillStyle = 'rgba(255, 236, 168, 0.22)';
+        ctx.fillRect(sunX - 11, sunY - 11, 22, 22);
+        ctx.fillStyle = 'rgba(255, 240, 184, 0.45)';
+        ctx.fillRect(sunX - 7, sunY - 7, 14, 14);
+        ctx.fillStyle = '#FFE89E';
+        ctx.fillRect(sunX - 5, sunY - 5, 10, 10);
+        ctx.fillStyle = '#FFF9DF';
+        ctx.fillRect(sunX - 3, sunY - 3, 6, 6);
+      }
+
+      if (cfg.moon) {
+        var mx = 252, my = 32;
+        ctx.fillStyle = 'rgba(225, 232, 255, 0.18)';
+        ctx.fillRect(mx - 9, my - 9, 18, 18);
+        ctx.fillStyle = '#E8EEFF';
+        ctx.fillRect(mx - 5, my - 6, 10, 12);
+        ctx.fillRect(mx - 6, my - 5, 12, 10);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(mx - 4, my - 4, 8, 8);
+        ctx.fillStyle = '#B8C4E8';
+        ctx.fillRect(mx - 2, my - 2, 2, 2);
+        ctx.fillRect(mx + 2, my + 1, 2, 2);
+      }
+
+      if (cfg.flare) {
+        // Subtle twilight sunflare cross (nod to Pasted image (4).png)
+        var fx = 266, fy = 78;
+        var fp = 0.72 + 0.28 * Math.sin(t * 1.6);
+        ctx.fillStyle = 'rgba(255, 246, 190, ' + (0.28 * fp).toFixed(2) + ')';
+        ctx.fillRect(fx - 18, fy - 1, 36, 3);
+        ctx.fillRect(fx - 1, fy - 18, 3, 36);
+        ctx.fillStyle = 'rgba(255, 252, 220, ' + (0.78 * fp).toFixed(2) + ')';
+        ctx.fillRect(fx - 10, fy, 20, 1);
+        ctx.fillRect(fx, fy - 10, 1, 20);
+        ctx.fillRect(fx - 2, fy - 2, 5, 5);
+      }
+
+      // Layered distant horizon cloud bank
+      drawHorizonCloudBank(ctx, W, H, cfg.cloud, t * 1.2, cfg.bankAlpha);
+
+      // Drifting varied pixel-art clouds
+      for (var cIdx = 0; cIdx < innerClouds.length; cIdx++) {
+        var c = innerClouds[cIdx];
+        var sp2 = c.sprite;
+        var wrapW = W + sp2.w + 48;
+        var cx = Math.round(mod(c.baseX + t * c.speed, wrapW)) - sp2.w - 16;
+        var cy = c.y + Math.round(Math.sin(t * 0.45 + cIdx * 1.4) * 1.2);
+        drawCloudSprite(ctx, cx, cy, sp2, cfg.cloud, c.alpha);
+      }
+    }
+
+    drawFrame(0);
+    if (reduced) return;
+
+    var t0 = performance.now();
+    function tick(now) {
+      drawFrame((now - t0) / 1000);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* 4c. Framed zoomed house (inner pages)
      The framed picture on each topic page is a zoomed crop of the same
      canvas house from the landing island (shared drawHouse), sitting on
      grass with rising chimney smoke, drifting clouds, and a neighbouring
@@ -1393,11 +1922,11 @@
      button, and under reduced motion. */
   function initHouseScenes() {
     var HOUSES = {
-      material: { id: 'material', style: 'material', x: 62, y: 90, w: 34, h: 21, wall: '#544B73', roof: '#3B6E8C', roofLight: '#5C98BA', roofDark: '#23465C', chimneyX: 68, sky: ['#3B1E4C', '#8B446E', '#D98A7A'], neighbor: 'spiritual', dir: 1, scale: 3.4, cy: 112 },
-      spiritual: { id: 'spiritual', style: 'spiritual', x: 106, y: 90, w: 34, h: 21, wall: '#63516B', roof: '#B85D3B', roofLight: '#DC805C', roofDark: '#7D3920', chimneyX: 112, sky: ['#8B446E', '#D98A7A', '#F2C79A'], neighbor: 'material', dir: -1, scale: 3.4, cy: 112 },
-      filipino: { id: 'filipino', style: 'filipino', x: 150, y: 90, w: 34, h: 21, wall: '#524466', roof: '#C98A33', roofLight: '#E8B15A', roofDark: '#855616', chimneyX: 156, sky: ['#7FB2DC', '#B0D2EC', '#E8F3FB'], neighbor: 'spiritual', dir: -1, scale: 3.4, cy: 112, stars: false },
-      meaning: { id: 'meaning', style: 'meaning', x: 194, y: 90, w: 34, h: 21, wall: '#5C564F', roof: '#2E7F82', roofLight: '#4EA8AB', roofDark: '#1C5659', chimneyX: 200, sky: ['#24152A', '#3B1E4C', '#8B446E'], neighbor: 'filipino', dir: -1, scale: 3.4, cy: 112 },
-      castle: { id: 'castle', x: 140, y: 52, w: 40, h: 36, wall: '#6B6187', roof: '#2B7A78', roofDark: '#1D5755', chimneyX: 0, isTower: true, sky: ['#140F23', '#24152A', '#3B1E4C'], neighbor: 'meaning', dir: -1, scale: 2.4, cy: 112 },
+      material: { id: 'material', style: 'material', x: 62, y: 90, w: 34, h: 21, wall: '#544B73', roof: '#3B6E8C', roofLight: '#5C98BA', roofDark: '#23465C', chimneyX: 68, skyBands: SKY_PALETTES.pastel, cloudPal: CLOUD_PALETTES.pastel, neighbor: 'spiritual', dir: 1, scale: 3.4, cy: 112 },
+      spiritual: { id: 'spiritual', style: 'spiritual', x: 106, y: 90, w: 34, h: 21, wall: '#63516B', roof: '#B85D3B', roofLight: '#DC805C', roofDark: '#7D3920', chimneyX: 112, skyBands: SKY_PALETTES.dawn, cloudPal: CLOUD_PALETTES.dawn, neighbor: 'material', dir: -1, scale: 3.4, cy: 112 },
+      filipino: { id: 'filipino', style: 'filipino', x: 150, y: 90, w: 34, h: 21, wall: '#524466', roof: '#C98A33', roofLight: '#E8B15A', roofDark: '#855616', chimneyX: 156, skyBands: SKY_PALETTES.noon, cloudPal: CLOUD_PALETTES.noon, neighbor: 'spiritual', dir: -1, scale: 3.4, cy: 112, stars: false },
+      meaning: { id: 'meaning', style: 'meaning', x: 194, y: 90, w: 34, h: 21, wall: '#5C564F', roof: '#2E7F82', roofLight: '#4EA8AB', roofDark: '#1C5659', chimneyX: 200, skyBands: SKY_PALETTES.dusk, cloudPal: CLOUD_PALETTES.dusk, neighbor: 'filipino', dir: -1, scale: 3.4, cy: 112 },
+      castle: { id: 'castle', x: 140, y: 52, w: 40, h: 36, wall: '#6B6187', roof: '#2B7A78', roofDark: '#1D5755', chimneyX: 0, isTower: true, skyBands: SKY_PALETTES.night, cloudPal: CLOUD_PALETTES.night, neighbor: 'meaning', dir: -1, scale: 2.4, cy: 112 },
     };
     var FLOWERS = [[36, 166], [88, 176], [150, 162], [214, 174], [272, 164], [120, 184], [250, 184]];
 
@@ -1417,28 +1946,22 @@
 
       function draw(now) {
         var t = (now - t0) / 1000;
-        var sky = ctx.createLinearGradient(0, 0, 0, 190);
-        sky.addColorStop(0, cfg.sky[0]);
-        sky.addColorStop(0.62, cfg.sky[1]);
-        sky.addColorStop(1, cfg.sky[2]);
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, 320, 190);
+        drawSmoothSky(ctx, 320, 190, cfg.skyBands);
 
         if (cfg.stars !== false) {
-          ctx.fillStyle = 'rgba(252,243,204,0.8)';
+          ctx.fillStyle = 'rgba(252,243,204,0.78)';
           for (var i = 0; i < 16; i++) {
             ctx.fillRect((i * 47 + 13) % 320, (i * 29 + 7) % 70, 2, 2);
           }
         }
 
-        // Drifting stepped clouds
-        ctx.fillStyle = cfg.stars === false ? 'rgba(255,255,255,0.5)' : 'rgba(252,243,204,0.28)';
-        var cloudX = ((30 + t * 6) % 380) - 40;
-        ctx.fillRect(cloudX, 26, 44, 5);
-        ctx.fillRect(cloudX + 8, 21, 28, 5);
-        var cloudX2 = ((190 + t * 4) % 380) - 40;
-        ctx.fillRect(cloudX2, 44, 30, 4);
-        ctx.fillRect(cloudX2 + 6, 40, 18, 4);
+        // Drifting varied pixel-art clouds matching the page palette
+        var cloudX = Math.round(((26 + t * 5.2) % 390) - 60);
+        drawCloudSprite(ctx, cloudX, 14, CLOUD_SPRITES.fluffy, cfg.cloudPal, 0.9);
+        var cloudX2 = Math.round(((186 + t * 3.4) % 390) - 54);
+        drawCloudSprite(ctx, cloudX2, 34, CLOUD_SPRITES.swirl, cfg.cloudPal, 0.85);
+        var cloudX3 = Math.round(((280 + t * 6.4) % 370) - 34);
+        drawCloudSprite(ctx, cloudX3, 18, CLOUD_SPRITES.tiny, cfg.cloudPal, 0.72);
 
         // Distant islet, top-right
         ctx.fillStyle = '#316949';
@@ -1621,10 +2144,8 @@
         });
       }
 
-      if (reduced) {
-        draw(performance.now());
-        return;
-      }
+      draw(performance.now());
+      if (reduced) return;
 
       if ('IntersectionObserver' in window) {
         var io = new IntersectionObserver(function (entries) {
@@ -1758,6 +2279,7 @@
     initChoiceForms();
     initPlanner();
     initIsland();
+    initInnerSky();
     initHouseScenes();
     initPageTransition();
   });
