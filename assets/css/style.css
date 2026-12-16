@@ -275,10 +275,11 @@ ul + p {
 
 .site-logo__mark {
   flex: none;
-  width: 22px;
-  height: 20px;
-  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
-  clip-path: polygon(0 100%, 0 30%, 20% 30%, 20% 55%, 40% 55%, 40% 10%, 60% 10%, 60% 55%, 80% 55%, 80% 30%, 100% 30%, 100% 100%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
 }
 
 .site-logo:hover {
