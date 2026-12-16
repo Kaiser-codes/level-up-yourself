@@ -2752,6 +2752,7 @@
       "filipino-identity.html": "Embrace Your Roots",
       "meaning-of-life.html": "Find Your Purpose",
       "personal-development.html": "Level Up",
+      "credits.html": "Developer Credits",
       "index.html": "The Town",
     };
 
