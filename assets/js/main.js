@@ -865,10 +865,41 @@
   const W = skyCanvas.width;
   const H = skyCanvas.height;
 
-  let totalMinutes = 1122; // Continuous unwrapped simulated time (single source of truth)
-  let playing = true;
-  let timeDirection = 1; // 1 = forward, -1 = backward
+  // Chosen timezone (Intl handles daylight saving)
+  let zone = 'Asia/Manila';
+  try {
+    const saved = localStorage.getItem('timezone');
+    if (saved) { new Intl.DateTimeFormat('en-US', { timeZone: saved }); zone = saved; }
+  } catch (e) {}
+  let cache = { second: -1, shift: 0 };
+  function zoneShift(tz, ms) { // minutes ahead of UTC
+    const p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+      .formatToParts(ms).forEach((q) => { p[q.type] = Number(q.value); });
+    return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - ms) / 60000);
+  }
+  function zoneMinutes() {
+    const ms = Date.now();
+    const second = Math.floor(ms / 1000);
+    if (second !== cache.second) cache = { second: second, shift: zoneShift(zone, second * 1000) };
+    return posMod(ms / 60000 + cache.shift, 1440);
+  }
+  let offset = 0; // minutes away from real time after dragging or picking a time
+  let totalMinutes = zoneMinutes(); // time of day shown by the sky and clock
+  let animMinutes = totalMinutes; // drives clouds, water, flags and other motion
+  let live = true; // false while previewing another time
   let tweenState = null;
+
+  let bodies = []; // sun and moon positions, for dragging
+  function view() { // where the object-fit: cover canvas sits on screen
+    const r = skyCanvas.getBoundingClientRect();
+    const scale = Math.max(r.width / W, r.height / H) || 1;
+    return { scale: scale, left: r.left + (r.width - W * scale) / 2, top: r.top + (r.height - H * scale) / 2, width: r.width };
+  }
+  function orbit() {
+    const v = view();
+    return { cx: W / 2, cy: 104, rx: Math.max(30, Math.min(122, v.width / v.scale / 2 - 10)), ry: 72 };
+  }
 
   function posMod(n, m) {
     return ((n % m) + m) % m;
@@ -1148,6 +1179,7 @@
   }
 
   function drawScene() {
+    if (!tweenState) totalMinutes = zoneMinutes() + offset;
     const timeMinutes = getTimeOfDay();
     const sky = getCycleState(timeMinutes);
 
@@ -1157,7 +1189,7 @@
     // Twinkling Stars + periodic diagonal pixel shooting star at night
     if (sky.starAlpha > 0.05) {
       stars.forEach((s) => {
-        const twinkle = 0.4 + 0.6 * Math.sin(totalMinutes * 0.28 + s.phase);
+        const twinkle = 0.4 + 0.6 * Math.sin(animMinutes * 0.28 + s.phase);
         sCtx.fillStyle = `rgba(255, 246, 222, ${(sky.starAlpha * twinkle).toFixed(2)})`;
         sCtx.fillRect(s.x, s.y, 1, 1);
         if (twinkle > 0.86) {
@@ -1167,7 +1199,7 @@
       });
 
       // Deterministic diagonal pixel shooting star (inspired by night palette ref)
-      const shootPhase = posMod(totalMinutes * 0.35, 24);
+      const shootPhase = posMod(animMinutes * 0.35, 24);
       if (shootPhase < 2.2) {
         const prog = shootPhase / 2.2;
         const sx = Math.round(215 - prog * 78);
@@ -1187,10 +1219,7 @@
     const sunAngle = dayProgress * Math.PI * 2 + Math.PI;
     const moonAngle = sunAngle + Math.PI;
 
-    const orbitCx = W * 0.5;
-    const orbitCy = 104;
-    const orbitRx = 122;
-    const orbitRy = 72;
+    const { cx: orbitCx, cy: orbitCy, rx: orbitRx, ry: orbitRy } = orbit();
 
     const sunX = Math.round(orbitCx + Math.cos(sunAngle) * orbitRx);
     const sunY = Math.round(orbitCy + Math.sin(sunAngle) * orbitRy);
@@ -1200,18 +1229,19 @@
     const sunAlpha = clamp((122 - sunY) / 22, 0, 1);
     const moonAlpha = clamp((122 - moonY) / 22, 0, 1);
 
+    bodies = [{ x: sunX, y: sunY, a: sunAlpha }, { x: moonX, y: moonY, a: moonAlpha }];
     drawSun(sCtx, sunX, sunY, sunAlpha);
     drawMoon(sCtx, moonX, moonY, moonAlpha);
 
     // Soft distant horizon cloud bank (inspired by clouds3.png & clouds4.png)
-    drawHorizonCloudBank(sCtx, W, H, sky.cloud, totalMinutes * 0.14, 0.36);
+    drawHorizonCloudBank(sCtx, W, H, sky.cloud, animMinutes * 0.14, 0.36);
 
     // Dynamic Varied Pixel-Art Clouds (referencing clouds.png – clouds4.png)
     clouds.forEach((c, ci) => {
       const sp = c.sprite;
       const wrapW = W + sp.w + 48;
-      const cx = Math.round(posMod(c.baseX + totalMinutes * c.speed * 2.2, wrapW)) - sp.w - 16;
-      const driftY = Math.round(Math.sin(totalMinutes * 0.08 + ci * 1.3) * 1.3);
+      const cx = Math.round(posMod(c.baseX + animMinutes * c.speed * 2.2, wrapW)) - sp.w - 16;
+      const driftY = Math.round(Math.sin(animMinutes * 0.08 + ci * 1.3) * 1.3);
       const cy = c.y + driftY;
       drawCloudSprite(sCtx, cx, cy, sp, sky.cloud, c.alpha);
     });
@@ -1220,9 +1250,9 @@
     iCtx.clearRect(0, 0, W, H);
 
     // Gentle deterministic bob (frozen when the clock is paused)
-    const islandBob = Math.round(Math.sin(totalMinutes * 0.10) * 2);
-    const satBobA = Math.sin(totalMinutes * 0.12 + 1.1) * 2.2;
-    const satBobB = Math.sin(totalMinutes * 0.11 + 2.6) * 2.2;
+    const islandBob = Math.round(Math.sin(animMinutes * 0.10) * 2);
+    const satBobA = Math.sin(animMinutes * 0.12 + 1.1) * 2.2;
+    const satBobB = Math.sin(animMinutes * 0.11 + 2.6) * 2.2;
     iCtx.save();
     iCtx.translate(0, islandBob);
 
@@ -1231,7 +1261,7 @@
     drawSatelliteIslet(iCtx, 266, 92, 20, satBobB - islandBob, false);
 
     // Floating rock shards gently hovering beneath the island
-    const shardBob = Math.round(Math.sin(totalMinutes * 0.16) * 1.5);
+    const shardBob = Math.round(Math.sin(animMinutes * 0.16) * 1.5);
     iCtx.fillStyle = '#241C36';
     iCtx.fillRect(92, 162 + shardBob, 6, 4);
     iCtx.fillRect(216, 158 - shardBob, 7, 4);
@@ -1434,8 +1464,8 @@
     iCtx.fillRect(155, 31, 10, 1);
     iCtx.fillRect(150, 35, 5, 2);
 
-    // Fluttering golden castle flags (deterministic from totalMinutes)
-    const flagWave = Math.floor(posMod(totalMinutes * 0.25, 2));
+    // Fluttering golden castle flags (deterministic from animMinutes)
+    const flagWave = Math.floor(posMod(animMinutes * 0.25, 2));
     iCtx.fillStyle = '#FFE081';
     iCtx.fillRect(159, 25, 1, 6);
     iCtx.fillRect(160, 25 + flagWave, 6, 2);
@@ -1473,7 +1503,7 @@
     for (let wy = wfFullEnd; wy < wfFadeEnd; wy += 2) {
       const p = (wy - wfFullEnd) / (wfFadeEnd - wfFullEnd);
       const fade = (1 - p) * (1 - p);
-      const sway = Math.round(Math.sin(totalMinutes * 0.35 + wy * 0.25) * (0.6 + p * 0.8));
+      const sway = Math.round(Math.sin(animMinutes * 0.35 + wy * 0.25) * (0.6 + p * 0.8));
       const outerW = Math.max(2, Math.round(14 * (1 - p * 0.86)));
       const midW = Math.max(1, Math.round(9 * (1 - p * 0.88)));
       const coreW = Math.max(0, Math.round(4 * (1 - p * 0.95)));
@@ -1490,7 +1520,7 @@
 
     // Animated water droplets that taper inward and dissolve into mist
     waterDrops.forEach((d) => {
-      const fallDist = posMod(d.offset + totalMinutes * d.speed * 2.1, wfFadeEnd - wfTop);
+      const fallDist = posMod(d.offset + animMinutes * d.speed * 2.1, wfFadeEnd - wfTop);
       const dy = wfTop + 1 + fallDist;
       let dx = d.x;
       let dropH = 4;
@@ -1508,7 +1538,7 @@
     });
 
     // Top crest foam
-    const mistShift = Math.round(Math.sin(totalMinutes * 0.45) * 1.5);
+    const mistShift = Math.round(Math.sin(animMinutes * 0.45) * 1.5);
     iCtx.fillStyle = 'rgba(232, 252, 255, 0.82)';
     iCtx.fillRect(236 + mistShift, 111, 18, 3);
     iCtx.fillStyle = 'rgba(232, 252, 255, 0.45)';
@@ -1516,8 +1546,8 @@
 
     // Dispersing sky-mist puffs where the waterfall fades out
     for (let mp = 0; mp < 6; mp++) {
-      const mAge = posMod(totalMinutes * 0.9 + mp * 4.5, 27) / 27;
-      const mx = Math.round(wfCenter + (mp % 2 === 0 ? -1 : 1) * (2 + mAge * 7) + Math.sin(totalMinutes * 0.3 + mp) * 1.5);
+      const mAge = posMod(animMinutes * 0.9 + mp * 4.5, 27) / 27;
+      const mx = Math.round(wfCenter + (mp % 2 === 0 ? -1 : 1) * (2 + mAge * 7) + Math.sin(animMinutes * 0.3 + mp) * 1.5);
       const my = Math.round(wfFadeEnd - 10 + mAge * 8);
       const mAlpha = Math.sin(mAge * Math.PI) * 0.48;
       if (mAlpha > 0.03) {
@@ -1554,9 +1584,9 @@
       iCtx.fillRect(fx, fy - 1, 2, 1);
     });
 
-    // Rising Chimney Smoke Puffs (deterministic from totalMinutes)
+    // Rising Chimney Smoke Puffs (deterministic from animMinutes)
     smokePuffs.forEach((p) => {
-      const age = posMod(p.offset + totalMinutes * 1.1, 90);
+      const age = posMod(p.offset + animMinutes * 1.1, 90);
       const sx = Math.round(p.origin.x + age * 0.14 + Math.sin(age * 0.14) * 1.5);
       const sy = Math.round(p.origin.y - age * 0.38);
       const alpha = Math.max(0, 0.72 - age / 92);
@@ -1573,9 +1603,9 @@
     // Gentle glowing fireflies drifting over the town at dusk & night
     if (sky.glow > 0.35) {
       fireflies.forEach((f) => {
-        const fx = Math.round(f.bx + Math.sin(totalMinutes * 0.18 + f.phase) * f.rx);
-        const fy = Math.round(f.by + Math.cos(totalMinutes * 0.22 + f.phase) * f.ry);
-        const pulse = 0.35 + 0.65 * Math.sin(totalMinutes * 0.45 + f.phase * 2);
+        const fx = Math.round(f.bx + Math.sin(animMinutes * 0.18 + f.phase) * f.rx);
+        const fy = Math.round(f.by + Math.cos(animMinutes * 0.22 + f.phase) * f.ry);
+        const pulse = 0.35 + 0.65 * Math.sin(animMinutes * 0.45 + f.phase * 2);
         const alpha = (sky.glow - 0.3) * pulse * 0.9;
         iCtx.fillStyle = `rgba(255, 236, 150, ${clamp(alpha, 0, 0.9).toFixed(2)})`;
         iCtx.fillRect(fx, fy, 1, 1);
@@ -1596,7 +1626,7 @@
     // Soft, cozy warm night lighting pass (toned down so it feels comfy, not harsh)
     if (sky.glow > 0.2) {
       const gStr = clamp((sky.glow - 0.2) / 0.8, 0, 1);
-      const cozyPulse = 0.94 + 0.06 * Math.sin(totalMinutes * 0.45);
+      const cozyPulse = 0.94 + 0.06 * Math.sin(animMinutes * 0.45);
       iCtx.save();
       iCtx.translate(0, islandBob);
 
@@ -1605,7 +1635,7 @@
 
       // Cottage windows + subtle doorstep warmth
       [62, 106, 150, 194].forEach((hx, idx) => {
-        const pulse = 0.93 + 0.07 * Math.sin(totalMinutes * 0.4 + idx * 1.4);
+        const pulse = 0.93 + 0.07 * Math.sin(animMinutes * 0.4 + idx * 1.4);
         const a = gStr * 0.26 * pulse;
         drawWarmLightPool(iCtx, hx + 6.5, 97.5, 9, a);
         drawWarmLightPool(iCtx, hx + 27.5, 97.5, 9, a);
@@ -1616,7 +1646,7 @@
 
       // Front path lantern posts — gentle cozy streetlamp halos
       [54, 101, 145, 189, 232].forEach((lx, idx) => {
-        const lPulse = 0.94 + 0.06 * Math.sin(totalMinutes * 0.5 + idx * 1.1);
+        const lPulse = 0.94 + 0.06 * Math.sin(animMinutes * 0.5 + idx * 1.1);
         drawWarmLightPool(iCtx, lx + 1, 101, 11.5, gStr * 0.36 * lPulse);
         drawWarmLightPool(iCtx, lx + 1, 111, 8, gStr * 0.14 * lPulse);
       });
@@ -1676,9 +1706,9 @@
       // Gentle fireflies drifting over the cozy lit island
       if (sky.glow > 0.35) {
         fireflies.forEach((f) => {
-          const fx = Math.round(f.bx + Math.sin(totalMinutes * 0.18 + f.phase) * f.rx);
-          const fy = Math.round(f.by + Math.cos(totalMinutes * 0.22 + f.phase) * f.ry);
-          const pulse = 0.35 + 0.65 * Math.sin(totalMinutes * 0.45 + f.phase * 2);
+          const fx = Math.round(f.bx + Math.sin(animMinutes * 0.18 + f.phase) * f.rx);
+          const fy = Math.round(f.by + Math.cos(animMinutes * 0.22 + f.phase) * f.ry);
+          const pulse = 0.35 + 0.65 * Math.sin(animMinutes * 0.45 + f.phase * 2);
           const alpha = clamp((sky.glow - 0.32) * pulse * 0.82, 0, 0.82);
           iCtx.fillStyle = `rgba(255, 232, 152, ${alpha.toFixed(2)})`;
           iCtx.fillRect(fx, fy, 1, 1);
@@ -1697,7 +1727,7 @@
     const clockStr = `${hh}:${mm}`;
     document.getElementById('clock-display').textContent = clockStr;
     document.getElementById('phase-display').textContent = sky.phase;
-    document.getElementById('footer-clock').textContent = `TOWN CLOCK ${clockStr}`;
+    document.getElementById('footer-clock').textContent = `${zone.split('/').pop().replace(/_/g, ' ').toUpperCase()} ${clockStr}`;
     document.getElementById('time-slider').value = Math.floor(timeMinutes);
     syncPresetHighlight(timeMinutes);
   }
@@ -1709,39 +1739,106 @@
     lastFrameTime = now;
     if (tweenState) {
       var tp = Math.min(1, (now - tweenState.start) / tweenState.dur);
-      var te = 1 - Math.pow(1 - tp, 3);
+      var te = tp * tp * (3 - 2 * tp); // ease in and out
       totalMinutes = tweenState.from + tweenState.delta * te;
-      if (tp >= 1) tweenState = null;
-    } else if (playing) {
-      totalMinutes += timeDirection * dt * 8;
+      if (tp >= 1) { tweenState = null; offset = totalMinutes - zoneMinutes(); if (Math.abs(offset) < 1) offset = 0; }
     }
+    animMinutes += dt * 8;
     drawScene();
     if (!reducedMotion) requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
 
   // Clock Controls
-  const toggleBtn = document.getElementById('cycle-toggle');
-  const cycleLabel = document.getElementById('cycle-label');
-  toggleBtn.addEventListener('click', () => {
-    playing = !playing;
-    cycleLabel.textContent = playing ? 'PAUSE' : 'PLAY';
+  function glideToLive() {
+    const from = totalMinutes;
+    setLive(true);
+    tweenState = null;
+    if (!reducedMotion) { // shortest way round the clock
+      const delta = posMod(zoneMinutes() - from + 720, 1440) - 720;
+      tweenState = { from: from, delta: delta, start: performance.now(), dur: 1600 };
+    }
+    drawScene();
+  }
+  const liveBtn = document.getElementById('live-toggle');
+  const liveLabel = document.getElementById('live-label');
+  function setLive(on) {
+    live = on;
+    if (on) offset = 0;
+    liveLabel.textContent = on ? 'LIVE' : 'GO LIVE';
+  }
+  liveBtn.addEventListener('click', () => {
+    glideToLive();
   });
 
-  const directionBtn = document.getElementById('direction-toggle');
-  const directionLabel = document.getElementById('direction-label');
-  if (directionBtn) {
-    directionBtn.addEventListener('click', () => {
-      timeDirection = -timeDirection;
-        directionLabel.textContent = timeDirection === 1 ? 'FWD' : 'REV';
-    });
+  // Timezone picker
+  const select = document.getElementById('zone-select');
+  let zones = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+  zones = Array.from(new Set(['Asia/Manila', 'UTC', zone].concat(zones)));
+  zones.forEach((tz) => {
+    const m = zoneShift(tz, Math.floor(Date.now() / 1000) * 1000);
+    const abs = Math.abs(m);
+    const gmt = 'GMT' + (m < 0 ? '-' : '+') + Math.floor(abs / 60) + (abs % 60 ? ':' + String(abs % 60).padStart(2, '0') : '');
+    select.add(new Option(tz.replace(/_/g, ' ') + ' (' + gmt + ')', tz));
+  });
+  select.value = zone;
+  select.addEventListener('change', () => {
+    zone = select.value;
+    cache.second = -1;
+    tweenState = null;
+    try { localStorage.setItem('timezone', zone); } catch (e) {}
+    glideToLive();
+  });
+
+  // Drag the sun or moon across the sky, like Terraria
+  let drag = null;
+  const root = document.documentElement;
+  function toSky(e) {
+    const v = view();
+    return { x: (e.clientX - v.left) / v.scale, y: (e.clientY - v.top) / v.scale, scale: v.scale };
   }
+  function hit(e) {
+    const t = e.target;
+    if (!t.closest || t.closest('a, button, input, select, header, .hero-card, .clock-card')) return false;
+    if (t !== skyCanvas && t !== document.body && !t.closest('.hero')) return false;
+    const p = toSky(e);
+    const reach = Math.max(10, 24 / p.scale);
+    return bodies.some((b) => b.a > 0.2 && Math.hypot(p.x - b.x, p.y - b.y) <= reach);
+  }
+  window.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || !hit(e)) return;
+    e.preventDefault();
+    tweenState = null;
+    const halves = posMod(getTimeOfDay() - 360, 1440) / 720; // 0-1 day, 1-2 night
+    const whole = Math.floor(halves);
+    drag = { id: e.pointerId, x: toSky(e).x, pos: whole + (1 - Math.cos(Math.PI * (halves - whole))) / 2 };
+    root.classList.add('sky-drag');
+    setLive(false);
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) { root.classList.toggle('sky-grab', hit(e)); return; }
+    if (e.pointerId !== drag.id) return;
+    const pos = drag.pos + (toSky(e).x - drag.x) / (2 * orbit().rx);
+    const whole = Math.floor(pos);
+    const halves = whole + Math.acos(1 - 2 * (pos - whole)) / Math.PI;
+    offset = posMod(360 + halves * 720, 1440) - zoneMinutes();
+    drawScene();
+  });
+  ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, () => {
+    drag = null;
+    root.classList.remove('sky-drag');
+  }));
+  window.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    if (hit({ target: e.target, clientX: t.clientX, clientY: t.clientY })) e.preventDefault();
+  }, { passive: false });
 
   document.getElementById('time-slider').addEventListener('input', (e) => {
     tweenState = null;
+    setLive(false);
     const targetMin = Number(e.target.value);
     const currentMin = getTimeOfDay();
-    totalMinutes += (targetMin - currentMin);
+    offset = targetMin - zoneMinutes();
     drawScene();
   });
 
@@ -1749,11 +1846,12 @@
     btn.addEventListener('click', () => {
       var targetMin = Number(btn.getAttribute('data-time'));
       var delta = targetMin - getTimeOfDay();
+      setLive(false);
       if (delta > 720) delta -= 1440;
       if (delta < -720) delta += 1440;
       if (reducedMotion) {
         tweenState = null;
-        totalMinutes += delta;
+        offset = totalMinutes + delta - zoneMinutes();
         drawScene();
       } else {
         tweenState = { from: totalMinutes, delta: delta, start: performance.now(), dur: 1600 };
@@ -1761,10 +1859,8 @@
     });
   });
     if (reducedMotion) {
-      playing = false;
-      toggleBtn.hidden = true;
-      if (directionBtn) directionBtn.hidden = true;
       drawScene();
+      setInterval(drawScene, 1000);
     }
   }
   /* 4b. Inner-page continuous live sky (same atmosphere as landing page)

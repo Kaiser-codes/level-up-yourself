@@ -297,7 +297,7 @@ ul + p {
   padding: 0 var(--s-4);
   font-family: var(--font-display);
   font-weight: 700;
-  cursor: pointer;
+  cursor: var(--cur-pointer);
 }
 
 .nav-toggle__icon,
@@ -382,7 +382,7 @@ a:hover {
   font-size: 1rem;
   font-weight: 700;
   text-decoration: none;
-  cursor: pointer;
+  cursor: var(--cur-pointer);
   transition: transform var(--ease-step), background var(--ease-step), color var(--ease-step);
 }
 
@@ -637,7 +637,7 @@ a:hover {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-  cursor: pointer;
+  cursor: var(--cur-pointer);
 }
 
 .hero-card {
@@ -664,7 +664,7 @@ a:hover {
   color: var(--text-soft);
   font-size: 1.15rem;
   line-height: 1;
-  cursor: pointer;
+  cursor: var(--cur-pointer);
 }
 
 .hero-card__close:hover {
@@ -813,7 +813,7 @@ a:hover {
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  cursor: pointer;
+  cursor: var(--cur-pointer);
   transition: border-color var(--ease-step), color var(--ease-step), transform var(--ease-step);
 }
 
@@ -838,7 +838,7 @@ a:hover {
   height: 34px;
   accent-color: var(--gold);
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cur-pointer);
   margin-top: var(--s-1);
 }
 
@@ -859,7 +859,7 @@ a:hover {
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  cursor: pointer;
+  cursor: var(--cur-pointer);
   transition: border-color var(--ease-step), color var(--ease-step), background var(--ease-step);
 }
 
@@ -1279,7 +1279,7 @@ a:hover {
   color: var(--text-soft);
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  cursor: pointer;
+  cursor: var(--cur-pointer);
 }
 
 .house-pause:hover {
@@ -1486,7 +1486,7 @@ textarea[aria-invalid="true"] {
   border-radius: var(--radius-sm);
   margin-top: var(--s-2);
   background: var(--bg-deep);
-  cursor: pointer;
+  cursor: var(--cur-pointer);
   transition: border-color var(--ease-step);
 }
 
@@ -1504,7 +1504,7 @@ textarea[aria-invalid="true"] {
 .choice-list__option label {
   font-weight: 500;
   color: var(--text);
-  cursor: pointer;
+  cursor: var(--cur-pointer);
 }
 
 .feedback {
@@ -1575,7 +1575,7 @@ textarea[aria-invalid="true"] {
   font-weight: 700;
   color: var(--text);
   list-style: none;
-  cursor: pointer;
+  cursor: var(--cur-pointer);
 }
 
 .accordion summary::-webkit-details-marker {
@@ -2892,3 +2892,20 @@ body.inner-page .planner-summary:not(:empty) {
 .progress__fill--3 { width: 60%; }
 .progress__fill--4 { width: 80%; }
 .progress__fill--5 { width: 100%; }
+
+/* Pixel cursors */
+:root {
+  --cur-arrow: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAgCAYAAAASYli2AAABo0lEQVR4nK2VMYrjMBiFP8IewdU0ql2kkkkncLoUWTBTTxfQNum2S5XKd5AP4SsEtgvYVQyp1UyVE6TRFokGh1EmdpQPhJGEH+//n5AAHGB4EZPrNwX09RuN6w39EkGllDPGuKIo/vGC8p3W2jnnnNbaO32aSX9ijME5BxFBTUKLeZ4zm83egBx4ixbc7XasVqslsAOW0YIASimMMRRF8cGI8n/d20jTlDRNadtWAQr4E+XQMzaoh4IeKSXT6TQBJJBECzZNw3q9fgca4D1aEIYFdTeUEEOCGuXQs9lsaJoGLuVvnnboEUIghEBKKc/nsz0cDhKwwOkph55QUFGCcDlO2+2WxWLxG9hC7/qKwV99o3pY1zVlWQb3rLXAD6GcTiestQghSJLka61tW7gGEPrvbg/ruibLMuq6Dm2XQBYaQcGqqui67ghUXdcdq6oCLgdba02e54ofHrRvoXB7sxggGEBI7KaHZVn6EjPu9OgRN4LWWt/09hkxz9CH/lFrvhxWvfkxxpkXHPRWjBEcyny/3y/n8/nf/hrwGWNAc9vzb/wHQIcTdDddpJQAAAAASUVORK5CYII=") 0 0, auto;
+  --cur-pointer: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAgCAYAAADnnNMGAAAB70lEQVR4nO2Xv6riQBSHP9RF2EKw1NJ1wSTFFrEVUljubYS8QlJaWRubZV9hfITBZmHBLJY2Aa+d0QewsHBBWCzkNrOF1+D1zzV6c9dmPzjFJHPOb3LOmRkCryMB9Wz2hblnyZx5XgTarVbLLJfLAPR6PWcwGHwGvt0qdogBKCml2mHbtgIebwmWSmpV/0XuJqKxLf4j8D2u07kWPkk+n/9Yr9dNgPV6/dTv9w/3zi/gT9x4J1vYNM1oLKXcbdJ9M04Fe3NNpJSEYUgYhmia9gMIny05kVKphK7r6LpOKpX6pGma7jiODjiAmYjIIbVaDSEEgAAediKHeXWSEFNK4XleG1AZAMuysCwLgCAIHnzf/3LoZNs2q9UqGhuGged5FIvFi4KRSLvdBsB13a+nJtr2y27VdT3yucRRTYQQhGF4au5FJpPJrh5HIm4QBD9d170pcBwyQNf3/Q9Aqdls6oVCgWw2i2EY5HK5dxFVQgiVFJ7nKUDd5RQeL5fL39Pp9N2FhWEYiabrqqP+GqrVKpvNpgt0T713KpWKL6VU8/n85q9ge0R5ry3k6D55i8g/6a5zNVkB3dFoVE+n06VGoxE74Gw2YzgcwrYW4zg+cv/KjYMQYpeqiLumK2KxWNDpdGIHHI9jZegF+78O11rEX3i5+6XLHnE3AAAAAElFTkSuQmCC") 9 1, pointer;
+  --cur-grab: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB0AAAAgCAYAAADud3N8AAACTElEQVR4nOWXMWvjMBTHfzSdOnuut0Cgg0FaDRk7e86t8tQvYDpkKPkEXaTVN4d+B68SBFrOkKlZW2+BdPQNbn2u46bJxS0H9wMNFk/6+z09vyfDNgIoG+Mjpg0bu8Nui9PWczQcDsV4PK4njDEKyIHsdcoDosvLS3F+fg7Ay8uLl6apau3VXLMTK4Qom7x6ohs2Aiin02ltY61tRqZrzTtO9nmTfUmSBGst1lpubm4iqrA3RwTb4T0K3/cRQgDgnPMAbzQacXZ2BsB6vRbL5XLVq6ddpGlaez8ejxPAtkVn6/V6FscxWVblgNaaq6urkOqM/D5epC06Xy6Xc2MMeZ4DoJTi4uJiBCiqzO1d9Fv4v0VzQN7e3s6llABEUYS1liAI0iAIUmstSrUL0P6cUlWYJhvA3d/fF28TnufheR6DwWAE1N/iMaLtYu0AedSue4gShiGTyQSA5+dn//r6WgNh2zhJks5NfN9Ha00Y/lkShiFaa3y/+9MulVIfFu8+UUrV7fKdaNugDxqOKKiy1zw9PWXGGIqi6AxF35wA8d3d3c84jlmtVt8i+oYHiCAIfk0mk7Isy/Lx8bG01n5JeN/6aQEUi8ViMxgMgCojP8q8Y/knyuBWP/0uBFBqrXs5z11n+mVIKXHOvZvrOtMCMA8PD7kxpi/tAjBUHWwnmh4qkhBi6w/g0+yVUjKbzQ52bT6fI6Ws71r7iq4A55z7q0pVFAXOOTabTU4rrLtEZ/TTV3+8jpq9sjfLMuI4PkipK6yH0PVzdMjYutv8BsNDlKCgBXsfAAAAAElFTkSuQmCC") 14 16, grab;
+  --cur-grabbing: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAm0lEQVR4nO2WwQ6AIAxDV8P///I86MwgCqiMcVhPwGLoXroIqC0u9vh5Dl3cOgyYCpUaExEx5w0Bxydfz2Uvd7sTCAOvMzDs4jML7gSSWtu02tASBKrzbi13AmEgPRWs5r+UO4EwcBkAMG32bw14Sbecxd76L0grvohAisisTCxFQJSR8DAwVT2dDnkblukXuRMIA90ZsLrTncAOGK4mSxmqo7UAAAAASUVORK5CYII=") 16 16, grabbing;
+}
+html { cursor: var(--cur-arrow); }
+a[href], button, summary, label[for], [role="button"] { cursor: var(--cur-pointer); }
+input[type="range"], input[type="range"]::-webkit-slider-thumb { cursor: var(--cur-grab); }
+input[type="range"]:active, input[type="range"]:active::-webkit-slider-thumb { cursor: var(--cur-grabbing); }
+
+.zone-select { width: 100%; min-width: 0; min-height: 36px; margin-block: 8px; background: #0f0d12; color: #fff3cf; border: 1px solid var(--line-soft); font: inherit; font-size: 0.8rem; cursor: var(--cur-pointer); }
+.zone-hint { margin: 0 0 6px; font-size: 0.75rem; opacity: 0.8; }
+html.sky-grab, html.sky-grab * { cursor: var(--cur-grab) !important; }
+html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-select: none; }

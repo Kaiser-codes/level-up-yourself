@@ -65,15 +65,16 @@
             <div class="clock-card__row">
               <span class="clock-card__time"><span id="clock-display">18:42</span><span id="phase-display" class="clock-card__phase">DUSK</span></span>
               <span class="clock-card__btns">
-                <button type="button" id="direction-toggle" class="clock-btn" aria-label="Toggle time direction"><span id="direction-label">FWD</span></button>
-                <button type="button" id="cycle-toggle" class="clock-btn clock-btn--primary"><span id="cycle-label">PAUSE</span></button>
+                <button type="button" id="live-toggle" class="clock-btn clock-btn--primary" aria-label="Show live time"><span id="live-label">LIVE</span></button>
               </span>
             </div>
+            <select id="zone-select" class="zone-select" aria-label="Timezone"></select>
+            <p class="zone-hint">Drag the sun or moon to change the time.</p>
             <input id="time-slider" type="range" min="0" max="1439" value="1122" aria-label="Time of day scrubber">
             <div class="time-presets">
               <button type="button" class="time-preset" data-time="360">DAWN</button>
               <button type="button" class="time-preset" data-time="750">NOON</button>
-              <button type="button" class="time-preset is-active" data-time="1122">DUSK</button>
+              <button type="button" class="time-preset" data-time="1122">DUSK</button>
               <button type="button" class="time-preset" data-time="1360">NIGHT</button>
             </div>
           </div>
