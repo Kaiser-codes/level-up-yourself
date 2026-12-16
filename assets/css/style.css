@@ -125,6 +125,7 @@ textarea {
    ========================================================================== */
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -136,6 +137,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 main {
@@ -153,11 +155,13 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  font-size: clamp(1.55rem, 4.6vw, 4.25rem);
+  overflow-wrap: break-word;
 }
 
 h2 {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-size: clamp(1.25rem, 3vw, 2.5rem);
+  overflow-wrap: break-word;
 }
 
 h3 {
@@ -3955,11 +3959,190 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   border-left: 3px solid var(--gold);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .inventory-layout,
   .compass-layout,
   .workshop-layout,
   .char-card__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   12. Comprehensive Screen Responsiveness Fixes (Mobile, Tablet & Laptop)
+   ========================================================================== */
+.hero,
+.site-footer {
+  overflow-x: clip;
+}
+
+.inventory-shelf,
+.inventory-pack,
+.dialogue-stage,
+.compass-panel,
+.workshop-stations,
+.lantern-forge,
+.char-card__col,
+.char-card__goal {
+  min-width: 0;
+}
+
+.journey-steps {
+  flex-wrap: wrap;
+}
+
+/* Prevent clock-card negative right offset from causing horizontal overflow on 1280px–1380px laptops */
+@media (min-width: 861px) and (max-width: 1380px) {
+  .clock-card {
+    right: 8px;
+    bottom: -10px;
+  }
+}
+
+/* Laptop / tablet breakpoint: give Filipino Matchmaker breathing room */
+@media (max-width: 1120px) {
+  .page--filipino .layout-block--intro,
+  .page--filipino .layout-block--activity {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+/* Tablet & mobile refinements */
+@media (max-width: 860px) {
+  .site-header__inner {
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .site-logo {
+    min-width: 0;
+    font-size: clamp(0.82rem, 3.4vw, 1.05rem);
+    gap: var(--s-2);
+  }
+
+  .site-logo__mark {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .nav-toggle {
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 0.82rem;
+  }
+
+  .quest-badge {
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .page-header__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .building-mark {
+    max-width: 100%;
+  }
+}
+
+/* Small phones (320px – 640px) */
+@media (max-width: 640px) {
+  .page-layout__grid {
+    gap: var(--s-5) var(--s-4);
+  }
+
+  body.inner-page .card,
+  .page--spiritual .layout-block--reflection,
+  .page--filipino .layout-block--reflection,
+  .page--personal #planner-form {
+    padding: var(--s-4);
+  }
+
+  .dialogue-box,
+  .compass-panel,
+  .workshop-station,
+  .lantern-forge,
+  .meter-card {
+    padding: var(--s-3);
+  }
+
+  .dialogue-choice {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+
+  .custom-item-form__row,
+  .quest-steps-add {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .custom-item-form__row .button,
+  .quest-steps-add .button {
+    width: 100%;
+  }
+
+  .item-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .flip-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .passport-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--s-4);
+  }
+
+  .passport-bar__info {
+    min-width: 0;
+  }
+
+  .passport-bar__track {
+    flex: none;
+    width: 100%;
+  }
+
+  .passport-bar .button {
+    width: 100%;
+  }
+
+  .char-card__actions {
+    width: 100%;
+  }
+
+  .char-card__actions .button {
+    flex: 1;
+  }
+
+  .site-footer__inner {
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .journey-steps__dot {
+    min-width: 40px;
+    height: 40px;
+    font-size: 0.78rem;
+  }
+}
+
+/* Extra-small phones (<= 380px) */
+@media (max-width: 380px) {
+  .site-logo span {
+    font-size: 0.74rem;
+  }
+
+  .nav-toggle__label {
+    display: none;
+  }
+
+  .hero-card .button-row {
     grid-template-columns: 1fr;
   }
 }
