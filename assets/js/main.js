@@ -270,10 +270,10 @@
   ];
 
   const chimneys = [
-    { x: 97, y: 85 },
-    { x: 129, y: 85 },
-    { x: 161, y: 85 },
-    { x: 193, y: 85 }
+    { x: 68, y: 83 },
+    { x: 112, y: 83 },
+    { x: 156, y: 83 },
+    { x: 200, y: 83 }
   ];
   const smokePuffs = Array.from({ length: 18 }, (_, i) => ({
     origin: chimneys[i % chimneys.length],
@@ -281,7 +281,7 @@
   }));
 
   const waterDrops = Array.from({ length: 30 }, (_, i) => ({
-    x: 179 + (i % 7),
+    x: 240 + (i % 9),
     offset: (i * 4) % 74,
     speed: 1.6 + (i % 3) * 0.45
   }));
@@ -566,90 +566,111 @@
     // === 2. TRANSPARENT ISLAND CANVAS (Z-20, IN FRONT OF HERO TEXT) ===
     iCtx.clearRect(0, 0, W, H);
 
-    // Floating Island Craggy Underside Rock
+    // Gentle deterministic bob (frozen when the clock is paused;
+    // a static dusk scene under reduced motion draws it once at rest)
+    const islandBob = Math.round(Math.sin(totalMinutes * 0.35) * 2);
+    iCtx.save();
+    iCtx.translate(0, islandBob);
+
+    // Floating Island Craggy Underside Rock (enlarged island)
     iCtx.fillStyle = '#2B223B';
-    iCtx.fillRect(92, 118, 136, 12);
-    iCtx.fillRect(102, 130, 116, 11);
-    iCtx.fillRect(114, 141, 92, 10);
-    iCtx.fillRect(128, 151, 64, 9);
-    iCtx.fillRect(142, 160, 36, 8);
-    iCtx.fillRect(152, 168, 16, 6);
+    iCtx.fillRect(52, 116, 216, 12);
+    iCtx.fillRect(64, 128, 192, 11);
+    iCtx.fillRect(80, 139, 160, 10);
+    iCtx.fillRect(100, 149, 120, 9);
+    iCtx.fillRect(122, 158, 76, 8);
+    iCtx.fillRect(142, 166, 36, 7);
     // Rock highlight ledges
     iCtx.fillStyle = '#483D5C';
-    iCtx.fillRect(96, 120, 34, 4);
-    iCtx.fillRect(154, 124, 44, 4);
-    iCtx.fillRect(122, 136, 28, 3);
+    iCtx.fillRect(60, 118, 44, 4);
+    iCtx.fillRect(150, 122, 56, 4);
+    iCtx.fillRect(96, 134, 36, 3);
+    iCtx.fillRect(170, 146, 28, 3);
 
-    // Island Grass Plateau (tiered)
+    // Island Grass Plateau (tiered, enlarged)
     iCtx.fillStyle = '#1E4D35';
-    iCtx.fillRect(88, 108, 144, 11);
+    iCtx.fillRect(48, 106, 224, 12);
     iCtx.fillStyle = '#316949';
-    iCtx.fillRect(90, 96, 140, 14);
-    iCtx.fillRect(104, 82, 112, 16);
+    iCtx.fillRect(54, 94, 212, 14);
+    iCtx.fillRect(72, 80, 176, 16);
     iCtx.fillStyle = '#4A8261';
-    iCtx.fillRect(94, 96, 132, 4);
-    iCtx.fillRect(108, 82, 104, 4);
+    iCtx.fillRect(58, 94, 204, 4);
+    iCtx.fillRect(76, 80, 168, 4);
     iCtx.fillStyle = '#99D4AD';
-    iCtx.fillRect(98, 96, 24, 2);
-    iCtx.fillRect(184, 96, 28, 2);
+    iCtx.fillRect(66, 94, 28, 2);
+    iCtx.fillRect(224, 94, 32, 2);
+    iCtx.fillRect(120, 80, 36, 2);
 
-    // Stone Castle Keep at Summit (sits over the middle of "I build small worlds." & highlights on hover)
+    // Stone Castle Keep at Summit (enlarged; highlights on hover)
     const castleHover = hoveredBuilding === 'castle';
     if (castleHover) {
       iCtx.fillStyle = '#FFE081';
-      iCtx.fillRect(130, 43, 20, 41);
-      iCtx.fillRect(170, 43, 20, 41);
-      iCtx.fillRect(148, 35, 24, 49);
+      iCtx.fillRect(118, 40, 24, 44);
+      iCtx.fillRect(178, 40, 24, 44);
+      iCtx.fillRect(146, 32, 28, 52);
     }
     iCtx.fillStyle = '#5B5273';
-    iCtx.fillRect(138, 60, 44, 24);
+    iCtx.fillRect(128, 58, 64, 26);
+    // Castle gate
+    iCtx.fillStyle = '#241B33';
+    iCtx.fillRect(155, 70, 10, 14);
     // Castle side towers
     iCtx.fillStyle = '#6E648A';
-    iCtx.fillRect(134, 54, 12, 30);
-    iCtx.fillRect(174, 54, 12, 30);
-    iCtx.fillRect(152, 48, 16, 36);
+    iCtx.fillRect(122, 52, 16, 32);
+    iCtx.fillRect(182, 52, 16, 32);
+    iCtx.fillRect(150, 46, 20, 38);
     // Teal-domed castle roofs
     iCtx.fillStyle = '#2B7A78';
-    iCtx.fillRect(132, 49, 16, 5);
-    iCtx.fillRect(135, 45, 10, 4);
-    iCtx.fillRect(172, 49, 16, 5);
-    iCtx.fillRect(175, 45, 10, 4);
-    iCtx.fillRect(150, 42, 20, 6);
-    iCtx.fillRect(154, 37, 12, 5);
+    iCtx.fillRect(120, 47, 20, 5);
+    iCtx.fillRect(123, 43, 14, 4);
+    iCtx.fillRect(180, 47, 20, 5);
+    iCtx.fillRect(183, 43, 14, 4);
+    iCtx.fillRect(147, 40, 26, 6);
+    iCtx.fillRect(151, 35, 18, 5);
     // Fluttering golden castle flags (deterministic from totalMinutes)
     const flagWave = Math.floor(posMod(totalMinutes * 0.25, 2));
     iCtx.fillStyle = '#FFE081';
-    iCtx.fillRect(159, 32, 1, 5);
-    iCtx.fillRect(160, 32 + flagWave, 4, 2);
-    iCtx.fillRect(139, 41, 1, 4);
-    iCtx.fillRect(140, 41 + flagWave, 3, 2);
-    iCtx.fillRect(179, 41, 1, 4);
-    iCtx.fillRect(180, 41 + flagWave, 3, 2);
-    // Castle lit slits
+    iCtx.fillRect(159, 30, 1, 5);
+    iCtx.fillRect(160, 30 + flagWave, 5, 2);
+    iCtx.fillRect(129, 39, 1, 4);
+    iCtx.fillRect(130, 39 + flagWave, 4, 2);
+    iCtx.fillRect(189, 39, 1, 4);
+    iCtx.fillRect(190, 39 + flagWave, 4, 2);
+    // Castle lit windows and slits
     iCtx.fillStyle = (castleHover || sky.glow > 0.25) ? '#FFE081' : '#8BA4C8';
-    iCtx.fillRect(139, 60, 2, 4);
-    iCtx.fillRect(179, 60, 2, 4);
-    iCtx.fillRect(159, 55, 2, 5);
+    iCtx.fillRect(131, 60, 2, 5);
+    iCtx.fillRect(187, 60, 2, 5);
+    iCtx.fillRect(159, 54, 2, 6);
+    iCtx.fillRect(139, 68, 3, 4);
+    iCtx.fillRect(178, 68, 3, 4);
 
     // Cascading Waterfall (front-right cliff, deterministic from totalMinutes)
     iCtx.fillStyle = '#4B96B8';
-    iCtx.fillRect(177, 114, 11, 76);
+    iCtx.fillRect(238, 112, 14, 78);
     iCtx.fillStyle = '#7FD0E8';
-    iCtx.fillRect(179, 114, 7, 76);
+    iCtx.fillRect(240, 112, 9, 78);
     iCtx.fillStyle = '#E0FAFF';
     waterDrops.forEach((d) => {
-      const dy = 115 + posMod(d.offset + totalMinutes * d.speed * 2.2, 74);
+      const dy = 113 + posMod(d.offset + totalMinutes * d.speed * 2.2, 74);
       iCtx.fillRect(Math.round(d.x), Math.round(dy), 1, 4);
     });
     const mistShift = Math.round(Math.sin(totalMinutes * 0.45) * 1.5);
     iCtx.fillStyle = 'rgba(225, 250, 255, 0.75)';
-    iCtx.fillRect(176 + mistShift, 114, 13, 2);
+    iCtx.fillRect(237 + mistShift, 112, 16, 2);
 
     // 4 Interactive Town Cottages (one per UTS section) + Castle Keep (Level Up) above
-    drawHouse(iCtx, { id: 'material', x: 92, y: 94, w: 24, h: 16, wall: '#4F466B', roof: '#3B6E8C', roofDark: '#264B63', chimneyX: 97 }, sky);
-    drawHouse(iCtx, { id: 'spiritual', x: 124, y: 94, w: 24, h: 16, wall: '#5A4A63', roof: '#B85D3B', roofDark: '#823D24', chimneyX: 129 }, sky);
-    drawHouse(iCtx, { id: 'filipino', x: 156, y: 94, w: 24, h: 16, wall: '#4B3E5E', roof: '#C98A33', roofDark: '#8C5C1C', chimneyX: 161 }, sky);
-    drawHouse(iCtx, { id: 'meaning', x: 188, y: 94, w: 24, h: 16, wall: '#55504A', roof: '#2E7F82', roofDark: '#1F5C5F', chimneyX: 193 }, sky);
+    drawHouse(iCtx, { id: 'material', x: 62, y: 92, w: 34, h: 20, wall: '#4F466B', roof: '#3B6E8C', roofDark: '#264B63', chimneyX: 68 }, sky);
+    drawHouse(iCtx, { id: 'spiritual', x: 106, y: 92, w: 34, h: 20, wall: '#5A4A63', roof: '#B85D3B', roofDark: '#823D24', chimneyX: 112 }, sky);
+    drawHouse(iCtx, { id: 'filipino', x: 150, y: 92, w: 34, h: 20, wall: '#4B3E5E', roof: '#C98A33', roofDark: '#8C5C1C', chimneyX: 156 }, sky);
+    drawHouse(iCtx, { id: 'meaning', x: 194, y: 92, w: 34, h: 20, wall: '#55504A', roof: '#2E7F82', roofDark: '#1F5C5F', chimneyX: 200 }, sky);
+
+    // Lantern posts along the front path (lit at dusk, cool by day)
+    [54, 101, 145, 189, 232].forEach((lx) => {
+      iCtx.fillStyle = '#2B223B';
+      iCtx.fillRect(lx, 102, 2, 9);
+      iCtx.fillStyle = sky.glow > 0.25 ? '#FFE081' : '#8BA4C8';
+      iCtx.fillRect(lx - 1, 99, 4, 4);
+    });
 
     // Rising Chimney Smoke Puffs (deterministic from totalMinutes)
     smokePuffs.forEach((p) => {
@@ -663,12 +684,16 @@
     });
 
     // Pine trees on island edges
-    [[84, 104], [218, 102]].forEach(([tx, ty]) => {
+    [[52, 106], [262, 104]].forEach(([tx, ty]) => {
       iCtx.fillStyle = '#165133';
-      iCtx.fillRect(tx, ty - 7, 7, 8);
+      iCtx.fillRect(tx, ty - 12, 10, 12);
       iCtx.fillStyle = '#316949';
-      iCtx.fillRect(tx + 1, ty - 10, 5, 4);
+      iCtx.fillRect(tx - 2, ty - 16, 14, 5);
+      iCtx.fillStyle = '#99D4AD';
+      iCtx.fillRect(tx + 2, ty - 16, 6, 2);
     });
+
+    iCtx.restore();
 
     // Day/night shading on island pixels via source-atop
     if (sky.shade > 0.02) {

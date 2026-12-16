@@ -440,14 +440,34 @@ a:hover {
 .hero__inner {
   position: relative;
   z-index: 2;
-  padding-block: var(--s-7) var(--s-8);
+  padding-block: var(--s-6) var(--s-8);
 }
 
 .island-stage {
   position: relative;
-  width: min(880px, 100%);
+  width: min(1080px, 100%);
   aspect-ratio: 320 / 190;
   margin-inline: auto;
+}
+
+/* Transform-only entrance: content is never hidden if an animation
+   cannot run (screenshots, print, reduced-motion emulation). */
+@keyframes hero-enter {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: none;
+  }
 }
 
 .hero__title {
@@ -463,6 +483,7 @@ a:hover {
   color: var(--text);
   text-shadow: 4px 4px 0 rgba(15, 13, 18, 0.45);
   pointer-events: none;
+  animation: hero-enter 700ms steps(6, end) both;
 }
 
 .island-canvas {
@@ -474,6 +495,7 @@ a:hover {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   pointer-events: none;
+  animation: hero-settle 1100ms steps(8, end) both;
 }
 
 .island-hotspots {
@@ -522,12 +544,12 @@ a:hover {
   color: var(--gold-bright);
 }
 
-/* Centres computed from the canvas house coordinates (320x190) */
-.hotspot--material { left: 32.5%; top: 51.3%; width: 7.5%; height: 13.2%; }
-.hotspot--spiritual { left: 42.5%; top: 51.3%; width: 7.5%; height: 13.2%; }
-.hotspot--filipino { left: 52.5%; top: 51.3%; width: 7.5%; height: 13.2%; }
-.hotspot--meaning { left: 62.5%; top: 51.3%; width: 7.5%; height: 13.2%; }
-.hotspot--castle { left: 50%; top: 30.5%; width: 18.8%; height: 27.4%; }
+/* Centres computed from the enlarged canvas house coordinates (320x190) */
+.hotspot--material { left: 24.7%; top: 51.3%; width: 10.6%; height: 15.3%; }
+.hotspot--spiritual { left: 38.4%; top: 51.3%; width: 10.6%; height: 15.3%; }
+.hotspot--filipino { left: 52.2%; top: 51.3%; width: 10.6%; height: 15.3%; }
+.hotspot--meaning { left: 65.9%; top: 51.3%; width: 10.6%; height: 15.3%; }
+.hotspot--castle { left: 50%; top: 31.3%; width: 23.8%; height: 25.8%; }
 
 .building-tooltip {
   position: absolute;
@@ -573,7 +595,13 @@ a:hover {
   justify-content: space-between;
   align-items: flex-end;
   gap: var(--s-5);
-  margin-top: var(--s-5);
+  /* HUD cards overlap the island's lower corners like the castle hero */
+  margin-top: calc(var(--s-7) * -1);
+}
+
+.hero-card,
+.clock-card {
+  animation: hero-enter 600ms steps(6, end) 250ms both;
 }
 
 .hero-hud__left {
@@ -956,30 +984,51 @@ a:hover {
   background: var(--gold);
 }
 
-/* Building mark: the house you entered, shown on its page header */
+/* Framed scene: the house you entered, in a picture frame on its page */
 .building-mark {
   position: absolute;
   right: var(--gutter);
-  top: calc(var(--s-7) + 34px);
-  width: 132px;
-  height: 70px;
-  background: var(--wall, var(--raised-2));
+  top: var(--s-7);
+  width: 300px;
+  aspect-ratio: 16 / 10;
+  padding: 8px;
+  background: var(--raised);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
   pointer-events: none;
 }
 
 .building-mark::before {
+  /* sky inside the frame */
+  content: "";
+  position: absolute;
+  inset: 8px;
+  background: linear-gradient(180deg, var(--sky-a, #3b1e4c), var(--sky-b, #d98a7a));
+}
+
+.building-mark__house {
+  position: absolute;
+  left: 50%;
+  bottom: 15%;
+  transform: translateX(-50%);
+  width: 44%;
+  height: 52%;
+  background: var(--wall, var(--raised-2));
+}
+
+.building-mark__house::before {
   /* roof */
   content: "";
   position: absolute;
-  left: -10px;
-  right: -10px;
-  top: -34px;
-  height: 38px;
+  left: -8%;
+  right: -8%;
+  top: -24%;
+  height: 30%;
   background: var(--roof, var(--gold));
   clip-path: polygon(0 100%, 18% 42%, 38% 42%, 50% 0, 62% 42%, 82% 42%, 100% 100%);
 }
 
-.building-mark::after {
+.building-mark__house::after {
   /* door, with a lit window cast beside it */
   content: "";
   position: absolute;
@@ -988,14 +1037,31 @@ a:hover {
   width: 18%;
   height: 55%;
   background: var(--bg-deep);
-  box-shadow: -34px -18px 0 0 var(--gold-bright);
+  box-shadow: -30px -16px 0 0 var(--gold-bright);
 }
 
-.building-mark--material { --wall: var(--b-material-wall); --roof: var(--b-material-roof); }
-.building-mark--spiritual { --wall: var(--b-spiritual-wall); --roof: var(--b-spiritual-roof); }
-.building-mark--filipino { --wall: var(--b-filipino-wall); --roof: var(--b-filipino-roof); }
-.building-mark--meaning { --wall: var(--b-meaning-wall); --roof: var(--b-meaning-roof); }
-.building-mark--castle { --wall: var(--b-castle-wall); --roof: var(--b-castle-roof); }
+.building-mark__label {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1;
+  background: var(--bg-deep);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.building-mark--material { --wall: var(--b-material-wall); --roof: var(--b-material-roof); --sky-a: #3b1e4c; --sky-b: #d98a7a; }
+.building-mark--spiritual { --wall: var(--b-spiritual-wall); --roof: var(--b-spiritual-roof); --sky-a: #8b446e; --sky-b: #f2c79a; }
+.building-mark--filipino { --wall: var(--b-filipino-wall); --roof: var(--b-filipino-roof); --sky-a: #7fb2dc; --sky-b: #b0d2ed; }
+.building-mark--meaning { --wall: var(--b-meaning-wall); --roof: var(--b-meaning-roof); --sky-a: #24152a; --sky-b: #8b446e; }
+.building-mark--castle { --wall: var(--b-castle-wall); --roof: var(--b-castle-roof); --sky-a: #140f23; --sky-b: #3b1e4c; }
 
 .content-block + .content-block {
   margin-top: var(--s-8);
@@ -1416,6 +1482,7 @@ textarea[aria-invalid="true"] {
   .hero-hud {
     flex-direction: column;
     align-items: stretch;
+    margin-top: var(--s-5);
   }
 
   .hero-card,
