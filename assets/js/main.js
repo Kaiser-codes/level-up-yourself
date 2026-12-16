@@ -428,35 +428,17 @@
   var skyCanvasEl = document.getElementById('sky-canvas');
   var islandCanvasEl = document.getElementById('island-canvas');
   if (!skyCanvasEl || !islandCanvasEl) return;
-  const flashReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const skyCanvas = skyCanvasEl;
   const sCtx = skyCanvas.getContext('2d');
   const islandCanvas = islandCanvasEl;
   const iCtx = islandCanvas.getContext('2d');
-  function sizeFlashlightCanvas() {
-    var fc = document.getElementById('flashlight-canvas');
-    if (!fc) return;
-    fc.width = window.innerWidth;
-    fc.height = window.innerHeight;
-  }
-  sizeFlashlightCanvas();
-  if (finePointer) {
-    window.addEventListener('pointermove', function (ev) {
-      flashTX = ev.clientX;
-      flashTY = ev.clientY;
-      flashOn = true;
-    });
-    window.addEventListener('resize', sizeFlashlightCanvas);
-  }
   const W = skyCanvas.width;
   const H = skyCanvas.height;
 
   let totalMinutes = 1122; // Continuous unwrapped simulated time (single source of truth)
   let playing = true;
   let timeDirection = 1; // 1 = forward, -1 = backward
-  let flashX = 160, flashY = 105, flashTX = 160, flashTY = 105;
-  let flashOn = false, flashNight = false;
   let tweenState = null;
 
   function posMod(n, m) {
@@ -720,47 +702,16 @@
     });
   }
 
-  function drawFlashlight(intensity) {
-    var fc = document.getElementById('flashlight-canvas');
-    if (!fc) return;
-    var fctx = fc.getContext('2d');
-    if (!fctx) return;
-    if (intensity <= 0.01 || !flashOn) {
-      fctx.clearRect(0, 0, fc.width, fc.height);
-      return;
-    }
-    if (flashReduced) {
-      flashX = flashTX; flashY = flashTY;
-    } else {
-      flashX += (flashTX - flashX) * 0.18;
-      flashY += (flashTY - flashY) * 0.18;
-    }
-    fctx.clearRect(0, 0, fc.width, fc.height);
-    // Darkness over the whole viewport...
-    fctx.fillStyle = 'rgba(8,8,20,' + (0.45 * intensity) + ')';
-    fctx.fillRect(0, 0, fc.width, fc.height);
-    // ...with a light hole punched at the cursor
-    fctx.globalCompositeOperation = 'destination-out';
-    var hole = fctx.createRadialGradient(flashX, flashY, 10, flashX, flashY, 190);
-    hole.addColorStop(0, 'rgba(0,0,0,' + intensity + ')');
-    hole.addColorStop(0.55, 'rgba(0,0,0,' + (0.75 * intensity) + ')');
-    hole.addColorStop(1, 'rgba(0,0,0,0)');
-    fctx.fillStyle = hole;
-    fctx.beginPath(); fctx.arc(flashX, flashY, 190, 0, Math.PI * 2); fctx.fill();
-    // Warm halo in the air around the beam
-    fctx.globalCompositeOperation = 'lighter';
-    var halo = fctx.createRadialGradient(flashX, flashY, 4, flashX, flashY, 250);
-    halo.addColorStop(0, 'rgba(255,214,120,' + (0.16 * intensity) + ')');
-    halo.addColorStop(1, 'rgba(255,214,120,0)');
-    fctx.fillStyle = halo;
-    fctx.beginPath(); fctx.arc(flashX, flashY, 250, 0, Math.PI * 2); fctx.fill();
-    fctx.globalCompositeOperation = 'source-over';
-    // Cursor dot (OS cursor is hidden on the landing page at night)
-    fctx.fillStyle = '#FFE081';
-    fctx.beginPath(); fctx.arc(flashX, flashY, 3, 0, Math.PI * 2); fctx.fill();
-    fctx.strokeStyle = 'rgba(252,243,204,' + (0.9 * intensity) + ')';
-    fctx.lineWidth = 1.5;
-    fctx.beginPath(); fctx.arc(flashX, flashY, 8, 0, Math.PI * 2); fctx.stroke();
+  function drawWarmLightPool(ctx, x, y, radius, alpha, innerColor) {
+    if (alpha <= 0.01) return;
+    const g = ctx.createRadialGradient(x, y, 0.5, x, y, radius);
+    g.addColorStop(0, innerColor || `rgba(255, 236, 158, ${(alpha * 0.95).toFixed(3)})`);
+    g.addColorStop(0.42, `rgba(255, 206, 102, ${(alpha * 0.45).toFixed(3)})`);
+    g.addColorStop(1, 'rgba(255, 180, 75, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function drawScene() {
@@ -1162,17 +1113,105 @@
       iCtx.restore();
     }
 
+    // Cozy warm lighting pass drawn AFTER night shading so windows, lanterns,
+    // and castle torches genuinely glow against the twilight/night island
+    if (sky.glow > 0.18) {
+      const gStr = clamp((sky.glow - 0.18) / 0.82, 0, 1);
+      const cozyPulse = 0.92 + 0.08 * Math.sin(totalMinutes * 0.55);
+      iCtx.save();
+      iCtx.translate(0, islandBob);
+
+      // Soft warm light pools (additive glow)
+      iCtx.globalCompositeOperation = 'lighter';
+
+      // Cottage windows + cozy doorstep spill
+      [62, 106, 150, 194].forEach((hx, idx) => {
+        const pulse = 0.9 + 0.1 * Math.sin(totalMinutes * 0.45 + idx * 1.4);
+        const a = gStr * 0.62 * pulse;
+        drawWarmLightPool(iCtx, hx + 6.5, 97.5, 13, a);
+        drawWarmLightPool(iCtx, hx + 27.5, 97.5, 13, a);
+        // Warm glow spilling down onto the cobblestone road
+        drawWarmLightPool(iCtx, hx + 17, 111, 16, gStr * 0.28 * pulse);
+      });
+      // Meaning cottage roof dormer glow
+      drawWarmLightPool(iCtx, 211, 84.5, 9, gStr * 0.48 * cozyPulse);
+
+      // Front path lantern posts — strong warm beacons along the road
+      [54, 101, 145, 189, 232].forEach((lx, idx) => {
+        const lPulse = 0.92 + 0.08 * Math.sin(totalMinutes * 0.6 + idx * 1.1);
+        drawWarmLightPool(iCtx, lx + 1, 101, 17, gStr * 0.78 * lPulse);
+        drawWarmLightPool(iCtx, lx + 1, 111, 12, gStr * 0.34 * lPulse);
+      });
+
+      // Left satellite islet lantern glow
+      const satDy = Math.round(satBobA - islandBob);
+      drawWarmLightPool(iCtx, 31.5, 81 + satDy, 11, gStr * 0.6 * cozyPulse);
+
+      // Castle Keep windows & arched gate torchlight
+      drawWarmLightPool(iCtx, 129.5, 60, 12, gStr * 0.52 * cozyPulse);
+      drawWarmLightPool(iCtx, 190.5, 60, 12, gStr * 0.52 * cozyPulse);
+      drawWarmLightPool(iCtx, 160, 53.5, 15, gStr * 0.64 * cozyPulse);
+      drawWarmLightPool(iCtx, 152, 73, 13, gStr * 0.72 * cozyPulse);
+      drawWarmLightPool(iCtx, 168, 73, 13, gStr * 0.72 * cozyPulse);
+
+      // Crisp bright window & lantern cores on top of the night shade
+      iCtx.globalCompositeOperation = 'source-over';
+      const coreAlpha = clamp(gStr * 0.95, 0, 1);
+      iCtx.fillStyle = `rgba(255, 232, 138, ${coreAlpha.toFixed(2)})`;
+      [62, 106, 150, 194].forEach((hx) => {
+        iCtx.fillRect(hx + 4, 95, 5, 5);
+        iCtx.fillRect(hx + 25, 95, 5, 5);
+      });
+      iCtx.fillStyle = `rgba(255, 248, 214, ${(coreAlpha * 0.9).toFixed(2)})`;
+      [62, 106, 150, 194].forEach((hx) => {
+        iCtx.fillRect(hx + 4, 95, 2, 2);
+        iCtx.fillRect(hx + 25, 95, 2, 2);
+      });
+      // Re-draw crisp dark window muntins so panes stay sharp while glowing
+      iCtx.fillStyle = 'rgba(36, 27, 51, 0.75)';
+      [62, 106, 150, 194].forEach((hx) => {
+        iCtx.fillRect(hx + 6, 95, 1, 5);
+        iCtx.fillRect(hx + 4, 97, 5, 1);
+        iCtx.fillRect(hx + 27, 95, 1, 5);
+        iCtx.fillRect(hx + 25, 97, 5, 1);
+      });
+
+      // Bright lantern glass cores
+      [54, 101, 145, 189, 232].forEach((lx) => {
+        iCtx.fillStyle = `rgba(255, 232, 138, ${coreAlpha.toFixed(2)})`;
+        iCtx.fillRect(lx - 1, 99, 4, 4);
+        iCtx.fillStyle = `rgba(255, 250, 224, ${coreAlpha.toFixed(2)})`;
+        iCtx.fillRect(lx, 100, 2, 2);
+      });
+
+      // Castle bright window & torch cores
+      iCtx.fillStyle = `rgba(255, 232, 138, ${coreAlpha.toFixed(2)})`;
+      iCtx.fillRect(128, 57, 3, 6);
+      iCtx.fillRect(189, 57, 3, 6);
+      iCtx.fillRect(158, 50, 4, 7);
+      iCtx.fillRect(139, 66, 3, 4);
+      iCtx.fillRect(178, 66, 3, 4);
+      iCtx.fillStyle = `rgba(255, 248, 214, ${coreAlpha.toFixed(2)})`;
+      iCtx.fillRect(151, 72, 2, 2);
+      iCtx.fillRect(167, 72, 2, 2);
+
+      // Bright fireflies drifting over the cozy lit island
+      if (sky.glow > 0.35) {
+        fireflies.forEach((f) => {
+          const fx = Math.round(f.bx + Math.sin(totalMinutes * 0.18 + f.phase) * f.rx);
+          const fy = Math.round(f.by + Math.cos(totalMinutes * 0.22 + f.phase) * f.ry);
+          const pulse = 0.4 + 0.6 * Math.sin(totalMinutes * 0.45 + f.phase * 2);
+          const alpha = clamp((sky.glow - 0.3) * pulse, 0, 0.95);
+          iCtx.fillStyle = `rgba(255, 240, 168, ${alpha.toFixed(2)})`;
+          iCtx.fillRect(fx, fy, 1, 1);
+        });
+      }
+
+      iCtx.restore();
+    }
+
     // Sync footer town window/lantern glow with the sky cycle
     document.body.classList.toggle('is-lit', sky.glow > 0.25);
-
-    // Night flashlight: full-viewport beam following the cursor
-    var flashIntensity = Math.max(0, Math.min(1, (sky.shade - 0.34) / 0.14));
-    var nightNow = flashIntensity > 0.25;
-    if (nightNow !== flashNight) {
-      flashNight = nightNow;
-      document.body.classList.toggle('is-night', nightNow);
-    }
-    drawFlashlight(flashIntensity);
 
     // Update clock readout & presets
     const hh = String(Math.floor(timeMinutes / 60) % 24).padStart(2, '0');
@@ -1185,7 +1224,6 @@
     syncPresetHighlight(timeMinutes);
   }
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastFrameTime = null;
   function loop(now) {
     if (lastFrameTime === null) lastFrameTime = now;
@@ -1235,7 +1273,7 @@
       var delta = targetMin - getTimeOfDay();
       if (delta > 720) delta -= 1440;
       if (delta < -720) delta += 1440;
-      if (flashReduced) {
+      if (reducedMotion) {
         tweenState = null;
         totalMinutes += delta;
         drawScene();
@@ -1551,10 +1589,10 @@
       overlay.classList.add("is-active");
       window.setTimeout(function () {
         overlay.classList.add("is-cover");
-      }, 260);
+      }, 280);
       window.setTimeout(function () {
         window.location.href = link.href;
-      }, 580);
+      }, 640);
     });
 
     // Coming back (e.g. browser Back) should never leave the overlay up.
