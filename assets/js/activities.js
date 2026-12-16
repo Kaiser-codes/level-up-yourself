@@ -1334,22 +1334,22 @@
 
   /* ------------------------------------------------------------------------
      5B. CASTLE KEEP — INTERACTIVE LEVEL UP PORTAL GATE
+     Always hides the planner again on page load / refresh / re-entry without
+     clearing the user's saved planner entries.
      ------------------------------------------------------------------------ */
   function initLevelUpPortal() {
     var gate = document.getElementById("portal-gate");
     var plannerBlock = document.getElementById("planner-block");
     var enterBtn = document.getElementById("portal-enter-btn");
     var imgTrigger = document.getElementById("portal-trigger-img");
-    var statusEl = document.getElementById("portal-status");
     if (!gate || !plannerBlock || !enterBtn) return;
 
-    var PORTAL_KEY = "levelUpYourSelf.portalEntered";
-    var alreadySavedPlanner = Boolean(readStore("levelUpYourSelf.planner", null));
-    var alreadyEntered = Boolean(readStore(PORTAL_KEY, false)) || alreadySavedPlanner;
+    // Clean up any legacy persistent portal flag so the gate always resets per visit
+    removeStore("levelUpYourSelf.portalEntered");
+    plannerBlock.classList.add("is-portal-locked");
 
-    function openPortal(shouldScroll) {
+    function openPortal() {
       gate.classList.add("is-entering");
-      writeStore(PORTAL_KEY, true);
 
       window.setTimeout(function () {
         gate.classList.remove("is-entering");
@@ -1358,16 +1358,8 @@
         plannerBlock.classList.add("is-portal-revealed");
         enterBtn.setAttribute("aria-expanded", "true");
         enterBtn.textContent = "ENTER THE PORTAL ★";
-        if (shouldScroll) {
-          plannerBlock.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }, shouldScroll ? 380 : 0);
-    }
-
-    if (alreadyEntered) {
-      openPortal(false);
-    } else {
-      plannerBlock.classList.add("is-portal-locked");
+        plannerBlock.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 380);
     }
 
     function handleEnter() {
@@ -1375,12 +1367,68 @@
         plannerBlock.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
-      openPortal(true);
+      openPortal();
     }
 
     enterBtn.addEventListener("click", handleEnter);
     if (imgTrigger) {
       imgTrigger.addEventListener("click", handleEnter);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     6. SESSION-SCOPED REFLECTION & DRAFT PERSISTENCE (No Server Needed)
+     Uses sessionStorage so typed reflections survive page changes & refreshes
+     within the same tab, and automatically clear when the user closes the site.
+     ------------------------------------------------------------------------ */
+  function initSessionReflections() {
+    var PREFIX = "levelUpYourSelf.session.";
+    var fields = document.querySelectorAll('textarea[id*="-reflection"], #planner-strengths, #planner-improvements, #planner-goal');
+    if (!fields.length) return;
+
+    fields.forEach(function (field) {
+      var key = PREFIX + field.id;
+      try {
+        var saved = sessionStorage.getItem(key);
+        if (saved !== null && !field.value) {
+          field.value = saved;
+        }
+      } catch (err) {
+        /* sessionStorage unavailable */
+      }
+
+      if (field.id.indexOf("-reflection") !== -1) {
+        var hint = field.parentElement && field.parentElement.querySelector(".form-hint");
+        if (hint) {
+          hint.textContent = "Saved in this browser tab until you close the webpage (never sent to a server).";
+        }
+      }
+
+      field.addEventListener("input", function () {
+        try {
+          if (field.value) {
+            sessionStorage.setItem(key, field.value);
+          } else {
+            sessionStorage.removeItem(key);
+          }
+        } catch (err) {
+          /* sessionStorage unavailable */
+        }
+      });
+    });
+
+    // When the Castle Keep planner is cleared, also clear its session drafts
+    var clearBtn = document.getElementById("planner-clear");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        ["planner-strengths", "planner-improvements", "planner-goal"].forEach(function (id) {
+          try {
+            sessionStorage.removeItem(PREFIX + id);
+          } catch (err) {
+            /* ignore */
+          }
+        });
+      });
     }
   }
 
@@ -1395,5 +1443,6 @@
     initMeaningActivity();
     initLevelUpPortal();
     initPersonalUpgrade();
+    initSessionReflections();
   });
 })();
