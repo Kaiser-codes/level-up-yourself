@@ -509,6 +509,13 @@ a:hover {
   pointer-events: none;
 }
 
+/* At night the cursor becomes a flashlight (beam drawn on the island
+   canvas); hide the OS cursor only while that beam is active */
+.island-stage.is-night,
+.island-stage.is-night a {
+  cursor: none !important;
+}
+
 .island-hotspot {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -1001,7 +1008,7 @@ a:hover {
   background: var(--raised);
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
-  pointer-events: none;
+  overflow: hidden;
 }
 
 .building-mark::before {
@@ -1012,45 +1019,45 @@ a:hover {
   background: linear-gradient(180deg, var(--sky-a, #3b1e4c), var(--sky-b, #d98a7a));
 }
 
-.building-mark__house {
+/* Zoomed house canvas: the same pixel house as the landing island,
+   drawn large on grass inside the frame */
+.house-canvas {
   position: absolute;
-  left: 50%;
-  bottom: 15%;
-  transform: translateX(-50%);
-  width: 44%;
-  height: 52%;
-  background: var(--wall, var(--raised-2));
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  transition: transform 600ms steps(6, end);
 }
 
-.building-mark__house::before {
-  /* roof */
-  content: "";
+.house-pause {
   position: absolute;
-  left: -8%;
-  right: -8%;
-  top: -24%;
-  height: 30%;
-  background: var(--roof, var(--gold));
-  clip-path: polygon(0 100%, 18% 42%, 38% 42%, 50% 0, 62% 42%, 82% 42%, 100% 100%);
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  background: rgba(20, 15, 35, 0.92);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
 }
 
-.building-mark__house::after {
-  /* door, with a lit window cast beside it */
-  content: "";
-  position: absolute;
-  left: 42%;
-  bottom: 0;
-  width: 18%;
-  height: 55%;
-  background: var(--bg-deep);
-  box-shadow: -30px -16px 0 0 var(--gold-bright);
+.house-pause:hover {
+  border-color: var(--gold);
+  color: var(--gold-bright);
 }
 
 .building-mark__label {
   position: absolute;
   left: 16px;
   bottom: 16px;
-  z-index: 1;
+  z-index: 2;
   background: var(--bg-deep);
   color: var(--gold);
   font-family: var(--font-mono);
@@ -1411,6 +1418,121 @@ textarea[aria-invalid="true"] {
   color: var(--gold);
 }
 
+/* 8b. Landing extension: the whole index is one dusk-to-night scene.
+   Below-hero sections keep the sunset gradient running down to indigo,
+   with small decorative floating islands behind the content; the footer
+   is topped by a tiny pixel town (design only, no links). */
+body.landing-page {
+  background: linear-gradient(180deg, #3b1e4c 0, #8b446e 480px, #d98a7a 980px, #f2c79a 1120px, #24152a 1500px, #140f23 2100px);
+}
+
+.landing-page .section {
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+}
+
+.landing-page .section--alt {
+  background: transparent;
+  border-block: none;
+}
+
+.landing-page .section .container {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-page .site-footer {
+  background: linear-gradient(180deg, #24152a, #0f0d12);
+  border-top: none;
+}
+
+.footer-town {
+  line-height: 0;
+}
+
+.footer-town svg {
+  width: 100%;
+  height: clamp(90px, 14vw, 150px);
+  display: block;
+}
+
+.bg-island {
+  position: absolute;
+  z-index: 0;
+  width: 180px;
+  height: 120px;
+  pointer-events: none;
+  opacity: 0.9;
+  animation: island-drift 4.8s steps(6, end) infinite alternate;
+}
+
+.bg-island::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 78px;
+  background: linear-gradient(180deg, #4e9a3f 0 26%, #316949 26% 40%, #2b223b 40%);
+  clip-path: polygon(0 26%, 100% 26%, 82% 58%, 64% 58%, 55% 100%, 45% 100%, 36% 58%, 18% 58%);
+}
+
+.bg-island__house {
+  position: absolute;
+  left: 44%;
+  bottom: 52px;
+  width: 34px;
+  height: 26px;
+  background: var(--wall, #4f466b);
+}
+
+.bg-island__house::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  right: -5px;
+  top: -11px;
+  height: 13px;
+  background: var(--roof, #3b6e8c);
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+
+.bg-island__house::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  bottom: 0;
+  width: 8px;
+  height: 14px;
+  background: #140f23;
+  box-shadow: -9px -8px 0 0 #ffe081;
+}
+
+.bg-island--about { --wall: #4f466b; --roof: #3b6e8c; right: 5%; top: 56px; }
+.bg-island--sections-a { --wall: #5a4a63; --roof: #b85d3b; left: 2%; bottom: 40px; width: 150px; opacity: 0.55; }
+.bg-island--sections-b { --wall: #4b3e5e; --roof: #c98a33; right: 4%; top: 40px; width: 130px; opacity: 0.7; }
+.bg-island--cta { --wall: #55504a; --roof: #2e7f82; right: 10%; top: 36px; width: 150px; }
+
+@keyframes island-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 640px) {
+  .bg-island {
+    opacity: 0.45;
+  }
+
+  .bg-island--sections-b {
+    display: none;
+  }
+}
+
 /* 9. Responsive rules
    ========================================================================== */
 /* Desktop: only the town clock moves — pinned to the island stage's
@@ -1632,8 +1754,8 @@ body.inner-page .building-mark__house {
   transition: transform 600ms steps(6, end);
 }
 
-body.inner-page .page-header:hover .building-mark__house {
-  transform: translateX(-50%) scale(1.03);
+body.inner-page .page-header:hover .house-canvas {
+  transform: scale(1.03);
 }
 
 /* XP-style segmented progress bar */

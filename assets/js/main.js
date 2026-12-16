@@ -227,6 +227,69 @@
     }
   }
 
+  var sharedHoveredBuilding = null;
+
+  function drawHouse(ctx, cfg, sky) {
+    const { id, x, y, w, h, wall, roof, roofDark, chimneyX, isTower } = cfg;
+    const isHover = sharedHoveredBuilding === id;
+
+    // Hover: gold outline tracing the house silhouette (not a filled box)
+    if (isHover) {
+      ctx.strokeStyle = '#FFE081';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x - 2, y + 1);
+      ctx.lineTo(x - 2, y - 4);
+      ctx.lineTo(x + 1, y - 4);
+      ctx.lineTo(x + 1, y - 7);
+      ctx.lineTo(x + w - 3, y - 7);
+      ctx.lineTo(x + w - 3, y - 4);
+      ctx.lineTo(x + w + 2, y - 4);
+      ctx.lineTo(x + w + 2, y + 1);
+      ctx.lineTo(x + w + 2, y + h);
+      ctx.lineTo(x - 2, y + h);
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    // Walls
+    ctx.fillStyle = wall;
+    ctx.fillRect(x, y, w, h);
+
+    // Roof
+    ctx.fillStyle = roof;
+    if (isTower) {
+      ctx.fillRect(x - 2, y - 4, w + 4, 5);
+      ctx.fillRect(x + 1, y - 8, w - 2, 4);
+      ctx.fillStyle = '#FFE081';
+      ctx.fillRect(x + Math.floor(w / 2), y - 10, 2, 2); // Tower beacon
+    } else {
+      ctx.fillRect(x - 2, y - 4, w + 4, 5);
+      ctx.fillRect(x + 1, y - 7, w - 2, 3);
+      ctx.fillStyle = roofDark;
+      ctx.fillRect(x - 2, y, w + 4, 1);
+    }
+
+    // Chimney
+    if (chimneyX) {
+      ctx.fillStyle = '#5E557A';
+      ctx.fillRect(chimneyX, y - 9, 4, 6);
+    }
+
+    // Glowing Windows & Door
+    const winColor = (isHover || sky.glow > 0.25) ? '#FFE081' : '#8BA4C8';
+    ctx.fillStyle = winColor;
+    if (isTower) {
+      ctx.fillRect(x + 5, y + 5, 4, 5);
+      ctx.fillRect(x + 5, y + 14, 4, 4);
+    } else {
+      ctx.fillRect(x + 4, y + 5, 4, 4);
+      ctx.fillRect(x + w - 8, y + 5, 4, 4);
+      ctx.fillStyle = '#2B1F1A';
+      ctx.fillRect(x + Math.floor(w / 2) - 2, y + h - 7, 5, 7);
+    }
+  }
+
   /* 4. Island town (homepage only)
      Procedural pixel sky + floating island with clickable houses,
      ported and adapted from the `castle` concept branch: houses are
@@ -238,17 +301,33 @@
   var skyCanvasEl = document.getElementById('sky-canvas');
   var islandCanvasEl = document.getElementById('island-canvas');
   if (!skyCanvasEl || !islandCanvasEl) return;
+  const flashReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const skyCanvas = skyCanvasEl;
   const sCtx = skyCanvas.getContext('2d');
   const islandCanvas = islandCanvasEl;
   const iCtx = islandCanvas.getContext('2d');
+  if (finePointer) {
+    var islandStageEl = document.getElementById('island-stage');
+    if (islandStageEl) {
+      islandStageEl.addEventListener('pointermove', function (ev) {
+        var r = islandCanvas.getBoundingClientRect();
+        if (!r.width) return;
+        flashTX = (ev.clientX - r.left) / r.width * W;
+        flashTY = (ev.clientY - r.top) / r.height * H;
+        flashOn = true;
+      });
+    }
+  }
   const W = skyCanvas.width;
   const H = skyCanvas.height;
 
   let totalMinutes = 1122; // Continuous unwrapped simulated time (single source of truth)
   let playing = true;
   let timeDirection = 1; // 1 = forward, -1 = backward
-  let hoveredBuilding = null;
+  let flashX = 160, flashY = 105, flashTX = 160, flashTY = 105;
+  let flashOn = false, flashNight = false;
+  let tweenState = null;
 
   function posMod(n, m) {
     return ((n % m) + m) % m;
@@ -332,7 +411,7 @@
 
   function setBuildingActive(spot, active) {
     const id = spot.getAttribute('data-building');
-    hoveredBuilding = active ? id : null;
+    sharedHoveredBuilding = active ? id : null;
     document.querySelectorAll('[data-building-pill]').forEach((p) => {
       const match = active && p.getAttribute('data-building-pill') === id;
       p.classList.toggle('is-active', match);
@@ -400,54 +479,6 @@
     ctx.fillRect(x + Math.floor(w / 2) - 3, y - 5, 6, 5);
     ctx.fillStyle = '#4A8261';
     ctx.fillRect(x + Math.floor(w / 2) - 2, y - 7, 4, 3);
-  }
-
-  function drawHouse(ctx, cfg, sky) {
-    const { id, x, y, w, h, wall, roof, roofDark, chimneyX, isTower } = cfg;
-    const isHover = hoveredBuilding === id;
-
-    // Hover golden aura outline behind building
-    if (isHover) {
-      ctx.fillStyle = '#FFE081';
-      ctx.fillRect(x - 2, y - 7, w + 4, h + 9);
-    }
-
-    // Walls
-    ctx.fillStyle = wall;
-    ctx.fillRect(x, y, w, h);
-
-    // Roof
-    ctx.fillStyle = roof;
-    if (isTower) {
-      ctx.fillRect(x - 2, y - 4, w + 4, 5);
-      ctx.fillRect(x + 1, y - 8, w - 2, 4);
-      ctx.fillStyle = '#FFE081';
-      ctx.fillRect(x + Math.floor(w / 2), y - 10, 2, 2); // Tower beacon
-    } else {
-      ctx.fillRect(x - 2, y - 4, w + 4, 5);
-      ctx.fillRect(x + 1, y - 7, w - 2, 3);
-      ctx.fillStyle = roofDark;
-      ctx.fillRect(x - 2, y, w + 4, 1);
-    }
-
-    // Chimney
-    if (chimneyX) {
-      ctx.fillStyle = '#5E557A';
-      ctx.fillRect(chimneyX, y - 9, 4, 6);
-    }
-
-    // Glowing Windows & Door
-    const winColor = (isHover || sky.glow > 0.25) ? '#FFE081' : '#8BA4C8';
-    ctx.fillStyle = winColor;
-    if (isTower) {
-      ctx.fillRect(x + 5, y + 5, 4, 5);
-      ctx.fillRect(x + 5, y + 14, 4, 4);
-    } else {
-      ctx.fillRect(x + 4, y + 5, 4, 4);
-      ctx.fillRect(x + w - 8, y + 5, 4, 4);
-      ctx.fillStyle = '#2B1F1A';
-      ctx.fillRect(x + Math.floor(w / 2) - 2, y + h - 7, 5, 7);
-    }
   }
 
   function drawSun(ctx, x, y, alpha) {
@@ -603,12 +634,24 @@
     iCtx.fillRect(120, 80, 36, 2);
 
     // Stone Castle Keep at Summit (enlarged; highlights on hover)
-    const castleHover = hoveredBuilding === 'castle';
+    const castleHover = sharedHoveredBuilding === 'castle';
     if (castleHover) {
-      iCtx.fillStyle = '#FFE081';
-      iCtx.fillRect(118, 40, 24, 44);
-      iCtx.fillRect(178, 40, 24, 44);
-      iCtx.fillRect(146, 32, 28, 52);
+      iCtx.strokeStyle = '#FFE081';
+      iCtx.lineWidth = 1;
+      iCtx.beginPath();
+      // left tower + roof outline
+      iCtx.moveTo(120, 52); iCtx.lineTo(120, 47); iCtx.lineTo(123, 47); iCtx.lineTo(123, 43);
+      iCtx.lineTo(137, 43); iCtx.lineTo(137, 47); iCtx.lineTo(140, 47); iCtx.lineTo(140, 84);
+      iCtx.lineTo(122, 84); iCtx.closePath();
+      // right tower + roof outline
+      iCtx.moveTo(180, 52); iCtx.lineTo(180, 47); iCtx.lineTo(183, 47); iCtx.lineTo(183, 43);
+      iCtx.lineTo(197, 43); iCtx.lineTo(197, 47); iCtx.lineTo(200, 47); iCtx.lineTo(200, 84);
+      iCtx.lineTo(182, 84); iCtx.closePath();
+      // main keep + roof outline
+      iCtx.moveTo(147, 46); iCtx.lineTo(147, 40); iCtx.lineTo(151, 40); iCtx.lineTo(151, 35);
+      iCtx.lineTo(169, 35); iCtx.lineTo(169, 40); iCtx.lineTo(173, 40); iCtx.lineTo(173, 84);
+      iCtx.lineTo(150, 84); iCtx.closePath();
+      iCtx.stroke();
     }
     iCtx.fillStyle = '#5B5273';
     iCtx.fillRect(128, 58, 64, 26);
@@ -705,6 +748,51 @@
       iCtx.restore();
     }
 
+    // Night flashlight: the cursor lights the island (fades in with twilight)
+    var flashIntensity = Math.max(0, Math.min(1, (sky.shade - 0.34) / 0.14));
+    var nightNow = flashIntensity > 0.25;
+    if (nightNow !== flashNight) {
+      flashNight = nightNow;
+      var stageEl = document.getElementById('island-stage');
+      if (stageEl) stageEl.classList.toggle('is-night', nightNow);
+    }
+    if (flashOn && flashIntensity > 0) {
+      if (flashReduced) {
+        flashX = flashTX; flashY = flashTY;
+      } else {
+        flashX += (flashTX - flashX) * 0.18;
+        flashY += (flashTY - flashY) * 0.18;
+      }
+      var beamR = 92;
+      var beam = iCtx.createRadialGradient(flashX, flashY, 4, flashX, flashY, beamR);
+      beam.addColorStop(0, 'rgba(255,224,129,' + (0.5 * flashIntensity) + ')');
+      beam.addColorStop(0.55, 'rgba(255,214,120,' + (0.22 * flashIntensity) + ')');
+      beam.addColorStop(1, 'rgba(255,214,120,0)');
+      iCtx.save();
+      iCtx.globalCompositeOperation = 'source-atop';
+      iCtx.fillStyle = beam;
+      iCtx.beginPath(); iCtx.arc(flashX, flashY, beamR, 0, Math.PI * 2); iCtx.fill();
+      iCtx.restore();
+
+      var halo = iCtx.createRadialGradient(flashX, flashY, 4, flashX, flashY, beamR * 1.35);
+      halo.addColorStop(0, 'rgba(255,224,129,' + (0.1 * flashIntensity) + ')');
+      halo.addColorStop(1, 'rgba(255,224,129,0)');
+      iCtx.save();
+      iCtx.globalCompositeOperation = 'lighter';
+      iCtx.fillStyle = halo;
+      iCtx.beginPath(); iCtx.arc(flashX, flashY, beamR * 1.35, 0, Math.PI * 2); iCtx.fill();
+      iCtx.restore();
+
+      // Cursor dot (the stage cursor is hidden while is-night)
+      iCtx.save();
+      iCtx.fillStyle = '#FFE081';
+      iCtx.beginPath(); iCtx.arc(flashX, flashY, 2.5, 0, Math.PI * 2); iCtx.fill();
+      iCtx.strokeStyle = 'rgba(252,243,204,' + (0.9 * flashIntensity) + ')';
+      iCtx.lineWidth = 1;
+      iCtx.beginPath(); iCtx.arc(flashX, flashY, 6, 0, Math.PI * 2); iCtx.stroke();
+      iCtx.restore();
+    }
+
     // Update clock readout & presets
     const hh = String(Math.floor(timeMinutes / 60) % 24).padStart(2, '0');
     const mm = String(Math.floor(timeMinutes % 60)).padStart(2, '0');
@@ -722,8 +810,13 @@
     if (lastFrameTime === null) lastFrameTime = now;
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
-    if (playing) {
-      totalMinutes += timeDirection * dt * 24;
+    if (tweenState) {
+      var tp = Math.min(1, (now - tweenState.start) / tweenState.dur);
+      var te = 1 - Math.pow(1 - tp, 3);
+      totalMinutes = tweenState.from + tweenState.delta * te;
+      if (tp >= 1) tweenState = null;
+    } else if (playing) {
+      totalMinutes += timeDirection * dt * 8;
     }
     drawScene();
     if (!reducedMotion) requestAnimationFrame(loop);
@@ -748,6 +841,7 @@
   }
 
   document.getElementById('time-slider').addEventListener('input', (e) => {
+    tweenState = null;
     const targetMin = Number(e.target.value);
     const currentMin = getTimeOfDay();
     totalMinutes += (targetMin - currentMin);
@@ -756,10 +850,17 @@
 
   document.querySelectorAll('.time-preset').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const targetMin = Number(btn.getAttribute('data-time'));
-      const currentMin = getTimeOfDay();
-      totalMinutes += (targetMin - currentMin);
-      drawScene();
+      var targetMin = Number(btn.getAttribute('data-time'));
+      var delta = targetMin - getTimeOfDay();
+      if (delta > 720) delta -= 1440;
+      if (delta < -720) delta += 1440;
+      if (flashReduced) {
+        tweenState = null;
+        totalMinutes += delta;
+        drawScene();
+      } else {
+        tweenState = { from: totalMinutes, delta: delta, start: performance.now(), dur: 1600 };
+      }
     });
   });
     if (reducedMotion) {
@@ -769,6 +870,174 @@
       drawScene();
     }
   }
+  /* 4b. Framed zoomed house (inner pages)
+     The framed picture on each topic page is a zoomed crop of the same
+     canvas house from the landing island (shared drawHouse), sitting on
+     grass with rising chimney smoke, drifting clouds, and a neighbouring
+     house cropped at the edge. Decorative; pauses off-screen, via its
+     button, and under reduced motion. */
+  function initHouseScenes() {
+    var HOUSES = {
+      material: { id: 'material', x: 62, y: 92, w: 34, h: 20, wall: '#4F466B', roof: '#3B6E8C', roofDark: '#264B63', chimneyX: 68, sky: ['#3B1E4C', '#8B446E', '#D98A7A'], neighbor: 'spiritual', dir: 1, scale: 3.4, cy: 112 },
+      spiritual: { id: 'spiritual', x: 106, y: 92, w: 34, h: 20, wall: '#5A4A63', roof: '#B85D3B', roofDark: '#823D24', chimneyX: 112, sky: ['#8B446E', '#D98A7A', '#F2C79A'], neighbor: 'material', dir: -1, scale: 3.4, cy: 112 },
+      filipino: { id: 'filipino', x: 150, y: 92, w: 34, h: 20, wall: '#4B3E5E', roof: '#C98A33', roofDark: '#8C5C1C', chimneyX: 156, sky: ['#7FB2DC', '#B0D2EC', '#E8F3FB'], neighbor: 'spiritual', dir: -1, scale: 3.4, cy: 112, stars: false },
+      meaning: { id: 'meaning', x: 194, y: 92, w: 34, h: 20, wall: '#55504A', roof: '#2E7F82', roofDark: '#1F5C5F', chimneyX: 200, sky: ['#24152A', '#3B1E4C', '#8B446E'], neighbor: 'filipino', dir: -1, scale: 3.4, cy: 112 },
+      castle: { id: 'castle', x: 140, y: 52, w: 40, h: 36, wall: '#6E648A', roof: '#2B7A78', roofDark: '#1F5C5F', chimneyX: 0, isTower: true, sky: ['#140F23', '#24152A', '#3B1E4C'], neighbor: 'meaning', dir: -1, scale: 2.4, cy: 112 },
+    };
+    var FLOWERS = [[36, 166], [88, 176], [150, 162], [214, 174], [272, 164], [120, 184], [250, 184]];
+
+    document.querySelectorAll('.building-mark[data-building]').forEach(function (mark) {
+      var canvas = mark.querySelector('.house-canvas');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      var cfg = HOUSES[mark.getAttribute('data-building')];
+      if (!cfg) return;
+      var btn = mark.querySelector('.house-pause');
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var playing = !reduced;
+      var inView = true;
+      var rafId = null;
+      var t0 = performance.now();
+
+      function draw(now) {
+        var t = (now - t0) / 1000;
+        var sky = ctx.createLinearGradient(0, 0, 0, 190);
+        sky.addColorStop(0, cfg.sky[0]);
+        sky.addColorStop(0.62, cfg.sky[1]);
+        sky.addColorStop(1, cfg.sky[2]);
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 320, 190);
+
+        if (cfg.stars !== false) {
+          ctx.fillStyle = 'rgba(252,243,204,0.8)';
+          for (var i = 0; i < 16; i++) {
+            ctx.fillRect((i * 47 + 13) % 320, (i * 29 + 7) % 70, 2, 2);
+          }
+        }
+
+        // Drifting stepped clouds
+        ctx.fillStyle = cfg.stars === false ? 'rgba(255,255,255,0.5)' : 'rgba(252,243,204,0.28)';
+        var cloudX = ((30 + t * 6) % 380) - 40;
+        ctx.fillRect(cloudX, 26, 44, 5);
+        ctx.fillRect(cloudX + 8, 21, 28, 5);
+        var cloudX2 = ((190 + t * 4) % 380) - 40;
+        ctx.fillRect(cloudX2, 44, 30, 4);
+        ctx.fillRect(cloudX2 + 6, 40, 18, 4);
+
+        // Distant islet, top-right
+        ctx.fillStyle = '#316949';
+        ctx.fillRect(270, 38, 36, 5);
+        ctx.fillStyle = '#2B223B';
+        ctx.fillRect(276, 43, 24, 4);
+        ctx.fillRect(284, 47, 10, 3);
+
+        // Grass plateau the house sits on
+        ctx.fillStyle = '#1E4D35';
+        ctx.fillRect(0, 150, 320, 40);
+        ctx.fillStyle = '#316949';
+        ctx.fillRect(0, 136, 320, 18);
+        ctx.fillStyle = '#4A8261';
+        ctx.fillRect(0, 136, 320, 5);
+        ctx.fillStyle = '#99D4AD';
+        ctx.fillRect(24, 136, 26, 2);
+        ctx.fillRect(232, 136, 34, 2);
+
+        // Zoomed house: same drawHouse as the island, scaled around its centre
+        var cx = cfg.x + cfg.w / 2;
+        var cyCfg = cfg.y + cfg.h / 2;
+        ctx.save();
+        ctx.translate(160, cfg.cy);
+        ctx.scale(cfg.scale, cfg.scale);
+        ctx.translate(-cx, -cyCfg);
+        if (cfg.neighbor && HOUSES[cfg.neighbor]) {
+          ctx.globalAlpha = 0.55;
+          var neighborCfg = Object.assign({}, HOUSES[cfg.neighbor], { x: cfg.x + cfg.dir * 44 });
+          drawHouse(ctx, neighborCfg, { glow: 0.85 });
+          ctx.globalAlpha = 1;
+        }
+        drawHouse(ctx, cfg, { glow: 0.9 });
+        ctx.restore();
+
+        // Castle flag flutter (zoomed tower only)
+        if (cfg.isTower) {
+          var flagWave = Math.floor((t * 2) % 2);
+          ctx.fillStyle = '#FFE081';
+          ctx.fillRect(160, 38, 1, 7);
+          ctx.fillRect(161, 38 + flagWave, 8, 3);
+        }
+
+        // Chimney smoke rising from the zoomed house
+        if (cfg.chimneyX) {
+          var chimX = 160 + (cfg.chimneyX - cx) * cfg.scale;
+          var chimY = cfg.cy + ((cfg.y - 9) - cyCfg) * cfg.scale;
+          for (var s = 0; s < 14; s++) {
+            var age = (t * 7 + s * 6) % 84;
+            var sx = Math.round(chimX + age * 0.32 + Math.sin(age * 0.2 + s) * 2);
+            var sy = Math.round(chimY - age * 0.55);
+            if (sy < 2) continue;
+            ctx.fillStyle = 'rgba(235,230,240,' + Math.max(0, 0.72 - age / 120) + ')';
+            var puff = age < 32 ? 3 : 4;
+            ctx.fillRect(sx, sy, puff, puff);
+          }
+        }
+
+        // Foreground flowers swaying gently
+        FLOWERS.forEach(function (f, i) {
+          var sway = Math.round(Math.sin(t * 2 + i * 1.7) * 1.5);
+          ctx.fillStyle = '#99D4AD';
+          ctx.fillRect(f[0] + sway, f[1] - 6, 2, 7);
+          ctx.fillStyle = i % 2 ? '#F5E171' : '#F2C79A';
+          ctx.fillRect(f[0] - 1 + sway, f[1] - 10, 4, 4);
+        });
+      }
+
+      function frame(now) {
+        if (!playing || !inView) return;
+        draw(now);
+        rafId = requestAnimationFrame(frame);
+      }
+
+      if (btn) {
+        btn.hidden = reduced;
+        btn.addEventListener('click', function () {
+          playing = !playing;
+          btn.textContent = playing ? '❚❚' : '▶';
+          btn.setAttribute('aria-pressed', String(!playing));
+          btn.setAttribute('aria-label', playing ? 'Pause house animation' : 'Play house animation');
+          if (playing) {
+            t0 = performance.now();
+            rafId = requestAnimationFrame(frame);
+          } else {
+            if (rafId) cancelAnimationFrame(rafId);
+            draw(performance.now());
+          }
+        });
+      }
+
+      if (reduced) {
+        draw(performance.now());
+        return;
+      }
+
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            inView = entry.isIntersecting;
+            if (inView && playing) {
+              if (rafId) cancelAnimationFrame(rafId);
+              rafId = requestAnimationFrame(frame);
+            } else if (rafId) {
+              cancelAnimationFrame(rafId);
+            }
+          });
+        }, { rootMargin: '120px' });
+        io.observe(canvas);
+      }
+      rafId = requestAnimationFrame(frame);
+    });
+  }
+
   /* 5. Page transition
      Clicking an internal page link floods the screen with a gold
      checkerboard, swaps to the night background with a "Now entering"
@@ -856,6 +1125,7 @@
     initChoiceForms();
     initPlanner();
     initIsland();
+    initHouseScenes();
     initPageTransition();
   });
 })();
