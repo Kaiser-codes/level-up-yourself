@@ -4638,6 +4638,27 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   color: var(--text);
 }
 
+.contributors-card {
+  border-top: 4px solid var(--gold);
+  text-align: center;
+}
+
+.contributors-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3) var(--s-5);
+}
+
+.contributors-list li {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+
 @media (max-width: 960px) {
   .credits-teams {
     grid-template-columns: 1fr;
