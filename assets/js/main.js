@@ -889,6 +889,8 @@
   let animMinutes = totalMinutes; // drives clouds, water, flags and other motion
   let live = true; // false while previewing another time
   let tweenState = null;
+  let fastForward = false;
+  let satTreeBaseY = 86;
 
   let bodies = []; // sun and moon positions, for dragging
   function view() { // where the object-fit: cover canvas sits on screen
@@ -1253,6 +1255,7 @@
     const islandBob = Math.round(Math.sin(animMinutes * 0.10) * 2);
     const satBobA = Math.sin(animMinutes * 0.12 + 1.1) * 2.2;
     const satBobB = Math.sin(animMinutes * 0.11 + 2.6) * 2.2;
+    satTreeBaseY = 86 + islandBob + Math.round(satBobA - islandBob);
     iCtx.save();
     iCtx.translate(0, islandBob);
 
@@ -1737,13 +1740,15 @@
     if (lastFrameTime === null) lastFrameTime = now;
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
-    if (tweenState) {
+    if (fastForward) {
+      offset = posMod(offset + dt * 600, 1440);
+    } else if (tweenState) {
       var tp = Math.min(1, (now - tweenState.start) / tweenState.dur);
       var te = tp * tp * (3 - 2 * tp); // ease in and out
       totalMinutes = tweenState.from + tweenState.delta * te;
       if (tp >= 1) { tweenState = null; offset = totalMinutes - zoneMinutes(); if (Math.abs(offset) < 1) offset = 0; }
     }
-    animMinutes += dt * 8;
+    animMinutes += dt * (fastForward ? 56 : 8);
     drawScene();
     if (!reducedMotion) requestAnimationFrame(loop);
   }
@@ -1752,6 +1757,7 @@
   // Clock Controls
   function glideToLive() {
     const from = totalMinutes;
+    fastForward = false;
     setLive(true);
     tweenState = null;
     if (!reducedMotion) { // shortest way round the clock
@@ -1797,10 +1803,26 @@
     const v = view();
     return { x: (e.clientX - v.left) / v.scale, y: (e.clientY - v.top) / v.scale, scale: v.scale };
   }
+  function toIsland(e) {
+    const r = islandCanvas.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    return {
+      x: (e.clientX - r.left) / r.width * W,
+      y: (e.clientY - r.top) / r.height * H
+    };
+  }
+  function hitTree(e) {
+    const t = e.target;
+    if (t && t.closest && t.closest('a, button, input, select, header, .hero-card, .clock-card')) return false;
+    const p = toIsland(e);
+    if (!p) return false;
+    return Math.abs(p.x - 39) <= 6 && p.y >= satTreeBaseY - 13 && p.y <= satTreeBaseY + 2;
+  }
   function hit(e) {
     const t = e.target;
     if (!t.closest || t.closest('a, button, input, select, header, .hero-card, .clock-card')) return false;
     if (t !== skyCanvas && t !== document.body && !t.closest('.hero')) return false;
+    if (hitTree(e)) return false;
     const p = toSky(e);
     const reach = Math.max(10, 24 / p.scale);
     return bodies.some((b) => b.a > 0.2 && Math.hypot(p.x - b.x, p.y - b.y) <= reach);
@@ -1808,6 +1830,7 @@
   window.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || !hit(e)) return;
     e.preventDefault();
+    fastForward = false;
     tweenState = null;
     const halves = posMod(getTimeOfDay() - 360, 1440) / 720; // 0-1 day, 1-2 night
     const whole = Math.floor(halves);
@@ -1815,6 +1838,20 @@
     root.classList.add('sky-drag');
     setLive(false);
   });
+  if (islandCanvas.parentElement) {
+    islandCanvas.parentElement.addEventListener('click', (e) => {
+      if (!hitTree(e)) return;
+      tweenState = null;
+      if (reducedMotion) {
+        offset = posMod(offset + 180, 1440);
+        setLive(false);
+        drawScene();
+        return;
+      }
+      fastForward = !fastForward;
+      if (fastForward) setLive(false);
+    });
+  }
   window.addEventListener('pointermove', (e) => {
     if (!drag) { root.classList.toggle('sky-grab', hit(e)); return; }
     if (e.pointerId !== drag.id) return;
@@ -1834,6 +1871,7 @@
   }, { passive: false });
 
   document.getElementById('time-slider').addEventListener('input', (e) => {
+    fastForward = false;
     tweenState = null;
     setLive(false);
     const targetMin = Number(e.target.value);
@@ -1844,6 +1882,7 @@
 
   document.querySelectorAll('.time-preset').forEach((btn) => {
     btn.addEventListener('click', () => {
+      fastForward = false;
       var targetMin = Number(btn.getAttribute('data-time'));
       var delta = targetMin - getTimeOfDay();
       setLive(false);

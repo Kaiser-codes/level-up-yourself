@@ -1730,7 +1730,8 @@ body.landing-page.is-lit .footer-town::after {
 
 .footer-town svg {
   width: 100%;
-  height: clamp(110px, 16vw, 200px);
+  height: auto;
+  aspect-ratio: 1200 / 190;
   display: block;
   transition: filter 500ms ease;
 }
