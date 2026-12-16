@@ -560,11 +560,11 @@ a:hover {
   color: var(--gold-bright);
 }
 
-/* Centres computed from the revamped canvas house coordinates (320x190) */
-.hotspot--material { left: 24.7%; top: 50.5%; width: 11.2%; height: 16.5%; }
-.hotspot--spiritual { left: 38.4%; top: 50.5%; width: 11.2%; height: 16.5%; }
-.hotspot--filipino { left: 52.2%; top: 50.5%; width: 11.2%; height: 16.5%; }
-.hotspot--meaning { left: 65.9%; top: 50.5%; width: 11.2%; height: 16.5%; }
+/* Centres computed from the revamped canvas structure coordinates (320x190) */
+.hotspot--material { left: 24.7%; top: 48.2%; width: 11.6%; height: 21%; }
+.hotspot--spiritual { left: 38.4%; top: 49.5%; width: 11.2%; height: 18.5%; }
+.hotspot--filipino { left: 52.2%; top: 50%; width: 11.4%; height: 17.5%; }
+.hotspot--meaning { left: 65.9%; top: 50%; width: 11.4%; height: 17.5%; }
 .hotspot--castle { left: 50%; top: 30.2%; width: 25.5%; height: 27.5%; }
 
 .building-tooltip {

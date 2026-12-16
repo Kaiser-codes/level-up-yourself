@@ -230,190 +230,607 @@
   var sharedHoveredBuilding = null;
 
   function drawHouse(ctx, cfg, sky) {
-    const { id, x, y, w, h, wall, wallLight, wallDark, roof, roofLight, roofDark, chimneyX, style, isTower } = cfg;
+    const { id, x, y, w, h, style } = cfg;
     const isHover = sharedHoveredBuilding === id;
     const isLit = isHover || sky.glow > 0.25;
+    const animT = (sky && typeof sky.t === 'number') ? sky.t : 0;
 
-    // Soft ambient warm light spill on grass/wall at dusk, night, or hover
+    // Soft ambient warm light spill on grass at dusk, night, or hover
     if (isLit) {
       ctx.save();
-      ctx.fillStyle = isHover ? 'rgba(255, 224, 129, 0.22)' : 'rgba(255, 214, 112, 0.14)';
+      ctx.fillStyle = isHover ? 'rgba(255, 224, 129, 0.24)' : 'rgba(255, 214, 112, 0.14)';
       ctx.fillRect(x - 3, y + h - 3, w + 6, 5);
       ctx.restore();
     }
 
-    // Hover: crisp gold pixel outline tracing the house silhouette
+    // Ground shadow
+    ctx.fillStyle = 'rgba(18, 13, 30, 0.36)';
+    ctx.fillRect(x - 1, y + h, w + 2, 2);
+
+    if (style === 'material') {
+      // =====================================================================
+      // 1. OBSERVATORY (Discover Yourself) — domed stone tower + brass telescope
+      // =====================================================================
+      if (isHover) {
+        ctx.strokeStyle = '#FFE081';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x - 2, y + 3);
+        ctx.lineTo(x - 2, y - 3);
+        ctx.lineTo(x + 5, y - 3);
+        ctx.lineTo(x + 5, y - 11);
+        ctx.lineTo(x + 10, y - 16);
+        ctx.lineTo(x + 22, y - 16);
+        ctx.lineTo(x + 31, y - 20);
+        ctx.lineTo(x + 33, y - 16);
+        ctx.lineTo(x + 29, y - 11);
+        ctx.lineTo(x + 29, y - 3);
+        ctx.lineTo(x + w + 2, y - 3);
+        ctx.lineTo(x + w + 2, y + 3);
+        ctx.lineTo(x + w - 1, y + 3);
+        ctx.lineTo(x + w - 1, y + h + 1);
+        ctx.lineTo(x + 1, y + h + 1);
+        ctx.lineTo(x + 1, y + 3);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Upper stone drum behind balcony
+      ctx.fillStyle = '#CFC3B0';
+      ctx.fillRect(x + 6, y - 6, 22, 8);
+      ctx.fillStyle = '#E6DCCB';
+      ctx.fillRect(x + 6, y - 6, 4, 8);
+      ctx.fillStyle = '#A69A87';
+      ctx.fillRect(x + 24, y - 6, 4, 8);
+      // Upper balcony arched door
+      ctx.fillStyle = '#6B4229';
+      ctx.fillRect(x + 14, y - 4, 6, 6);
+      ctx.fillStyle = '#4A2B1A';
+      ctx.fillRect(x + 15, y - 3, 4, 5);
+      ctx.fillStyle = '#8C5A38';
+      ctx.fillRect(x + 16, y - 3, 1, 5);
+
+      // Observatory dome (stepped cream-stone hemisphere)
+      ctx.fillStyle = '#8C5A38'; // wood/copper collar
+      ctx.fillRect(x + 5, y - 7, 24, 2);
+      ctx.fillStyle = '#B57A4B';
+      ctx.fillRect(x + 6, y - 7, 10, 1);
+
+      ctx.fillStyle = '#DDD2BE';
+      ctx.fillRect(x + 6, y - 11, 22, 4);
+      ctx.fillRect(x + 8, y - 14, 18, 3);
+      ctx.fillRect(x + 11, y - 16, 12, 2);
+      // Dome directional shading & rib seams
+      ctx.fillStyle = '#F2EADA';
+      ctx.fillRect(x + 7, y - 11, 4, 4);
+      ctx.fillRect(x + 9, y - 14, 4, 3);
+      ctx.fillRect(x + 12, y - 16, 3, 1);
+      ctx.fillStyle = '#B3A691';
+      ctx.fillRect(x + 24, y - 11, 4, 4);
+      ctx.fillRect(x + 22, y - 14, 4, 3);
+      ctx.fillStyle = '#9C8F7B';
+      ctx.fillRect(x + 13, y - 15, 1, 8);
+      ctx.fillRect(x + 19, y - 15, 1, 8);
+      // Dark viewing slit on right side of dome
+      ctx.fillStyle = '#2B2538';
+      ctx.fillRect(x + 20, y - 14, 5, 7);
+      ctx.fillStyle = '#433A54';
+      ctx.fillRect(x + 21, y - 13, 2, 5);
+
+      // Brass telescope extending up-right from dome slit
+      ctx.fillStyle = '#8C5A1E';
+      ctx.fillRect(x + 21, y - 12, 4, 2);
+      ctx.fillRect(x + 24, y - 14, 4, 2);
+      ctx.fillRect(x + 27, y - 16, 4, 2);
+      ctx.fillStyle = '#D99B38';
+      ctx.fillRect(x + 21, y - 13, 4, 2);
+      ctx.fillRect(x + 24, y - 15, 4, 2);
+      ctx.fillRect(x + 27, y - 17, 4, 2);
+      ctx.fillStyle = '#F5CA6E';
+      ctx.fillRect(x + 22, y - 14, 3, 1);
+      ctx.fillRect(x + 25, y - 16, 3, 1);
+      ctx.fillRect(x + 28, y - 18, 3, 1);
+      // Telescope glass lens tip (subtle twinkle)
+      const glint = Math.sin(animT * 3.2) > 0.4;
+      ctx.fillStyle = glint ? '#E4FAFF' : '#7BCBE8';
+      ctx.fillRect(x + 30, y - 18, 2, 2);
+
+      // Lower stone tower body
+      ctx.fillStyle = '#CFC3B0';
+      ctx.fillRect(x + 2, y + 3, 30, 18);
+      ctx.fillStyle = '#E6DCCB';
+      ctx.fillRect(x + 2, y + 3, 5, 15);
+      ctx.fillStyle = '#A69A87';
+      ctx.fillRect(x + 27, y + 3, 5, 18);
+      // Stone masonry accents
+      ctx.fillStyle = '#B5A894';
+      ctx.fillRect(x + 6, y + 7, 3, 1);
+      ctx.fillRect(x + 24, y + 6, 3, 1);
+      ctx.fillRect(x + 9, y + 16, 3, 1);
+      // Stone foundation plinth
+      ctx.fillStyle = '#7E756A';
+      ctx.fillRect(x + 1, y + h - 3, 32, 3);
+      ctx.fillStyle = '#9E9487';
+      ctx.fillRect(x + 2, y + h - 3, 28, 1);
+      ctx.fillStyle = '#59524A';
+      ctx.fillRect(x + 1, y + h - 1, 32, 1);
+
+      // Timber support posts & brackets
+      ctx.fillStyle = '#6B4229';
+      ctx.fillRect(x + 2, y + 3, 2, 16);
+      ctx.fillRect(x + 10, y + 3, 2, 16);
+      ctx.fillRect(x + 22, y + 3, 2, 16);
+      ctx.fillRect(x + 30, y + 3, 2, 16);
+      // Bracket shoulders under deck
+      ctx.fillRect(x + 4, y + 4, 2, 2);
+      ctx.fillRect(x + 28, y + 4, 2, 2);
+
+      // Wooden wrap-around balcony deck & railing
+      ctx.fillStyle = '#57331E';
+      ctx.fillRect(x - 1, y + 3, w + 2, 1);
+      ctx.fillStyle = '#8C5A38';
+      ctx.fillRect(x - 1, y + 1, w + 2, 2);
+      ctx.fillStyle = '#B0764C';
+      ctx.fillRect(x, y + 1, w, 1);
+      // Railing top bar + balusters
+      ctx.fillStyle = '#6B4229';
+      ctx.fillRect(x - 1, y - 2, w + 2, 1);
+      ctx.fillStyle = '#9E6842';
+      ctx.fillRect(x, y - 2, w, 1);
+      ctx.fillStyle = '#6B4229';
+      for (let rx = x; rx <= x + w - 1; rx += 3) {
+        ctx.fillRect(rx, y - 1, 1, 2);
+      }
+
+      // Side arched windows
+      const obsWin = isLit ? '#FFE081' : '#3C394E';
+      const obsWinHi = isLit ? '#FFF6D1' : '#6A7B99';
+      [x + 5, x + 25].forEach((wx) => {
+        ctx.fillStyle = '#4A3A32';
+        ctx.fillRect(wx, y + 10, 4, 6);
+        ctx.fillRect(wx + 1, y + 9, 2, 1);
+        ctx.fillStyle = obsWin;
+        ctx.fillRect(wx + 1, y + 10, 2, 5);
+        ctx.fillStyle = obsWinHi;
+        ctx.fillRect(wx + 1, y + 10, 1, 2);
+      });
+
+      // Central arched wooden door + hanging lantern
+      ctx.fillStyle = '#8E8373'; // stone arch frame
+      ctx.fillRect(x + 12, y + 9, 10, 12);
+      ctx.fillRect(x + 13, y + 8, 8, 1);
+      ctx.fillStyle = '#7A4B2B';
+      ctx.fillRect(x + 13, y + 10, 8, 11);
+      ctx.fillRect(x + 14, y + 9, 6, 1);
+      ctx.fillStyle = '#9C663F';
+      ctx.fillRect(x + 14, y + 10, 2, 10);
+      ctx.fillStyle = '#4A2B1A';
+      ctx.fillRect(x + 17, y + 10, 1, 11);
+      // Hanging lantern in door arch
+      ctx.fillStyle = isLit ? '#FFE081' : '#B8C4D4';
+      ctx.fillRect(x + 16, y + 11, 2, 2);
+      if (isLit) {
+        ctx.fillStyle = 'rgba(255, 224, 129, 0.35)';
+        ctx.fillRect(x + 15, y + 10, 4, 4);
+      }
+      return;
+    }
+
+    if (style === 'spiritual') {
+      // =====================================================================
+      // 2. CHAPEL (Know Your Values) — stone sanctuary, bell tower & stained glass
+      // =====================================================================
+      if (isHover) {
+        ctx.strokeStyle = '#FFE081';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x - 2, y + 4);
+        ctx.lineTo(x + 1, y - 2);
+        ctx.lineTo(x + 10, y - 2);
+        ctx.lineTo(x + 13, y - 9);
+        ctx.lineTo(x + 13, y - 16);
+        ctx.lineTo(x + 16, y - 19);
+        ctx.lineTo(x + 18, y - 19);
+        ctx.lineTo(x + 21, y - 16);
+        ctx.lineTo(x + 21, y - 9);
+        ctx.lineTo(x + 24, y - 2);
+        ctx.lineTo(x + w - 1, y - 2);
+        ctx.lineTo(x + w + 2, y + 4);
+        ctx.lineTo(x + w, y + 4);
+        ctx.lineTo(x + w, y + h + 1);
+        ctx.lineTo(x, y + h + 1);
+        ctx.lineTo(x, y + 4);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Main warm-stone chapel walls
+      ctx.fillStyle = '#DFC8A0';
+      ctx.fillRect(x + 1, y + 3, 32, 18);
+      ctx.fillStyle = '#F0DFBE';
+      ctx.fillRect(x + 1, y + 3, 4, 15);
+      ctx.fillStyle = '#BD9F74';
+      ctx.fillRect(x + 29, y + 3, 4, 18);
+      // Stone foundation plinth
+      ctx.fillStyle = '#8C8173';
+      ctx.fillRect(x, y + h - 3, 34, 3);
+      ctx.fillStyle = '#ABA092';
+      ctx.fillRect(x + 1, y + h - 3, 30, 1);
+
+      // Side wings terracotta roof
+      ctx.fillStyle = '#C45B37';
+      ctx.fillRect(x - 2, y, 38, 4);
+      ctx.fillRect(x, y - 3, 34, 3);
+      ctx.fillStyle = '#E07A52';
+      ctx.fillRect(x, y - 3, 34, 1);
+      ctx.fillRect(x + 2, y, 3, 2);
+      ctx.fillRect(x + 28, y, 3, 2);
+      ctx.fillStyle = '#8C3A20';
+      ctx.fillRect(x - 2, y + 3, 38, 1);
+
+      // Central gabled stone front
+      ctx.fillStyle = '#E6D0AA';
+      ctx.fillRect(x + 9, y - 2, 16, 23);
+      ctx.fillRect(x + 11, y - 5, 12, 3);
+      ctx.fillRect(x + 14, y - 7, 6, 2);
+      ctx.fillStyle = '#F5E5C6';
+      ctx.fillRect(x + 9, y - 1, 2, 19);
+      ctx.fillStyle = '#C9AD82';
+      ctx.fillRect(x + 23, y - 1, 2, 19);
+      // Central gable terracotta roof trim
+      ctx.fillStyle = '#C45B37';
+      ctx.fillRect(x + 8, y - 2, 3, 2);
+      ctx.fillRect(x + 10, y - 5, 3, 3);
+      ctx.fillRect(x + 12, y - 7, 4, 2);
+      ctx.fillRect(x + 15, y - 9, 4, 2);
+      ctx.fillRect(x + 18, y - 7, 4, 2);
+      ctx.fillRect(x + 21, y - 5, 3, 3);
+      ctx.fillRect(x + 23, y - 2, 3, 2);
+      ctx.fillStyle = '#E07A52';
+      ctx.fillRect(x + 15, y - 9, 4, 1);
+
+      // Belfry / Bell Tower & Cross
+      ctx.fillStyle = '#DFC8A0';
+      ctx.fillRect(x + 13, y - 14, 8, 6);
+      ctx.fillStyle = '#2B2336'; // arched bell opening
+      ctx.fillRect(x + 15, y - 13, 4, 5);
+      // Golden bell (subtle sway when animated)
+      const bellShift = Math.round(Math.sin(animT * 2.4) * 0.6);
+      ctx.fillStyle = '#E8B84B';
+      ctx.fillRect(x + 16 + bellShift, y - 12, 2, 3);
+      ctx.fillStyle = '#FFE081';
+      ctx.fillRect(x + 16 + bellShift, y - 12, 1, 2);
+      // Belfry roof cap
+      ctx.fillStyle = '#C45B37';
+      ctx.fillRect(x + 12, y - 15, 10, 2);
+      ctx.fillRect(x + 14, y - 17, 6, 2);
+      ctx.fillStyle = '#E07A52';
+      ctx.fillRect(x + 14, y - 17, 6, 1);
+      // Cross on top
+      ctx.fillStyle = '#F5E0A3';
+      ctx.fillRect(x + 16, y - 21, 2, 4);
+      ctx.fillRect(x + 15, y - 20, 4, 1);
+
+      // Circular stained-glass rose window in central gable
+      ctx.fillStyle = '#5E534A';
+      ctx.fillRect(x + 14, y - 4, 6, 6);
+      ctx.fillStyle = isLit ? '#FFE081' : '#8EC5DE';
+      ctx.fillRect(x + 15, y - 3, 4, 4);
+      ctx.fillStyle = isLit ? '#F27D52' : '#C97A5B';
+      ctx.fillRect(x + 16, y - 3, 2, 1);
+      ctx.fillRect(x + 16, y, 2, 1);
+      ctx.fillStyle = isLit ? '#72D4E8' : '#5E99B5';
+      ctx.fillRect(x + 15, y - 2, 1, 2);
+      ctx.fillRect(x + 18, y - 2, 1, 2);
+
+      // Side arched stained-glass windows
+      [x + 3, x + 27].forEach((wx) => {
+        ctx.fillStyle = '#6E6258';
+        ctx.fillRect(wx, y + 8, 4, 7);
+        ctx.fillRect(wx + 1, y + 7, 2, 1);
+        ctx.fillStyle = isLit ? '#FFE081' : '#7CB8D4';
+        ctx.fillRect(wx + 1, y + 8, 2, 6);
+        ctx.fillStyle = isLit ? '#F28B50' : '#D48C66';
+        ctx.fillRect(wx + 1, y + 10, 2, 2);
+        ctx.fillStyle = isLit ? '#76D9D2' : '#5C9EA6';
+        ctx.fillRect(wx + 1, y + 12, 2, 2);
+      });
+
+      // Arched wooden double doors + mini gable + stone steps
+      ctx.fillStyle = '#C45B37';
+      ctx.fillRect(x + 12, y + 8, 10, 2);
+      ctx.fillRect(x + 14, y + 6, 6, 2);
+      ctx.fillStyle = '#6B4229';
+      ctx.fillRect(x + 13, y + 10, 8, 9);
+      ctx.fillStyle = '#8C5A38';
+      ctx.fillRect(x + 14, y + 11, 2, 8);
+      ctx.fillRect(x + 18, y + 11, 2, 8);
+      ctx.fillStyle = '#3D2316';
+      ctx.fillRect(x + 17, y + 10, 1, 9);
+      // Stone steps
+      ctx.fillStyle = '#B8AEA0';
+      ctx.fillRect(x + 12, y + h - 2, 10, 2);
+      ctx.fillStyle = '#D9D0C3';
+      ctx.fillRect(x + 13, y + h - 2, 8, 1);
+
+      // Wall lantern left of door
+      ctx.fillStyle = isLit ? '#FFE081' : '#9EB4C7';
+      ctx.fillRect(x + 10, y + 11, 2, 2);
+      if (isLit) {
+        ctx.fillStyle = 'rgba(255, 224, 129, 0.35)';
+        ctx.fillRect(x + 9, y + 10, 4, 4);
+      }
+
+      // Creeping green ivy vine + base bushes
+      ctx.fillStyle = '#4B824D';
+      ctx.fillRect(x + 22, y + 2, 2, 2);
+      ctx.fillRect(x + 23, y + 4, 2, 3);
+      ctx.fillRect(x + 22, y + 7, 2, 3);
+      ctx.fillRect(x + 23, y + 10, 2, 4);
+      ctx.fillRect(x + 2, y + h - 4, 4, 2);
+      ctx.fillRect(x + 28, y + h - 4, 4, 2);
+      ctx.fillStyle = '#6BA665';
+      ctx.fillRect(x + 23, y + 5, 1, 2);
+      ctx.fillRect(x + 23, y + 11, 1, 2);
+      ctx.fillRect(x + 3, y + h - 4, 2, 1);
+      ctx.fillRect(x + 29, y + h - 4, 2, 1);
+      return;
+    }
+
+    if (style === 'filipino') {
+      // =====================================================================
+      // 3. TRADITIONAL BAHAY KUBO (Embrace Your Roots) — nipa stilt house
+      // =====================================================================
+      if (isHover) {
+        ctx.strokeStyle = '#FFE081';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x - 4, y + 3);
+        ctx.lineTo(x + 4, y - 10);
+        ctx.lineTo(x + w - 4, y - 10);
+        ctx.lineTo(x + w + 4, y + 3);
+        ctx.lineTo(x + w, y + 3);
+        ctx.lineTo(x + w, y + h + 1);
+        ctx.lineTo(x, y + h + 1);
+        ctx.lineTo(x, y + 3);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Grass tufts under stilts
+      ctx.fillStyle = '#3B6E47';
+      ctx.fillRect(x, y + h - 2, 34, 2);
+      ctx.fillStyle = '#548F5C';
+      ctx.fillRect(x + 2, y + h - 2, 4, 1);
+      ctx.fillRect(x + 27, y + h - 2, 4, 1);
+
+      // Raised bamboo stilts (haligi)
+      [x + 3, x + 9, x + 17, x + 24, x + 30].forEach((sx) => {
+        ctx.fillStyle = '#7A5A2A';
+        ctx.fillRect(sx, y + 15, 2, 6);
+        ctx.fillStyle = '#C9A055';
+        ctx.fillRect(sx, y + 15, 1, 6);
+      });
+
+      // Horizontal bamboo floor deck beam
+      ctx.fillStyle = '#7A5A2A';
+      ctx.fillRect(x + 1, y + 14, 32, 2);
+      ctx.fillStyle = '#D9B266';
+      ctx.fillRect(x + 1, y + 14, 32, 1);
+
+      // Woven sawali bamboo walls
+      ctx.fillStyle = '#C9A35E';
+      ctx.fillRect(x + 2, y + 2, 30, 12);
+      ctx.fillStyle = '#E0BE79';
+      ctx.fillRect(x + 2, y + 2, 4, 12);
+      ctx.fillStyle = '#A37E40';
+      ctx.fillRect(x + 28, y + 2, 4, 12);
+      // Subtle woven sawali pattern & corner bamboo posts
+      ctx.fillStyle = '#9E793B';
+      for (let wy = y + 4; wy < y + 13; wy += 3) {
+        ctx.fillRect(x + 4, wy, 26, 1);
+      }
+      ctx.fillStyle = '#7A5A2A';
+      ctx.fillRect(x + 2, y + 2, 2, 12);
+      ctx.fillRect(x + 12, y + 2, 1, 12);
+      ctx.fillRect(x + 30, y + 2, 2, 12);
+
+      // Left propped-open tukod window (bintana)
+      ctx.fillStyle = '#3B281A';
+      ctx.fillRect(x + 4, y + 5, 7, 5);
+      if (isLit) {
+        ctx.fillStyle = '#FFE081';
+        ctx.fillRect(x + 5, y + 6, 5, 4);
+        ctx.fillStyle = '#FFF6D1';
+        ctx.fillRect(x + 6, y + 6, 2, 2);
+      }
+      // Propped-up awning flap + bamboo stick
+      ctx.fillStyle = '#D9B266';
+      ctx.fillRect(x + 3, y + 4, 8, 2);
+      ctx.fillStyle = '#7A5A2A';
+      ctx.fillRect(x + 4, y + 6, 1, 3); // tukod prop stick
+
+      // Center open doorway
+      ctx.fillStyle = '#3B281A';
+      ctx.fillRect(x + 14, y + 5, 6, 9);
+      if (isLit) {
+        ctx.fillStyle = 'rgba(255, 224, 129, 0.55)';
+        ctx.fillRect(x + 15, y + 6, 4, 8);
+      }
+
+      // Right capiz lattice window + bamboo porch railing
+      ctx.fillStyle = '#5E4222';
+      ctx.fillRect(x + 22, y + 5, 6, 5);
+      ctx.fillStyle = isLit ? '#FFE081' : '#E8DFC5';
+      ctx.fillRect(x + 23, y + 6, 4, 3);
+      ctx.fillStyle = '#7A5A2A';
+      ctx.fillRect(x + 25, y + 6, 1, 3);
+      ctx.fillRect(x + 23, y + 7, 4, 1);
+      // Bamboo porch railing on right
+      ctx.fillStyle = '#D9B266';
+      ctx.fillRect(x + 21, y + 10, 11, 1);
+      ctx.fillStyle = '#8F6A30';
+      for (let bx = x + 22; bx <= x + 30; bx += 2) {
+        ctx.fillRect(bx, y + 11, 1, 3);
+      }
+
+      // Bamboo ladder (hagdan) leading down from doorway
+      ctx.fillStyle = '#7A5A2A';
+      ctx.fillRect(x + 15, y + 15, 1, 6);
+      ctx.fillRect(x + 20, y + 15, 1, 6);
+      ctx.fillStyle = '#E0BE79';
+      ctx.fillRect(x + 15, y + 16, 6, 1);
+      ctx.fillRect(x + 15, y + 18, 6, 1);
+      ctx.fillRect(x + 15, y + 20, 6, 1);
+
+      // Thatched nipa roof (pawid) with flared eaves & crossed ridge poles (palupo)
+      ctx.fillStyle = '#856028'; // eave shadow on wall
+      ctx.fillRect(x + 2, y + 2, 30, 2);
+      ctx.fillStyle = '#B88B44';
+      ctx.fillRect(x - 4, y - 1, 42, 4);
+      ctx.fillRect(x - 2, y - 4, 38, 3);
+      ctx.fillRect(x + 1, y - 7, 32, 3);
+      ctx.fillRect(x + 4, y - 10, 26, 3);
+      // Sunlit thatch streaks
+      ctx.fillStyle = '#DEC078';
+      ctx.fillRect(x + 4, y - 10, 26, 1);
+      ctx.fillRect(x + 1, y - 6, 5, 2);
+      ctx.fillRect(x + 10, y - 5, 4, 2);
+      ctx.fillRect(x + 20, y - 6, 4, 2);
+      ctx.fillRect(x - 2, y - 1, 4, 2);
+      ctx.fillRect(x + 14, y - 1, 5, 2);
+      // Jagged thatch fringe along bottom eave
+      ctx.fillStyle = '#7D5822';
+      for (let fx = x - 3; fx <= x + 35; fx += 3) {
+        ctx.fillRect(fx, y + 2, 2, 2);
+      }
+      // Crossed bamboo ridge poles (palupo) sticking above peak
+      ctx.fillStyle = '#E5C57A';
+      [x + 7, x + 13, x + 20, x + 26].forEach((px) => {
+        ctx.fillRect(px, y - 12, 1, 2);
+        ctx.fillRect(px + 2, y - 12, 1, 2);
+        ctx.fillStyle = '#7A5A2A';
+        ctx.fillRect(px + 1, y - 11, 1, 1);
+        ctx.fillStyle = '#E5C57A';
+      });
+      return;
+    }
+
+    // =====================================================================
+    // 4. WORKSHOP (Find Your Purpose) — open timber craft shed + chimney
+    // =====================================================================
     if (isHover) {
       ctx.strokeStyle = '#FFE081';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(x - 3, y + 1);
-      ctx.lineTo(x - 3, y - 4);
-      ctx.lineTo(x, y - 4);
-      ctx.lineTo(x, y - 8);
-      ctx.lineTo(x + 4, y - 8);
-      ctx.lineTo(x + 4, y - 10);
-      ctx.lineTo(x + w - 4, y - 10);
-      ctx.lineTo(x + w - 4, y - 8);
-      ctx.lineTo(x + w, y - 8);
-      ctx.lineTo(x + w, y - 4);
-      ctx.lineTo(x + w + 3, y - 4);
-      ctx.lineTo(x + w + 3, y + 1);
-      ctx.lineTo(x + w + 1, y + 1);
-      ctx.lineTo(x + w + 1, y + h + 1);
-      ctx.lineTo(x - 1, y + h + 1);
-      ctx.lineTo(x - 1, y + 1);
+      ctx.moveTo(x - 3, y + 3);
+      ctx.lineTo(x + 3, y - 9);
+      ctx.lineTo(x + 23, y - 9);
+      ctx.lineTo(x + 23, y - 13);
+      ctx.lineTo(x + 29, y - 13);
+      ctx.lineTo(x + 29, y - 7);
+      ctx.lineTo(x + w + 3, y + 3);
+      ctx.lineTo(x + w, y + 3);
+      ctx.lineTo(x + w, y + h + 1);
+      ctx.lineTo(x, y + h + 1);
+      ctx.lineTo(x, y + 3);
       ctx.closePath();
       ctx.stroke();
     }
 
-    // Chimney behind roof ridge
-    if (chimneyX) {
-      ctx.fillStyle = '#4B4266';
-      ctx.fillRect(chimneyX, y - 11, 4, 7);
-      ctx.fillStyle = '#6C628A';
-      ctx.fillRect(chimneyX, y - 11, 1, 7);
-      ctx.fillStyle = '#362E4C';
-      ctx.fillRect(chimneyX - 1, y - 12, 6, 2);
-    }
+    // Brick chimney behind roof ridge (right side)
+    ctx.fillStyle = '#A8543A';
+    ctx.fillRect(x + 24, y - 12, 5, 9);
+    ctx.fillStyle = '#C97052';
+    ctx.fillRect(x + 24, y - 12, 2, 9);
+    ctx.fillStyle = '#52444C';
+    ctx.fillRect(x + 23, y - 13, 7, 2);
 
-    // Ground shadow & stone foundation trim
-    ctx.fillStyle = 'rgba(18, 13, 30, 0.35)';
-    ctx.fillRect(x - 1, y + h, w + 2, 2);
+    // Open-front recessed workshop interior
+    ctx.fillStyle = isLit ? '#6E4B32' : '#4A3528';
+    ctx.fillRect(x + 3, y + 2, 28, 19);
+    ctx.fillStyle = isLit ? '#875D3E' : '#5C4332';
+    ctx.fillRect(x + 5, y + 4, 14, 15);
+    // Warm floor inside shed
+    ctx.fillStyle = '#7A563A';
+    ctx.fillRect(x + 3, y + h - 2, 28, 2);
 
-    // Main walls with directional shading
-    ctx.fillStyle = wall;
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = wallLight || 'rgba(255, 245, 220, 0.14)';
-    ctx.fillRect(x, y, 3, h - 2);
-    ctx.fillStyle = wallDark || 'rgba(15, 11, 26, 0.28)';
-    ctx.fillRect(x + w - 4, y, 4, h);
-    // Stone base plinth
-    ctx.fillStyle = '#3B3450';
-    ctx.fillRect(x - 1, y + h - 3, w + 2, 3);
-    ctx.fillStyle = '#564E70';
-    ctx.fillRect(x, y + h - 3, w - 3, 1);
+    // Hanging tools on back wall (hammer, wrench, saw)
+    ctx.fillStyle = '#2E211B';
+    ctx.fillRect(x + 6, y + 6, 12, 1); // tool rail
+    ctx.fillStyle = '#B8C4D4'; // steel tool heads / saw blade
+    ctx.fillRect(x + 7, y + 7, 2, 2);
+    ctx.fillRect(x + 11, y + 7, 1, 3);
+    ctx.fillRect(x + 14, y + 7, 2, 4);
+    ctx.fillStyle = '#C48A54'; // wooden handles
+    ctx.fillRect(x + 7, y + 9, 1, 2);
+    ctx.fillRect(x + 15, y + 6, 1, 2);
 
-    // Subtle timber corner trim
-    ctx.fillStyle = 'rgba(30, 22, 42, 0.45)';
-    ctx.fillRect(x, y + 1, 1, h - 4);
-    ctx.fillRect(x + w - 1, y + 1, 1, h - 4);
+    // Wooden workbench inside left bay
+    ctx.fillStyle = '#C48A54';
+    ctx.fillRect(x + 6, y + 13, 12, 2);
+    ctx.fillStyle = '#8C5A32';
+    ctx.fillRect(x + 7, y + 15, 2, 6);
+    ctx.fillRect(x + 15, y + 15, 2, 6);
+    ctx.fillRect(x + 7, y + 18, 10, 1);
 
-    // Roof (layered pixel shingles + highlight ridge + eave shadow)
-    ctx.fillStyle = 'rgba(15, 11, 26, 0.38)';
-    ctx.fillRect(x, y + 1, w, 2); // eave shadow on wall
+    // Anvil on tree stump + wooden barrel on right bay
+    ctx.fillStyle = '#7A4E2D'; // stump
+    ctx.fillRect(x + 22, y + 16, 4, 5);
+    ctx.fillStyle = '#6E788A'; // anvil
+    ctx.fillRect(x + 21, y + 14, 6, 2);
+    ctx.fillStyle = '#A6B2C4';
+    ctx.fillRect(x + 22, y + 14, 4, 1);
+    // Wooden barrel
+    ctx.fillStyle = '#9C6638';
+    ctx.fillRect(x + 27, y + 14, 4, 7);
+    ctx.fillStyle = '#3B3038';
+    ctx.fillRect(x + 27, y + 15, 4, 1);
+    ctx.fillRect(x + 27, y + 19, 4, 1);
 
-    ctx.fillStyle = roof;
-    if (isTower) {
-      ctx.fillRect(x - 2, y - 4, w + 4, 5);
-      ctx.fillRect(x + 1, y - 8, w - 2, 4);
-      ctx.fillStyle = '#FFE081';
-      ctx.fillRect(x + Math.floor(w / 2), y - 10, 2, 2);
-    } else if (style === 'filipino') {
-      // Wide-eave heritage pitched roof
-      ctx.fillRect(x - 4, y - 3, w + 8, 4);
-      ctx.fillRect(x - 1, y - 7, w + 2, 4);
-      ctx.fillRect(x + 4, y - 10, w - 8, 3);
-      ctx.fillStyle = roofLight || 'rgba(255, 240, 195, 0.25)';
-      ctx.fillRect(x + 4, y - 10, w - 8, 1);
-      ctx.fillRect(x - 1, y - 6, 4, 2);
-      ctx.fillStyle = roofDark;
-      ctx.fillRect(x - 4, y, w + 8, 1);
-      // Shingle pixel accents
-      ctx.fillRect(x + 4, y - 4, 3, 1);
-      ctx.fillRect(x + 15, y - 5, 3, 1);
-      ctx.fillRect(x + 25, y - 4, 3, 1);
-    } else if (style === 'spiritual') {
-      // Sanctuary pitched roof with small crest lantern
-      ctx.fillRect(x - 3, y - 4, w + 6, 5);
-      ctx.fillRect(x + 1, y - 8, w - 2, 4);
-      ctx.fillRect(x + 6, y - 10, w - 12, 2);
-      ctx.fillStyle = roofLight || 'rgba(255, 232, 200, 0.22)';
-      ctx.fillRect(x + 6, y - 10, w - 12, 1);
-      ctx.fillStyle = roofDark;
-      ctx.fillRect(x - 3, y, w + 6, 1);
-      // Small ridge spire
-      ctx.fillStyle = '#FFE081';
-      ctx.fillRect(x + Math.floor(w / 2) - 1, y - 12, 2, 2);
-    } else if (style === 'meaning') {
-      // Scholar's steep gable with dormer skylight
-      ctx.fillRect(x - 3, y - 4, w + 6, 5);
-      ctx.fillRect(x, y - 8, w, 4);
-      ctx.fillRect(x + 5, y - 11, w - 10, 3);
-      ctx.fillStyle = roofLight || 'rgba(200, 250, 245, 0.24)';
-      ctx.fillRect(x + 5, y - 11, w - 10, 1);
-      ctx.fillStyle = roofDark;
-      ctx.fillRect(x - 3, y, w + 6, 1);
-      // Small glowing dormer window in roof
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + Math.floor(w / 2) - 3, y - 8, 6, 5);
-      ctx.fillStyle = isLit ? '#FFE081' : '#9AC2DE';
-      ctx.fillRect(x + Math.floor(w / 2) - 2, y - 7, 4, 3);
-    } else {
-      // Classic artisan cottage (Material) with shingle steps
-      ctx.fillRect(x - 3, y - 4, w + 6, 5);
-      ctx.fillRect(x + 1, y - 8, w - 2, 4);
-      ctx.fillRect(x + 5, y - 10, w - 10, 2);
-      ctx.fillStyle = roofLight || 'rgba(180, 225, 250, 0.25)';
-      ctx.fillRect(x + 5, y - 10, w - 10, 1);
-      ctx.fillRect(x + 2, y - 7, 5, 1);
-      ctx.fillStyle = roofDark;
-      ctx.fillRect(x - 3, y, w + 6, 1);
-      ctx.fillRect(x + 6, y - 4, 3, 1);
-      ctx.fillRect(x + 22, y - 5, 3, 1);
-    }
+    // Timber frame posts & top beam
+    ctx.fillStyle = '#6E4427';
+    ctx.fillRect(x + 2, y + 2, 2, 19);
+    ctx.fillRect(x + 19, y + 2, 2, 19);
+    ctx.fillRect(x + 30, y + 2, 2, 19);
+    ctx.fillRect(x + 2, y + 2, 30, 2);
+    ctx.fillStyle = '#96613B';
+    ctx.fillRect(x + 2, y + 2, 1, 19);
+    ctx.fillRect(x + 19, y + 2, 1, 19);
+    ctx.fillRect(x + 2, y + 2, 30, 1);
 
-    // Glowing Windows with dark frames, muntins & warm sills
-    const winColor = isLit ? '#FFE081' : '#8FAFD0';
-    const winHi = isLit ? '#FFF7D6' : '#B9D6F0';
-    if (isTower) {
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + 4, y + 4, 6, 7);
-      ctx.fillRect(x + 4, y + 13, 6, 6);
-      ctx.fillStyle = winColor;
-      ctx.fillRect(x + 5, y + 5, 4, 5);
-      ctx.fillRect(x + 5, y + 14, 4, 4);
-    } else {
-      // Left window
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + 3, y + 4, 7, 7);
-      ctx.fillStyle = winColor;
-      ctx.fillRect(x + 4, y + 5, 5, 5);
-      ctx.fillStyle = winHi;
-      ctx.fillRect(x + 4, y + 5, 2, 2);
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + 6, y + 5, 1, 5);
-      ctx.fillRect(x + 4, y + 7, 5, 1);
-      // Window sill / flowerbox
-      ctx.fillStyle = style === 'material' ? '#316949' : '#5E557A';
-      ctx.fillRect(x + 3, y + 11, 7, 1);
+    // Terracotta pitched roof with front timber gable
+    ctx.fillStyle = '#C45B37';
+    ctx.fillRect(x - 3, y - 1, 40, 4);
+    ctx.fillRect(x - 1, y - 5, 36, 4);
+    ctx.fillRect(x + 2, y - 8, 30, 3);
+    ctx.fillRect(x + 5, y - 10, 24, 2);
+    ctx.fillStyle = '#E07A52';
+    ctx.fillRect(x + 5, y - 10, 24, 1);
+    ctx.fillRect(x + 15, y - 6, 4, 2);
+    ctx.fillRect(x + 23, y - 3, 4, 2);
+    ctx.fillStyle = '#8C3A20';
+    ctx.fillRect(x - 3, y + 2, 40, 1);
+    // Front wooden gable truss on left half
+    ctx.fillStyle = '#8C5A32';
+    ctx.fillRect(x + 4, y - 3, 14, 5);
+    ctx.fillRect(x + 7, y - 6, 8, 3);
+    ctx.fillStyle = '#59361D';
+    ctx.fillRect(x + 6, y - 2, 10, 3);
+    ctx.fillStyle = '#B07648';
+    ctx.fillRect(x + 10, y - 5, 2, 6);
 
-      // Right window
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + w - 10, y + 4, 7, 7);
-      ctx.fillStyle = winColor;
-      ctx.fillRect(x + w - 9, y + 5, 5, 5);
-      ctx.fillStyle = winHi;
-      ctx.fillRect(x + w - 9, y + 5, 2, 2);
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + w - 7, y + 5, 1, 5);
-      ctx.fillRect(x + w - 9, y + 7, 5, 1);
-      ctx.fillStyle = style === 'material' ? '#316949' : '#5E557A';
-      ctx.fillRect(x + w - 10, y + 11, 7, 1);
-
-      // Framed wooden door with arch top & brass knob
-      const dx = x + Math.floor(w / 2) - 3;
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(dx - 1, y + h - 10, 8, 10);
-      ctx.fillStyle = '#4B3025';
-      ctx.fillRect(dx, y + h - 9, 6, 9);
-      ctx.fillStyle = '#6B4635';
-      ctx.fillRect(dx + 1, y + h - 8, 2, 7);
-      ctx.fillStyle = '#FFE081';
-      ctx.fillRect(dx + 4, y + h - 5, 1, 1); // doorknob
-      // Doorstep
-      ctx.fillStyle = '#786F8E';
-      ctx.fillRect(dx - 1, y + h - 1, 8, 1);
+    // Hanging glowing lantern on left outer bracket
+    ctx.fillStyle = '#2B2230';
+    ctx.fillRect(x - 1, y + 4, 3, 1);
+    ctx.fillRect(x - 1, y + 5, 1, 1);
+    ctx.fillStyle = isLit ? '#FFE081' : '#8FAFD0';
+    ctx.fillRect(x - 2, y + 6, 3, 3);
+    if (isLit) {
+      ctx.fillStyle = '#FFF7D6';
+      ctx.fillRect(x - 1, y + 7, 1, 1);
+      ctx.fillStyle = 'rgba(255, 224, 129, 0.35)';
+      ctx.fillRect(x - 3, y + 5, 5, 5);
     }
   }
 
@@ -935,14 +1352,11 @@
   ];
 
   const chimneys = [
-    { x: 68, y: 81 },
-    { x: 112, y: 81 },
-    { x: 156, y: 81 },
-    { x: 200, y: 81 }
+    { x: 219, y: 77 }
   ];
-  const smokePuffs = Array.from({ length: 18 }, (_, i) => ({
-    origin: chimneys[i % chimneys.length],
-    offset: i * 5
+  const smokePuffs = Array.from({ length: 8 }, (_, i) => ({
+    origin: chimneys[0],
+    offset: i * 11
   }));
 
   const waterDrops = Array.from({ length: 28 }, (_, i) => ({
@@ -1566,11 +1980,12 @@
       }
     }
 
-    // 4 Interactive Town Cottages (distinct architectural styles, one per UTS section)
-    drawHouse(iCtx, { id: 'material', style: 'material', x: 62, y: 90, w: 34, h: 21, wall: '#544B73', roof: '#3B6E8C', roofLight: '#5C98BA', roofDark: '#23465C', chimneyX: 68 }, sky);
-    drawHouse(iCtx, { id: 'spiritual', style: 'spiritual', x: 106, y: 90, w: 34, h: 21, wall: '#63516B', roof: '#B85D3B', roofLight: '#DC805C', roofDark: '#7D3920', chimneyX: 112 }, sky);
-    drawHouse(iCtx, { id: 'filipino', style: 'filipino', x: 150, y: 90, w: 34, h: 21, wall: '#524466', roof: '#C98A33', roofLight: '#E8B15A', roofDark: '#855616', chimneyX: 156 }, sky);
-    drawHouse(iCtx, { id: 'meaning', style: 'meaning', x: 194, y: 90, w: 34, h: 21, wall: '#5C564F', roof: '#2E7F82', roofLight: '#4EA8AB', roofDark: '#1C5659', chimneyX: 200 }, sky);
+    // 4 Interactive Town Structures (Observatory, Chapel, Bahay Kubo, Workshop)
+    const skyWithTime = Object.assign({}, sky, { t: animMinutes * 0.25 });
+    drawHouse(iCtx, { id: 'material', style: 'material', x: 62, y: 90, w: 34, h: 21 }, skyWithTime);
+    drawHouse(iCtx, { id: 'spiritual', style: 'spiritual', x: 106, y: 90, w: 34, h: 21 }, skyWithTime);
+    drawHouse(iCtx, { id: 'filipino', style: 'filipino', x: 150, y: 90, w: 34, h: 21 }, skyWithTime);
+    drawHouse(iCtx, { id: 'meaning', style: 'meaning', x: 194, y: 90, w: 34, h: 21 }, skyWithTime);
 
     // Lantern posts along the front cobblestone path (with warm halo at dusk/night)
     [54, 101, 145, 189, 232].forEach((lx) => {
@@ -1643,16 +2058,27 @@
       // Gentle amber light pools (soft warm glow)
       iCtx.globalCompositeOperation = 'lighter';
 
-      // Cottage windows + subtle doorstep warmth
-      [62, 106, 150, 194].forEach((hx, idx) => {
-        const pulse = 0.93 + 0.07 * Math.sin(animMinutes * 0.4 + idx * 1.4);
-        const a = gStr * 0.26 * pulse;
-        drawWarmLightPool(iCtx, hx + 6.5, 97.5, 9, a);
-        drawWarmLightPool(iCtx, hx + 27.5, 97.5, 9, a);
-        drawWarmLightPool(iCtx, hx + 17, 111, 11, gStr * 0.12 * pulse);
-      });
-      // Meaning cottage roof dormer glow
-      drawWarmLightPool(iCtx, 211, 84.5, 6.5, gStr * 0.22 * cozyPulse);
+      // Structure-specific warm light pools (Observatory, Chapel, Bahay Kubo, Workshop)
+      const p0 = 0.93 + 0.07 * Math.sin(animMinutes * 0.4);
+      const p1 = 0.93 + 0.07 * Math.sin(animMinutes * 0.4 + 1.4);
+      const p2 = 0.93 + 0.07 * Math.sin(animMinutes * 0.4 + 2.8);
+      const p3 = 0.93 + 0.07 * Math.sin(animMinutes * 0.4 + 4.2);
+      // Observatory: side arched windows + arched door lantern
+      drawWarmLightPool(iCtx, 68, 102.5, 8, gStr * 0.22 * p0);
+      drawWarmLightPool(iCtx, 88, 102.5, 8, gStr * 0.22 * p0);
+      drawWarmLightPool(iCtx, 79, 102, 10, gStr * 0.30 * p0);
+      // Chapel: stained-glass side windows, rose window & wall lantern
+      drawWarmLightPool(iCtx, 110, 101, 8, gStr * 0.24 * p1);
+      drawWarmLightPool(iCtx, 134, 101, 8, gStr * 0.24 * p1);
+      drawWarmLightPool(iCtx, 123, 89, 8.5, gStr * 0.26 * p1);
+      drawWarmLightPool(iCtx, 117, 102, 8.5, gStr * 0.28 * p1);
+      // Bahay Kubo: open tukod window, doorway & capiz lattice window
+      drawWarmLightPool(iCtx, 157.5, 98, 9, gStr * 0.26 * p2);
+      drawWarmLightPool(iCtx, 167, 100, 9.5, gStr * 0.22 * p2);
+      drawWarmLightPool(iCtx, 175, 97.5, 8, gStr * 0.24 * p2);
+      // Workshop: hanging left lantern + warm open craft interior
+      drawWarmLightPool(iCtx, 193.5, 97.5, 11, gStr * 0.34 * p3);
+      drawWarmLightPool(iCtx, 206, 101, 13, gStr * 0.20 * p3);
 
       // Front path lantern posts — gentle cozy streetlamp halos
       [54, 101, 145, 189, 232].forEach((lx, idx) => {
@@ -1676,23 +2102,27 @@
       iCtx.globalCompositeOperation = 'source-over';
       const coreAlpha = clamp(gStr * 0.88, 0, 1);
       iCtx.fillStyle = `rgba(247, 213, 126, ${coreAlpha.toFixed(2)})`;
-      [62, 106, 150, 194].forEach((hx) => {
-        iCtx.fillRect(hx + 4, 95, 5, 5);
-        iCtx.fillRect(hx + 25, 95, 5, 5);
-      });
-      iCtx.fillStyle = `rgba(255, 240, 194, ${(coreAlpha * 0.72).toFixed(2)})`;
-      [62, 106, 150, 194].forEach((hx) => {
-        iCtx.fillRect(hx + 4, 95, 2, 2);
-        iCtx.fillRect(hx + 25, 95, 2, 2);
-      });
-      // Crisp dark window muntins
-      iCtx.fillStyle = 'rgba(36, 27, 51, 0.78)';
-      [62, 106, 150, 194].forEach((hx) => {
-        iCtx.fillRect(hx + 6, 95, 1, 5);
-        iCtx.fillRect(hx + 4, 97, 5, 1);
-        iCtx.fillRect(hx + 27, 95, 1, 5);
-        iCtx.fillRect(hx + 25, 97, 5, 1);
-      });
+      // Observatory side windows & door lantern
+      iCtx.fillRect(68, 100, 2, 5);
+      iCtx.fillRect(88, 100, 2, 5);
+      iCtx.fillRect(78, 101, 2, 2);
+      // Chapel stained-glass windows, rose window & wall lantern
+      iCtx.fillRect(110, 98, 2, 6);
+      iCtx.fillRect(134, 98, 2, 6);
+      iCtx.fillRect(121, 87, 4, 4);
+      iCtx.fillRect(116, 101, 2, 2);
+      // Bahay Kubo tukod window, doorway & capiz window
+      iCtx.fillRect(155, 96, 5, 4);
+      iCtx.fillRect(173, 96, 4, 3);
+      iCtx.fillStyle = `rgba(247, 213, 126, ${(coreAlpha * 0.55).toFixed(2)})`;
+      iCtx.fillRect(165, 96, 4, 8);
+      // Workshop hanging lantern
+      iCtx.fillStyle = `rgba(247, 213, 126, ${coreAlpha.toFixed(2)})`;
+      iCtx.fillRect(192, 96, 3, 3);
+      iCtx.fillStyle = `rgba(255, 242, 200, ${(coreAlpha * 0.82).toFixed(2)})`;
+      iCtx.fillRect(193, 97, 1, 1);
+      iCtx.fillRect(78, 101, 1, 1);
+      iCtx.fillRect(116, 101, 1, 1);
 
       // Warm lantern glass cores
       [54, 101, 145, 189, 232].forEach((lx) => {
@@ -2064,10 +2494,10 @@
      button, and under reduced motion. */
   function initHouseScenes() {
     var HOUSES = {
-      material: { id: 'material', style: 'material', x: 62, y: 90, w: 34, h: 21, wall: '#544B73', roof: '#3B6E8C', roofLight: '#5C98BA', roofDark: '#23465C', chimneyX: 68, skyBands: SKY_PALETTES.pastel, cloudPal: CLOUD_PALETTES.pastel, neighbor: 'spiritual', dir: 1, scale: 3.4, cy: 112 },
-      spiritual: { id: 'spiritual', style: 'spiritual', x: 106, y: 90, w: 34, h: 21, wall: '#63516B', roof: '#B85D3B', roofLight: '#DC805C', roofDark: '#7D3920', chimneyX: 112, skyBands: SKY_PALETTES.dawn, cloudPal: CLOUD_PALETTES.dawn, neighbor: 'material', dir: -1, scale: 3.4, cy: 112 },
-      filipino: { id: 'filipino', style: 'filipino', x: 150, y: 90, w: 34, h: 21, wall: '#524466', roof: '#C98A33', roofLight: '#E8B15A', roofDark: '#855616', chimneyX: 156, skyBands: SKY_PALETTES.noon, cloudPal: CLOUD_PALETTES.noon, neighbor: 'spiritual', dir: -1, scale: 3.4, cy: 112, stars: false },
-      meaning: { id: 'meaning', style: 'meaning', x: 194, y: 90, w: 34, h: 21, wall: '#5C564F', roof: '#2E7F82', roofLight: '#4EA8AB', roofDark: '#1C5659', chimneyX: 200, skyBands: SKY_PALETTES.dusk, cloudPal: CLOUD_PALETTES.dusk, neighbor: 'filipino', dir: -1, scale: 3.4, cy: 112 },
+      material: { id: 'material', style: 'material', x: 62, y: 90, w: 34, h: 21, chimneyX: 0, skyBands: SKY_PALETTES.pastel, cloudPal: CLOUD_PALETTES.pastel, neighbor: 'spiritual', dir: 1, scale: 3.15, cy: 118 },
+      spiritual: { id: 'spiritual', style: 'spiritual', x: 106, y: 90, w: 34, h: 21, chimneyX: 0, skyBands: SKY_PALETTES.dawn, cloudPal: CLOUD_PALETTES.dawn, neighbor: 'material', dir: -1, scale: 3.15, cy: 118 },
+      filipino: { id: 'filipino', style: 'filipino', x: 150, y: 90, w: 34, h: 21, chimneyX: 0, skyBands: SKY_PALETTES.noon, cloudPal: CLOUD_PALETTES.noon, neighbor: 'spiritual', dir: -1, scale: 3.4, cy: 116, stars: false },
+      meaning: { id: 'meaning', style: 'meaning', x: 194, y: 90, w: 34, h: 21, chimneyX: 219.5, chimneyY: 77, skyBands: SKY_PALETTES.dusk, cloudPal: CLOUD_PALETTES.dusk, neighbor: 'filipino', dir: -1, scale: 3.4, cy: 116 },
       castle: { id: 'castle', x: 140, y: 52, w: 40, h: 36, wall: '#6B6187', roof: '#2B7A78', roofDark: '#1D5755', chimneyX: 0, isTower: true, skyBands: SKY_PALETTES.night, cloudPal: CLOUD_PALETTES.night, neighbor: 'meaning', dir: -1, scale: 2.4, cy: 112 },
     };
     var FLOWERS = [[36, 166], [88, 176], [150, 162], [214, 174], [272, 164], [120, 184], [250, 184]];
@@ -2231,17 +2661,17 @@
           if (cfg.neighbor && HOUSES[cfg.neighbor]) {
             ctx.globalAlpha = 0.55;
             var neighborCfg = Object.assign({}, HOUSES[cfg.neighbor], { x: cfg.x + cfg.dir * 44 });
-            drawHouse(ctx, neighborCfg, { glow: 0.85 });
+            drawHouse(ctx, neighborCfg, { glow: 0.85, t: t });
             ctx.globalAlpha = 1;
           }
-          drawHouse(ctx, cfg, { glow: 0.9 });
+          drawHouse(ctx, cfg, { glow: 0.9, t: t });
           ctx.restore();
         }
 
-        // Chimney smoke rising from the zoomed house
+        // Chimney smoke rising from the zoomed house (Workshop)
         if (cfg.chimneyX) {
           var chimX = 160 + (cfg.chimneyX - cx) * cfg.scale;
-          var chimY = cfg.cy + ((cfg.y - 9) - cyCfg) * cfg.scale;
+          var chimY = cfg.cy + (((cfg.chimneyY !== undefined ? cfg.chimneyY : (cfg.y - 9)) - cyCfg) * cfg.scale);
           for (var s = 0; s < 14; s++) {
             var age = (t * 7 + s * 6) % 84;
             var sx = Math.round(chimX + age * 0.32 + Math.sin(age * 0.2 + s) * 2);
