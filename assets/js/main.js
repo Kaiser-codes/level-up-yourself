@@ -580,7 +580,7 @@
     const sky = getCycleState(timeMinutes);
 
     // === 1. SKY CANVAS (Z-0) ===
-    const grad = sCtx.createLinearGradient(0, 0, 0, H * 0.78);
+    const grad = sCtx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, sky.top);
     grad.addColorStop(1, sky.bot);
     sCtx.fillStyle = grad;
@@ -633,14 +633,6 @@
       sCtx.fillRect(cx + 12, c.y - 6, c.w - 24, 2);
     });
 
-    // Distant horizon cloud bank
-    sCtx.fillStyle = sky.glow > 0.6 ? 'rgba(42, 34, 68, 0.55)' : 'rgba(240, 198, 178, 0.38)';
-    sCtx.fillRect(0, 142, W, 48);
-
-    // Satellite floating islets
-    drawSatelliteIslet(sCtx, 48, 86, 18);
-    drawSatelliteIslet(sCtx, 256, 94, 16);
-
     // === 2. TRANSPARENT ISLAND CANVAS (Z-20, IN FRONT OF HERO TEXT) ===
     iCtx.clearRect(0, 0, W, H);
 
@@ -649,6 +641,10 @@
     const islandBob = Math.round(Math.sin(totalMinutes * 0.10) * 2);
     iCtx.save();
     iCtx.translate(0, islandBob);
+
+    // Satellite floating islets (drawn on island canvas so they scroll with the hero)
+    drawSatelliteIslet(iCtx, 48, 86, 18);
+    drawSatelliteIslet(iCtx, 256, 94, 16);
 
     // Floating Island Craggy Underside Rock (enlarged island)
     iCtx.fillStyle = '#2B223B';
@@ -793,6 +789,9 @@
       iCtx.fillRect(0, 0, W, H);
       iCtx.restore();
     }
+
+    // Sync footer town window/lantern glow with the sky cycle
+    document.body.classList.toggle('is-lit', sky.glow > 0.25);
 
     // Night flashlight: full-viewport beam following the cursor
     var flashIntensity = Math.max(0, Math.min(1, (sky.shade - 0.34) / 0.14));

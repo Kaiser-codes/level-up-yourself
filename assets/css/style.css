@@ -428,10 +428,9 @@ a:hover {
 .sky-canvas {
   /* Fixed behind the whole landing page: one continuous sky scene */
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: 100svh;
+  height: 100%;
   z-index: 0;
   object-fit: cover;
   image-rendering: pixelated;
@@ -1435,12 +1434,11 @@ textarea[aria-invalid="true"] {
   color: var(--gold);
 }
 
-/* 8b. Landing extension: the whole index is one dusk-to-night scene.
-   Below-hero sections keep the sunset gradient running down to indigo,
-   with small decorative floating islands behind the content; the footer
-   is topped by a tiny pixel town (design only, no links). */
+/* 8b. Landing extension: one continuous live sky behind the whole index,
+   with small decorative floating islands behind the content and a layered
+   pixel-art town skyline grounded seamlessly atop the footer. */
 body.landing-page {
-  /* The fixed sky canvas is the page background; sections scrim over it */
+  /* The fixed sky canvas is the page background */
   background: transparent;
 }
 
@@ -1453,14 +1451,11 @@ body.landing-page {
   padding-bottom: var(--s-5);
 }
 
-.landing-page .section {
+.landing-page .section,
+.landing-page .section--alt {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, rgba(20, 15, 35, 0.45), rgba(20, 15, 35, 0.88) 240px);
-}
-
-.landing-page .section--alt {
-  background: linear-gradient(180deg, rgba(20, 15, 35, 0.55), rgba(20, 15, 35, 0.94) 240px);
+  background: transparent;
   border-block: none;
 }
 
@@ -1469,21 +1464,76 @@ body.landing-page {
   z-index: 1;
 }
 
+.landing-page .section__header h2 {
+  text-shadow: 0 2px 12px rgba(15, 13, 18, 0.65), 3px 3px 0 rgba(15, 13, 18, 0.55);
+}
+
+.landing-page .section__header p {
+  color: var(--text);
+  text-shadow: 0 1px 8px rgba(15, 13, 18, 0.8), 1px 1px 0 rgba(15, 13, 18, 0.65);
+}
+
 .landing-page .site-footer {
   position: relative;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(36, 21, 42, 0.92), #0f0d12);
+  background: transparent;
   border-top: none;
+  padding-block: 0;
+}
+
+.landing-page .site-footer__body {
+  background: linear-gradient(180deg, #171326 0%, #0f0d12 100%);
+  padding-block: var(--s-6) var(--s-6);
+  border-top: 2px solid #2b223b;
 }
 
 .footer-town {
   line-height: 0;
+  overflow: hidden;
+  margin-bottom: -1px;
 }
 
 .footer-town svg {
   width: 100%;
-  height: clamp(90px, 14vw, 150px);
+  height: clamp(110px, 16vw, 200px);
   display: block;
+}
+
+/* Footer town windows & lanterns respond to the live day/night cycle */
+.footer-town .ft-win {
+  fill: #8ba4c8;
+  transition: fill 400ms ease;
+}
+
+body.landing-page.is-lit .footer-town .ft-win {
+  fill: #ffe081;
+}
+
+.footer-town .ft-glow {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+body.landing-page.is-lit .footer-town .ft-glow {
+  opacity: 1;
+}
+
+.footer-town .ft-smoke {
+  animation: footer-smoke 3.6s steps(4, end) infinite;
+}
+
+.footer-town .ft-smoke--2 {
+  animation-delay: 1.2s;
+}
+
+.footer-town .ft-smoke--3 {
+  animation-delay: 2.4s;
+}
+
+@keyframes footer-smoke {
+  0% { transform: translate(0, 0); opacity: 0.65; }
+  50% { transform: translate(4px, -6px); opacity: 0.4; }
+  100% { transform: translate(8px, -12px); opacity: 0; }
 }
 
 .bg-island {
