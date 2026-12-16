@@ -568,7 +568,7 @@
 
     // Gentle deterministic bob (frozen when the clock is paused;
     // a static dusk scene under reduced motion draws it once at rest)
-    const islandBob = Math.round(Math.sin(totalMinutes * 0.35) * 2);
+    const islandBob = Math.round(Math.sin(totalMinutes * 0.10) * 2);
     iCtx.save();
     iCtx.translate(0, islandBob);
 
