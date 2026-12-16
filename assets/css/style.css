@@ -3060,24 +3060,28 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
 }
 
 .section__header--quest .quest-badge {
-  flex-shrink: 0;
+  flex: 0 1 auto;
   align-self: center;
+  max-width: 100%;
 }
 
 .quest-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 600;
+  line-height: 1.35;
   letter-spacing: 0.03em;
   color: var(--gold-bright);
   background: rgba(231, 195, 76, 0.12);
   border: 1px solid rgba(231, 195, 76, 0.45);
   border-radius: var(--radius-sm);
   padding: 6px 12px;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .quest-badge.is-complete {
