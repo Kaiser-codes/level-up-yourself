@@ -4154,13 +4154,44 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   grid-column: 1 / -1;
 }
 
+.portal-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+  gap: var(--s-5);
+  align-items: stretch;
+}
+
+.portal-guide {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-3);
+  border-top: 4px solid var(--gold);
+  min-width: 0;
+}
+
+.portal-guide h2 {
+  font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+  margin: 0;
+}
+
+.portal-guide__cta {
+  margin-top: var(--s-2);
+  padding: var(--s-3);
+  border-radius: var(--radius-sm);
+  background: rgba(231, 195, 76, 0.12);
+  border: 1px solid rgba(231, 195, 76, 0.35);
+  font-size: 0.9rem;
+  color: var(--gold-bright);
+}
+
 .portal-meadow {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  min-height: clamp(440px, 60vw, 620px);
+  min-height: clamp(420px, 50vw, 560px);
   padding: var(--s-6) var(--s-4) var(--s-5);
   border-radius: var(--radius-lg);
   border: 2px solid rgba(99, 197, 255, 0.32);
@@ -4170,6 +4201,7 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   box-shadow: 0 22px 48px rgba(6, 4, 16, 0.55);
   overflow: hidden;
   isolation: isolate;
+  min-width: 0;
 }
 
 .portal-meadow__sky {
@@ -4331,6 +4363,12 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (max-width: 960px) {
+  .portal-stage {
+    grid-template-columns: 1fr;
   }
 }
 
