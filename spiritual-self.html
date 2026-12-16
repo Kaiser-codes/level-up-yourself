@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/activities.js" defer></script>
 </head>
 <body class="inner-page page--spiritual">
   <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
@@ -91,39 +92,33 @@
       
         </div>
         <div class="layout-block layout-block--situations">
-        <div class="section__header">
-          <h2 id="situations-heading">Situational question</h2>
-        </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add situational question here.]</p>
+        <div class="section__header section__header--quest">
+          <div>
+            <h2 id="situations-heading">The Moral Compass</h2>
+            <p>Walk through four everyday dilemmas. There are no &ldquo;right&rdquo; scores&mdash;each choice lights up the value you leaned on most.</p>
+          </div>
+          <span class="quest-badge" data-quest-badge="spiritual">Quest: 0 / 4 dilemmas</span>
         </div>
 
-        <form class="card spaced-top" data-choice-form novalidate>
-          <p><span class="sample-tag">Sample layout only</span> This demo shows how a choice and response works. It is not lesson material, and nothing is saved or sent.</p>
-          <fieldset class="choice-list">
-            <legend>[Sample situation: the content team will replace this question.]</legend>
-            <div class="choice-list__option">
-              <input type="radio" id="choice-a" name="sample-choice" value="a">
-              <label for="choice-a">Sample option A</label>
-            </div>
-            <div class="choice-list__option">
-              <input type="radio" id="choice-b" name="sample-choice" value="b">
-              <label for="choice-b">Sample option B</label>
-            </div>
-            <div class="choice-list__option">
-              <input type="radio" id="choice-c" name="sample-choice" value="c">
-              <label for="choice-c">Sample option C</label>
-            </div>
-          </fieldset>
-          <div class="form-field">
-            <label for="choice-reason">Why did you choose this? (optional)</label>
-            <textarea id="choice-reason" name="choice-reason" rows="3"></textarea>
+        <div class="card activity-panel" id="spiritual-activity" data-activity="spiritual">
+          <div class="activity-panel__top">
+            <p class="storage-note"><span class="sample-tag">Sample scenarios</span> Content team can edit scenarios in <code>assets/js/activities.js</code>. Choices stay in this browser only.</p>
+            <button type="button" class="button button--secondary button--sm" id="spiritual-reset">Restart compass</button>
           </div>
-          <button class="button" type="submit">Show my response</button>
-          <p class="feedback" role="status" aria-live="polite"></p>
-        </form>
-      
+
+          <div class="compass-layout">
+            <div class="dialogue-stage">
+              <div class="dialogue-progress" id="spiritual-steps" aria-label="Dilemma progress"></div>
+              <div class="dialogue-box" id="spiritual-dialogue" aria-live="polite"></div>
+            </div>
+
+            <aside class="compass-panel" aria-label="Values compass">
+              <h3 class="activity-subheading">Values Lit Up</h3>
+              <div class="compass-candles" id="spiritual-candles"></div>
+              <p class="compass-summary" id="spiritual-summary">Make a choice in the dialogue box to light your first lantern.</p>
+            </aside>
+          </div>
+        </div>
         </div>
         <div class="layout-block layout-block--reflection">
         <div class="section__header">

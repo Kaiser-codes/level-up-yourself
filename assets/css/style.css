@@ -2913,5 +2913,1053 @@ input[type="range"]:active, input[type="range"]:active::-webkit-slider-thumb { c
 
 .zone-select { width: 100%; min-width: 0; min-height: 36px; margin-block: 8px; background: #0f0d12; color: #fff3cf; border: 1px solid var(--line-soft); font: inherit; font-size: 0.8rem; cursor: var(--cur-pointer); }
 .zone-hint { margin: 0 0 6px; font-size: 0.75rem; opacity: 0.8; }
+
+/* Lesson content lists & interactive activities (Levels 3-5) */
+.lesson-card p + .lesson-subhead,
+.lesson-list + .lesson-subhead {
+  margin-top: var(--s-4);
+}
+
+.lesson-subhead {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--gold-bright);
+  margin-bottom: var(--s-2);
+}
+
+.lesson-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--s-2);
+}
+
+.lesson-list li {
+  line-height: 1.55;
+}
+
+.matchmaker__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.matchmaker__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.matchmaker__col-title {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: var(--s-1);
+}
+
+.match-btn,
+.quiz-pill {
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--text);
+  background: var(--bg-deep);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  padding: var(--s-3) var(--s-4);
+  min-height: 46px;
+  cursor: var(--cur-pointer);
+  transition: border-color var(--ease-step), background var(--ease-step), color var(--ease-step);
+}
+
+.match-btn:hover:not(:disabled),
+.quiz-pill:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.match-btn.is-selected {
+  border-color: var(--gold-bright);
+  background: rgba(231, 195, 76, 0.16);
+  color: var(--gold-bright);
+}
+
+.match-btn.is-matched,
+.quiz-pill.is-correct {
+  border-color: var(--success);
+  background: rgba(88, 196, 134, 0.16);
+  color: var(--text);
+}
+
+.match-btn.is-wrong,
+.quiz-pill.is-wrong {
+  border-color: var(--error);
+  background: rgba(232, 93, 93, 0.16);
+}
+
+.match-btn:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.matchmaker__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+
+.matchmaker__score {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  margin: 0;
+}
+
+.meaning-quiz__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-4);
+}
+
+.meaning-quiz__item {
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: rgba(15, 13, 18, 0.55);
+}
+
+.meaning-quiz__prompt {
+  margin: 0 0 var(--s-3);
+  font-weight: 500;
+}
+
+.meaning-quiz__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.quiz-pill {
+  text-align: center;
+  min-height: 40px;
+  padding: var(--s-2) var(--s-4);
+}
+
+.meaning-quiz__result {
+  margin: var(--s-2) 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.meaning-quiz__result:empty {
+  display: none;
+}
+
+.meaning-quiz__result.is-correct {
+  color: var(--success);
+}
+
+.meaning-quiz__result.is-wrong {
+  color: var(--error);
+}
+
+@media (max-width: 640px) {
+  .matchmaker__grid {
+    grid-template-columns: 1fr;
+  }
+}
 html.sky-grab, html.sky-grab * { cursor: var(--cur-grab) !important; }
 html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-select: none; }
+
+/* ==========================================================================
+   11. Interactive Activities & Town Passport
+   ========================================================================== */
+.button--sm {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+}
+
+.section__header--quest {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+
+.quest-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--gold-bright);
+  background: rgba(231, 195, 76, 0.12);
+  border: 1px solid rgba(231, 195, 76, 0.45);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+
+.quest-badge.is-complete {
+  color: var(--on-gold);
+  background: var(--gold);
+  border-color: var(--gold-bright);
+}
+
+.activity-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  border-top: 4px solid var(--page-accent, var(--gold));
+}
+
+.page--material .layout-block--possessions .activity-panel {
+  grid-column: 1 / -1;
+}
+
+.activity-panel__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.activity-panel__top .storage-note {
+  margin: 0;
+}
+
+.activity-subheading {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--gold-bright);
+  margin: 0 0 var(--s-3);
+}
+
+.activity-divider {
+  margin-top: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px dashed var(--line);
+}
+
+/* Town Passport (Homepage + Journey Dots) */
+.passport-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+  background: linear-gradient(180deg, rgba(28, 22, 48, 0.92), rgba(16, 12, 30, 0.94));
+  border: 1px solid rgba(231, 195, 76, 0.35);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: var(--s-4) var(--s-5);
+  margin-bottom: var(--s-5);
+}
+
+.passport-bar__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 190px;
+}
+
+.passport-bar__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.passport-bar__count {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.passport-bar__track {
+  flex: 1 1 200px;
+  height: 12px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.passport-bar__fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--gold), var(--green));
+  transition: width 260ms steps(6, end);
+}
+
+.passport-stamp {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--on-gold);
+  background: var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+}
+
+.section-card.is-quest-complete {
+  border-color: rgba(231, 195, 76, 0.65);
+}
+
+.journey-steps__dot.is-quest-stamped {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(231, 195, 76, 0.3);
+}
+
+.journey-steps__dot.is-quest-stamped::after {
+  content: "★";
+  font-size: 0.6rem;
+  color: var(--gold-bright);
+  margin-left: 2px;
+}
+
+/* 1. Observatory — Pack Your Adventurer's Inventory */
+.inventory-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: var(--s-2);
+}
+
+.item-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 78px;
+  padding: var(--s-3) var(--s-2);
+  background: var(--bg-deep);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color var(--ease-step), transform var(--ease-step), background var(--ease-step);
+}
+
+.item-tile:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.item-tile.is-equipped {
+  border-color: var(--gold-bright);
+  background: rgba(231, 195, 76, 0.16);
+  color: var(--gold-bright);
+}
+
+.item-tile__icon {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.item-tile__name {
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.custom-item-form {
+  margin-top: var(--s-4);
+  padding-top: var(--s-4);
+  border-top: 1px dashed var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.custom-item-form label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.custom-item-form__row {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.custom-item-form__row input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+}
+
+.inventory-pack__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+
+.inventory-pack__head .activity-subheading {
+  margin: 0;
+}
+
+.slot-counter {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--gold-bright);
+}
+
+.backpack-slots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.backpack-empty {
+  padding: var(--s-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.backpack-slot {
+  background: rgba(15, 13, 18, 0.78);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--page-accent, var(--gold));
+  border-radius: var(--radius-sm);
+  padding: var(--s-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.backpack-slot__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.backpack-slot__title {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.slot-remove {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 0.78rem;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.slot-remove:hover {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.slot-cats,
+.flip-card__rates,
+.trait-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cat-chip,
+.trait-chip {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-deep);
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: border-color var(--ease-step), background var(--ease-step), color var(--ease-step);
+}
+
+.cat-chip:hover,
+.trait-chip:hover {
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+.cat-chip.is-active,
+.trait-chip.is-used {
+  border-color: var(--gold-bright);
+  background: rgba(231, 195, 76, 0.2);
+  color: var(--gold-bright);
+}
+
+.slot-note {
+  width: 100%;
+  background: var(--bg-deep);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 0.86rem;
+}
+
+.meter-card {
+  margin-top: var(--s-4);
+  padding: var(--s-4);
+  background: rgba(15, 13, 18, 0.72);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.meter-bar {
+  display: flex;
+  height: 14px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: var(--s-3);
+}
+
+.meter-bar__seg {
+  height: 100%;
+  transition: width 220ms steps(5, end);
+}
+
+.meter-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  font-size: 0.82rem;
+  margin-bottom: var(--s-2);
+}
+
+.meter-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meter-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.meter-insight {
+  font-size: 0.9rem;
+  color: var(--gold-bright);
+}
+
+/* 2. Chapel — The Moral Compass */
+.compass-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+
+.dialogue-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+
+.dialogue-step {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.dialogue-step.is-active {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.dialogue-step.is-answered {
+  border-color: var(--success);
+  background: rgba(153, 212, 173, 0.14);
+}
+
+.dialogue-box {
+  background: rgba(15, 13, 18, 0.82);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--page-accent, var(--gold));
+  border-radius: var(--radius-md);
+  padding: var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.dialogue-box__speaker {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.dialogue-box__prompt {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.dialogue-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.dialogue-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  text-align: left;
+  padding: var(--s-3) var(--s-4);
+  background: var(--bg-deep);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color var(--ease-step), background var(--ease-step);
+}
+
+.dialogue-choice:hover {
+  border-color: var(--gold);
+}
+
+.dialogue-choice.is-picked {
+  border-color: var(--gold-bright);
+  background: rgba(231, 195, 76, 0.16);
+}
+
+.dialogue-choice__tag {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.dialogue-reveal {
+  padding: var(--s-3) var(--s-4);
+  background: rgba(153, 212, 173, 0.1);
+  border: 1px solid rgba(153, 212, 173, 0.4);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+
+.dialogue-reveal__title {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  color: var(--green);
+}
+
+.compass-panel {
+  background: rgba(15, 13, 18, 0.75);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--s-4);
+}
+
+.compass-candles {
+  display: grid;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+
+.candle-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  opacity: 0.65;
+}
+
+.candle-item.is-lit {
+  opacity: 1;
+  border-color: var(--gold);
+  background: rgba(231, 195, 76, 0.12);
+}
+
+.candle-item__count {
+  color: var(--gold-bright);
+  font-family: var(--font-mono);
+}
+
+.compass-summary {
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+/* 3. Bahay Kubo — Filipino Value Flip-Cards */
+.flip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+
+.flip-card {
+  background: rgba(15, 13, 18, 0.78);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color var(--ease-step);
+}
+
+.flip-card.is-rated {
+  border-color: var(--gold);
+}
+
+.flip-card__toggle {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.flip-card__tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.flip-card__title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.flip-card__hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.flip-card__body {
+  padding: 0 var(--s-4) var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  border-top: 1px dashed var(--line-soft);
+  padding-top: var(--s-3);
+  font-size: 0.9rem;
+}
+
+/* 4. Workshop — Forge Your Lantern */
+.workshop-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.85fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+
+.workshop-stations {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.workshop-station {
+  background: rgba(15, 13, 18, 0.72);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--page-accent, var(--gold));
+  border-radius: var(--radius-sm);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.workshop-station__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.workshop-station__num {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: rgba(78, 168, 171, 0.18);
+  border: 1px solid rgba(78, 168, 171, 0.5);
+  color: var(--gold-bright);
+}
+
+.workshop-station label {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.workshop-station input {
+  width: 100%;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+}
+
+.lantern-forge {
+  background: rgba(15, 13, 18, 0.82);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  text-align: center;
+}
+
+.lantern-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.lantern-svg {
+  width: 120px;
+  height: 150px;
+}
+
+.lantern-pane {
+  transition: fill 220ms steps(4, end);
+}
+
+.lantern-pane.is-lit {
+  fill: #FFE081;
+}
+
+.lantern-visual.is-forged .lantern-svg {
+  filter: drop-shadow(0 0 14px rgba(255, 224, 129, 0.55));
+}
+
+.lantern-status {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
+.motto-card {
+  width: 100%;
+  background: var(--bg-deep);
+  border: 1px solid rgba(231, 195, 76, 0.35);
+  border-radius: var(--radius-sm);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.motto-card__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.motto-card__text {
+  font-size: 0.94rem;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+/* 5. Castle Keep — Quest Steps XP & Character Card */
+.page--personal #planner-form .quest-steps-box {
+  grid-column: 1 / -1;
+  background: rgba(15, 13, 18, 0.72);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--s-4);
+  margin-top: var(--s-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.quest-steps-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.quest-steps-box__head .activity-subheading {
+  margin: 0;
+}
+
+.xp-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--on-gold);
+  background: var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+}
+
+.xp-bar {
+  height: 12px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.xp-bar__fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--gold), var(--green));
+  transition: width 220ms steps(5, end);
+}
+
+.quest-steps-add {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.quest-steps-add input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+}
+
+.quest-step-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.quest-step-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: 8px 12px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+}
+
+.quest-step-item.is-done {
+  border-color: var(--success);
+  opacity: 0.82;
+}
+
+.quest-step-item.is-done span {
+  text-decoration: line-through;
+}
+
+.quest-step-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  flex: 1;
+}
+
+.quest-step-empty {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.char-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s-4);
+}
+
+.char-card__actions {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.char-card__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+
+.char-card__col,
+.char-card__goal {
+  background: rgba(15, 13, 18, 0.72);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  padding: var(--s-4);
+}
+
+.char-card__goal {
+  border-left: 3px solid var(--gold);
+}
+
+@media (max-width: 860px) {
+  .inventory-layout,
+  .compass-layout,
+  .workshop-layout,
+  .char-card__grid {
+    grid-template-columns: 1fr;
+  }
+}

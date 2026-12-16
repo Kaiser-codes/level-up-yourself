@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/activities.js" defer></script>
 </head>
 <body class="inner-page page--material">
   <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
@@ -91,17 +92,52 @@
       
         </div>
         <div class="layout-block layout-block--possessions">
-        <div class="section__header">
-          <h2 id="possessions-heading">Meaningful possessions and personal identity</h2>
+        <div class="section__header section__header--quest">
+          <div>
+            <h2 id="possessions-heading">Pack your adventurer&rsquo;s inventory</h2>
+            <p>Pick up to 5 possessions that represent your Material Self, tag why each one matters, and add a short item story.</p>
+          </div>
+          <span class="quest-badge" data-quest-badge="material">Quest: Pack 3+ items</span>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add possessions / personal identity reflection activity here.]</p>
+
+        <div class="card activity-panel" id="material-activity" data-activity="material">
+          <div class="activity-panel__top">
+            <p class="storage-note">Interactive quest (browser-only &mdash; saved only on this device). <span class="sample-tag">Editable starter items</span></p>
+            <button type="button" class="button button--secondary button--sm" id="material-reset">Empty backpack</button>
+          </div>
+
+          <div class="inventory-layout">
+            <div class="inventory-shelf">
+              <h3 class="activity-subheading">1. Choose items to equip</h3>
+              <div class="item-grid" id="material-item-shelf" role="group" aria-label="Available possessions"></div>
+
+              <form class="custom-item-form" id="material-custom-form" novalidate>
+                <label for="material-custom-name">Or add your own meaningful possession</label>
+                <div class="custom-item-form__row">
+                  <input type="text" id="material-custom-name" maxlength="36" placeholder="e.g., Grandmother's watch, guitar, sketchbook">
+                  <button type="submit" class="button button--secondary button--sm">+ Add item</button>
+                </div>
+                <p class="feedback" id="material-custom-feedback" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+
+            <div class="inventory-pack">
+              <div class="inventory-pack__head">
+                <h3 class="activity-subheading">2. Your Life Backpack</h3>
+                <span class="slot-counter" id="material-slot-count">0 / 5 slots</span>
+              </div>
+
+              <div class="backpack-slots" id="material-backpack" aria-live="polite"></div>
+
+              <div class="meter-card" id="material-meter">
+                <h4 class="activity-subheading">Material Self Breakdown</h4>
+                <div class="meter-bar" id="material-meter-bar" role="img" aria-label="Material self balance meter"></div>
+                <ul class="meter-legend" id="material-meter-legend"></ul>
+                <p class="meter-insight" id="material-meter-insight">Equip at least 3 items to see what your possessions say about you.</p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="image-placeholder spaced-top">
-          <p>Image placeholder &ndash; the design team can add an approved illustration here.</p>
-        </div>
-      
         </div>
         <div class="layout-block layout-block--prompts">
         <div class="section__header">

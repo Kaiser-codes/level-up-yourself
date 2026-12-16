@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/activities.js" defer></script>
 </head>
 <body class="inner-page page--personal">
   <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
@@ -74,9 +75,8 @@
         <div class="section__header">
           <h2 id="intro-heading">Introduction</h2>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add lesson-based introduction here.]</p>
+        <div class="card">
+          <p>Congratulations! You made it to Level 5: Castle Keep! Philosophers agree that knowing yourself is the first step to a happy and meaningful life. Just like what Socrates said &mdash; &ldquo;Know thyself&rdquo; &mdash; in this final level, you will name your strengths, find areas to improve, and set goals you can reach.</p>
         </div>
       
         </div>
@@ -84,43 +84,69 @@
         <div class="section__header">
           <h2 id="explanation-heading">About personal development</h2>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add short explanation of personal development from the lesson here.]</p>
+        <div class="card lesson-card">
+          <p>Personal development means growing into a better version of yourself. The self is not fixed; instead, we keep molding, shaping, and developing ourselves over time.</p>
+          <h3 class="lesson-subhead">Socrates asked three questions that can guide you:</h3>
+          <ul class="lesson-list">
+            <li><strong>Who am I?</strong> These are your strengths and your areas to improve.</li>
+            <li><strong>Who should I be?</strong> These are your values and goals.</li>
+            <li><strong>Who will I become?</strong> These are the steps you take now to get there.</li>
+          </ul>
         </div>
       
         </div>
         <div class="layout-block layout-block--planner">
-        <div class="section__header">
-          <h2 id="planner-heading">Self-improvement planner</h2>
-          <p>Fill in all three fields, then show your summary.</p>
+        <div class="section__header section__header--quest">
+          <div>
+            <h2 id="planner-heading">Adventurer Character Sheet &amp; Quest Log</h2>
+            <p>Pick quick traits or write your own, add mini-steps to earn XP, and forge your Level Up Character Card.</p>
+          </div>
+          <span class="quest-badge" data-quest-badge="personal">Quest: Forge your card</span>
         </div>
         <form class="card" id="planner-form" novalidate>
-          <p class="storage-note">This planner works only in your browser. When you press &ldquo;Show my summary&rdquo;, your entries are stored in this browser on this device only (never sent to a server). Use &ldquo;Clear my entries&rdquo; to remove them.</p>
+          <p class="storage-note">This planner works only in your browser. When you press &ldquo;Forge Character Card&rdquo;, your entries are stored in this browser on this device only (never sent to a server). Use &ldquo;Clear my entries&rdquo; to remove them.</p>
 
           <div class="form-field">
-            <label for="planner-strengths">My strengths</label>
-            <span class="form-hint" id="planner-strengths-hint">Write one strength per line.</span>
+            <label for="planner-strengths">My strengths (Buffs)</label>
+            <span class="form-hint" id="planner-strengths-hint">Click quick chips or write one strength per line.</span>
+            <div class="trait-chips" id="strength-chips" role="group" aria-label="Quick strength suggestions"></div>
             <textarea id="planner-strengths" name="strengths" rows="4" aria-describedby="planner-strengths-hint planner-strengths-error"></textarea>
             <span class="field-error" id="planner-strengths-error"></span>
           </div>
 
           <div class="form-field">
-            <label for="planner-improvements">Areas for improvement</label>
-            <span class="form-hint" id="planner-improvements-hint">Write one area per line.</span>
+            <label for="planner-improvements">Areas for improvement (Training Quests)</label>
+            <span class="form-hint" id="planner-improvements-hint">Click quick chips or write one area per line.</span>
+            <div class="trait-chips" id="improvement-chips" role="group" aria-label="Quick improvement suggestions"></div>
             <textarea id="planner-improvements" name="improvements" rows="4" aria-describedby="planner-improvements-hint planner-improvements-error"></textarea>
             <span class="field-error" id="planner-improvements-error"></span>
           </div>
 
           <div class="form-field">
-            <label for="planner-goal">One achievable goal</label>
+            <label for="planner-goal">One achievable goal (Main Quest)</label>
             <span class="form-hint" id="planner-goal-hint">Make it specific and something you can realistically do.</span>
-            <input type="text" id="planner-goal" name="goal" aria-describedby="planner-goal-hint planner-goal-error">
+            <input type="text" id="planner-goal" name="goal" aria-describedby="planner-goal-hint planner-goal-error" placeholder="e.g., Study 30 minutes every evening for two weeks">
             <span class="field-error" id="planner-goal-error"></span>
           </div>
 
+          <div class="quest-steps-box" id="quest-steps-box">
+            <div class="quest-steps-box__head">
+              <div>
+                <h3 class="activity-subheading">Mini-Steps Checklist (Earn XP)</h3>
+                <p class="form-hint">Break your Main Quest into 2&ndash;3 tiny steps and check them off to level up.</p>
+              </div>
+              <span class="xp-badge" id="quest-xp-badge">LVL 1 &middot; 0% XP</span>
+            </div>
+            <div class="xp-bar" role="presentation"><div class="xp-bar__fill" id="quest-xp-fill"></div></div>
+            <div class="quest-steps-add">
+              <input type="text" id="quest-step-input" maxlength="80" placeholder="Add a small action step (e.g., Put phone in another room)" aria-label="New action step">
+              <button type="button" class="button button--secondary button--sm" id="quest-step-add">+ Add step</button>
+            </div>
+            <ul class="quest-step-list" id="quest-step-list"></ul>
+          </div>
+
           <div class="button-row">
-            <button class="button" type="submit">Show my summary</button>
+            <button class="button" type="submit">Forge Character Card</button>
             <button class="button button--secondary" type="button" id="planner-clear">Clear my entries</button>
           </div>
 

@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/activities.js" defer></script>
 </head>
 <body class="landing-page">
   <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
@@ -144,6 +145,18 @@
           </div>
           <p>Follow the cottages in order along the island road, or jump straight to the stop you want to explore.</p>
         </div>
+
+        <div class="passport-bar" id="town-passport" aria-live="polite">
+          <div class="passport-bar__info">
+            <span class="passport-bar__eyebrow">Town Passport</span>
+            <strong class="passport-bar__count" id="passport-count">0 / 5 Quests Completed</strong>
+          </div>
+          <div class="passport-bar__track" role="presentation">
+            <div class="passport-bar__fill" id="passport-fill"></div>
+          </div>
+          <button type="button" class="button button--secondary button--sm" id="passport-reset">Reset passport</button>
+        </div>
+
         <ul class="card-grid card-grid--bento">
           <li class="section-card section-card--material">
             <div class="section-card__meta">
