@@ -1013,8 +1013,15 @@
     if (!stage) return;
     const sRect = stage.getBoundingClientRect();
     const r = spot.getBoundingClientRect();
-    tooltip.style.left = ((r.left - sRect.left + r.width / 2) / sRect.width * 100) + '%';
-    tooltip.style.top = ((r.top - sRect.top) / sRect.height * 100) + '%';
+    const placeSide = id === 'castle';
+    tooltip.classList.toggle('building-tooltip--side', placeSide);
+    if (placeSide) {
+      tooltip.style.left = ((r.left - sRect.left) / sRect.width * 100) + '%';
+      tooltip.style.top = ((r.top - sRect.top + r.height / 2) / sRect.height * 100) + '%';
+    } else {
+      tooltip.style.left = ((r.left - sRect.left + r.width / 2) / sRect.width * 100) + '%';
+      tooltip.style.top = ((r.top - sRect.top) / sRect.height * 100) + '%';
+    }
     tooltip.hidden = false;
   }
 

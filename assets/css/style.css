@@ -581,6 +581,10 @@ a:hover {
   pointer-events: none;
 }
 
+.building-tooltip--side {
+  transform: translate(calc(-100% - 14px), -50%);
+}
+
 #tooltip-title {
   font-family: var(--font-display);
   font-size: 1.25rem;
