@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
 </head>
-<body>
+<body class="inner-page page--personal">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
@@ -54,8 +54,9 @@
       </div>
     </div>
 
-    <section class="section" aria-labelledby="intro-heading">
-      <div class="container content-block">
+    <section class="section page-layout page-layout--personal" aria-labelledby="intro-heading">
+      <div class="container page-layout__grid">
+        <div class="layout-block layout-block--intro">
         <div class="section__header">
           <h2 id="intro-heading">Introduction</h2>
         </div>
@@ -63,8 +64,9 @@
           <p class="placeholder__label">Placeholder</p>
           <p>[Content team: add lesson-based introduction here.]</p>
         </div>
-      </div>
-      <div class="container content-block">
+      
+        </div>
+        <div class="layout-block layout-block--explanation">
         <div class="section__header">
           <h2 id="explanation-heading">About personal development</h2>
         </div>
@@ -72,8 +74,9 @@
           <p class="placeholder__label">Placeholder</p>
           <p>[Content team: add short explanation of personal development from the lesson here.]</p>
         </div>
-      </div>
-      <div class="container content-block">
+      
+        </div>
+        <div class="layout-block layout-block--planner">
         <div class="section__header">
           <h2 id="planner-heading">Self-improvement planner</h2>
           <p>Fill in all three fields, then show your summary.</p>
@@ -110,8 +113,9 @@
           <p class="feedback" id="planner-feedback" role="status" aria-live="polite"></p>
           <div class="planner-summary" id="planner-summary" aria-live="polite"></div>
         </form>
+      
+        </div>
       </div>
-
     </section>
 
     <nav class="section-pager" aria-label="Section navigation">

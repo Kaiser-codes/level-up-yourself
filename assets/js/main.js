@@ -7,6 +7,7 @@
    2. Choice / response scaffold (Spiritual Self page)
    3. Personal development planner (Level Up page)
    4. Island town + house navigation (homepage only)
+   5. Gold checkerboard page transition
    ========================================================================== */
 
 (function () {
@@ -768,10 +769,93 @@
       drawScene();
     }
   }
+  /* 5. Page transition
+     Clicking an internal page link floods the screen with a gold
+     checkerboard, swaps to the night background with a "Now entering"
+     caption, then navigates. Modified clicks (new tab/window), same-page
+     anchors, external links, and reduced-motion users keep normal
+     browser behaviour. Plain links always work if this script fails.
+     ---------------------------------------------------------------------- */
+  function initPageTransition() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var PAGE_TITLES = {
+      "material-self.html": "Discover Yourself",
+      "spiritual-self.html": "Know Your Values",
+      "filipino-identity.html": "Embrace Your Roots",
+      "meaning-of-life.html": "Find Your Purpose",
+      "personal-development.html": "Level Up",
+      "index.html": "The Town",
+    };
+
+    var overlay = document.createElement("div");
+    overlay.className = "page-transition";
+    overlay.setAttribute("aria-hidden", "true");
+
+    var text = document.createElement("span");
+    text.className = "page-transition__text";
+    var label = document.createElement("span");
+    label.className = "page-transition__label";
+    label.textContent = "Now entering";
+    var title = document.createElement("span");
+    title.className = "page-transition__title";
+    text.appendChild(label);
+    text.appendChild(title);
+    overlay.appendChild(text);
+    document.body.appendChild(overlay);
+
+    var navigating = false;
+
+    document.addEventListener("click", function (event) {
+      if (navigating || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!event.target || typeof event.target.closest !== "function") return;
+
+      var link = event.target.closest("a[href]");
+      if (!link) return;
+
+      var href = link.getAttribute("href") || "";
+      if (href.charAt(0) === "#" || href.indexOf(".html") === -1) return;
+      if (/^(https?:)?\/\//i.test(href) || /^(mailto:|tel:)/i.test(href)) return;
+
+      // Let same-page anchors (e.g. index.html#sections) scroll normally.
+      try {
+        var dest = new URL(link.href, window.location.href);
+        if (dest.pathname === window.location.pathname && dest.hash) return;
+      } catch (error) {
+        return;
+      }
+
+      event.preventDefault();
+      navigating = true;
+
+      var file = href.split("#")[0].split("/").pop();
+      title.textContent =
+        PAGE_TITLES[file] ||
+        link.textContent.trim().replace(/\s+/g, " ").slice(0, 60) ||
+        "LEVEL UP YOUR SELF";
+
+      overlay.classList.add("is-active");
+      window.setTimeout(function () {
+        overlay.classList.add("is-cover");
+      }, 340);
+      window.setTimeout(function () {
+        window.location.href = link.href;
+      }, 560);
+    });
+
+    // Coming back (e.g. browser Back) should never leave the overlay up.
+    window.addEventListener("pageshow", function () {
+      navigating = false;
+      overlay.classList.remove("is-active", "is-cover");
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initMobileNav();
     initChoiceForms();
     initPlanner();
     initIsland();
+    initPageTransition();
   });
 })();

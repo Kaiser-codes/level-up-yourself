@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
 </head>
-<body>
+<body class="inner-page page--material">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
@@ -54,8 +54,9 @@
       </div>
     </div>
 
-    <section class="section" aria-labelledby="intro-heading">
-      <div class="container content-block">
+    <section class="section page-layout page-layout--material" aria-labelledby="intro-heading">
+      <div class="container page-layout__grid">
+        <div class="layout-block layout-block--intro">
         <div class="section__header">
           <h2 id="intro-heading">Introduction</h2>
         </div>
@@ -63,8 +64,9 @@
           <p class="placeholder__label">Placeholder</p>
           <p>[Content team: add lesson-based introduction here.]</p>
         </div>
-      </div>
-      <div class="container content-block">
+      
+        </div>
+        <div class="layout-block layout-block--concepts">
         <div class="section__header">
           <h2 id="concepts-heading">Key concepts</h2>
         </div>
@@ -72,8 +74,9 @@
           <p class="placeholder__label">Placeholder</p>
           <p>[Content team: add key concepts from the lesson on the Material Self here.]</p>
         </div>
-      </div>
-      <div class="container content-block">
+      
+        </div>
+        <div class="layout-block layout-block--possessions">
         <div class="section__header">
           <h2 id="possessions-heading">Meaningful possessions and personal identity</h2>
         </div>
@@ -84,8 +87,9 @@
         <div class="image-placeholder spaced-top">
           <p>Image placeholder &ndash; the design team can add an approved illustration here.</p>
         </div>
-      </div>
-      <div class="container content-block">
+      
+        </div>
+        <div class="layout-block layout-block--prompts">
         <div class="section__header">
           <h2 id="prompts-heading">Reflection prompts</h2>
           <p>Sample prompts below show how the cards work. The content team will replace them.</p>
@@ -109,8 +113,9 @@
         </div>
           </article>
         </div>
+      
+        </div>
       </div>
-
     </section>
 
     <nav class="section-pager" aria-label="Section navigation">

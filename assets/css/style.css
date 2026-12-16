@@ -1573,6 +1573,312 @@ textarea[aria-invalid="true"] {
   }
 }
 
+/* 11. Inner pages: DESIGN.md palette, layouts, transitions
+   Scoped to body.inner-page so the landing page keeps its exact
+   pushed look (castle neutrals); topic pages switch to the DESIGN.md
+   night palette when you "enter" a house. */
+body.inner-page {
+  --bg: #140f23;
+  --bg-deep: #0e0a1b;
+  --raised: #1f1935;
+  --raised-2: #241b3d;
+  --panel: rgba(36, 21, 42, 0.94);
+  --text: #fcf3cc;
+  --text-soft: #c9c2d4;
+  --muted: #a9a5b3;
+  --gold: #f5e171;
+  --gold-bright: #ffe89a;
+  --on-gold: #140f23;
+  --green: #8fe3b0;
+  --success: #8fe3b0;
+  --error: #ffab9e;
+  --line: #3e3560;
+  --line-soft: #2e2650;
+
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(252, 243, 204, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(252, 243, 204, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Entrance only (never on scroll): page header settles once on load */
+body.inner-page .page-header .eyebrow {
+  animation: hero-enter 500ms steps(5, end) both;
+}
+
+body.inner-page .page-header h1 {
+  animation: hero-enter 600ms steps(6, end) 80ms both;
+}
+
+body.inner-page .page-header__topic {
+  animation: hero-enter 600ms steps(6, end) 160ms both;
+}
+
+body.inner-page .progress {
+  animation: hero-enter 600ms steps(6, end) 240ms both;
+}
+
+/* Hover/press layer, taste numbers (scoped so landing motion is untouched) */
+body.inner-page .button:hover {
+  transform: translateY(-1px);
+}
+
+body.inner-page .button:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+body.inner-page .building-mark__house {
+  transition: transform 600ms steps(6, end);
+}
+
+body.inner-page .page-header:hover .building-mark__house {
+  transform: translateX(-50%) scale(1.03);
+}
+
+/* XP-style segmented progress bar */
+body.inner-page .progress__bar {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(20% - 2px),
+    var(--bg-deep) calc(20% - 2px),
+    var(--bg-deep) 20%
+  );
+}
+
+/* Per-page creative layouts over the same boilerplate content blocks */
+.page-layout__grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--s-7) var(--s-5);
+}
+
+.layout-block {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.layout-block > .placeholder {
+  flex: 1;
+}
+
+.layout-block .section__header {
+  margin-bottom: var(--s-4);
+}
+
+/* Material Self: side-by-side intro/concepts, wide possessions, prompts */
+.page--material .layout-block--intro { grid-column: span 7; }
+.page--material .layout-block--concepts { grid-column: span 5; }
+.page--material .layout-block--possessions { grid-column: span 12; }
+.page--material .layout-block--prompts { grid-column: span 12; }
+
+@media (min-width: 861px) {
+  .page--material .layout-block--possessions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--s-5);
+  }
+
+  .page--material .layout-block--possessions .section__header {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  .page--material .layout-block--possessions .image-placeholder {
+    margin-top: 0;
+  }
+}
+
+.page--material .prompt-grid {
+  counter-reset: prompt;
+}
+
+.page--material .prompt-grid .card {
+  position: relative;
+  padding-top: var(--s-7);
+  transition: transform var(--ease-step), border-color var(--ease-step);
+}
+
+.page--material .prompt-grid .card::before {
+  counter-increment: prompt;
+  content: counter(prompt, decimal-leading-zero);
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--gold);
+}
+
+.page--material .prompt-grid .card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+}
+
+/* Spiritual Self: signpost concepts beside the dilemma card */
+.page--spiritual .layout-block--intro { grid-column: span 12; }
+.page--spiritual .layout-block--concepts { grid-column: span 4; }
+.page--spiritual .layout-block--situations { grid-column: span 8; }
+.page--spiritual .layout-block--reflection { grid-column: span 12; }
+
+.page--spiritual .layout-block--situations form.card {
+  border-top: 4px solid var(--b-spiritual-roof);
+}
+
+/* Filipino Identity: plaza — activity beside intro, values as a wide board */
+.page--filipino .layout-block--intro { grid-column: 1 / 9; }
+.page--filipino .layout-block--activity {
+  grid-column: 9 / 13;
+  grid-row: 1;
+}
+.page--filipino .layout-block--values { grid-column: 1 / -1; }
+.page--filipino .layout-block--reflection { grid-column: span 12; }
+
+.page--filipino .layout-block--activity .placeholder {
+  background: var(--raised);
+}
+
+/* Meaning of Life: numbered journey chapters */
+.page--meaning .layout-block--intro { grid-column: span 5; }
+.page--meaning .layout-block--concepts { grid-column: span 7; }
+.page--meaning .layout-block--guided { grid-column: span 12; }
+.page--meaning .layout-block--activity { grid-column: span 12; }
+
+.page--meaning .layout-block--guided {
+  counter-reset: chapter;
+}
+
+.page--meaning .accordion {
+  counter-increment: chapter;
+  transition: border-color var(--ease-step);
+}
+
+.page--meaning .accordion:hover {
+  border-color: var(--gold);
+}
+
+.page--meaning .accordion summary::before {
+  content: counter(chapter, decimal-leading-zero);
+  width: auto;
+  height: auto;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.page--meaning .layout-block--activity .placeholder {
+  border-style: solid;
+  border-color: var(--line);
+  background: var(--raised);
+}
+
+/* Personal Development: planner as a quest board */
+.page--personal .layout-block--intro { grid-column: span 7; }
+.page--personal .layout-block--explanation { grid-column: span 5; }
+.page--personal .layout-block--planner { grid-column: span 12; }
+
+.page--personal #planner-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--s-5);
+}
+
+.page--personal #planner-form .storage-note,
+.page--personal #planner-form .form-field:nth-of-type(3),
+.page--personal #planner-form .button-row,
+.page--personal #planner-form .feedback,
+.page--personal #planner-form .planner-summary {
+  grid-column: 1 / -1;
+}
+
+body.inner-page .planner-summary:not(:empty) {
+  background: var(--bg-deep);
+  border: 1px solid var(--line-soft);
+  border-left: 6px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: var(--s-5);
+}
+
+@media (max-width: 860px) {
+  .layout-block {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+
+  .page--personal #planner-form {
+    grid-template-columns: 1fr;
+  }
+
+  .page--personal #planner-form > * {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Page transition: gold checkerboard wipe between pages (DESIGN.md §7,
+   shortened for demo pacing; skipped entirely under reduced motion) */
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  background-color: #f5e171;
+  background-image: conic-gradient(#140f23 25%, transparent 0 50%, #140f23 0 75%, transparent 0);
+  background-size: 32px 32px;
+  clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  transition: clip-path 320ms steps(8, end), visibility 0s 320ms;
+}
+
+.page-transition.is-active {
+  visibility: visible;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  transition: clip-path 320ms steps(8, end), visibility 0s;
+}
+
+.page-transition.is-cover {
+  background-color: #140f23;
+  background-image: none;
+}
+
+.page-transition__text {
+  text-align: center;
+  opacity: 0;
+  transition: opacity 120ms steps(2, end);
+}
+
+.page-transition.is-cover .page-transition__text {
+  opacity: 1;
+}
+
+.page-transition__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f5e171;
+}
+
+.page-transition__title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  color: #fcf3cc;
+  margin-top: var(--s-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    display: none !important;
+  }
+}
+
 /* Small utilities and progress widths (kept here so HTML has no inline styles) */
 .spaced-top {
   margin-top: var(--s-4);
