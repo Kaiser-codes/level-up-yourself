@@ -45,6 +45,7 @@
       <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
       <div class="container hero__inner">
         <div class="island-stage" id="island-stage">
+          <div class="island-canvas-wrap">
           <h1 id="hero-heading" class="hero__title">LEVEL UP YOUR SELF</h1>
           <canvas id="island-canvas" class="island-canvas" width="320" height="190" aria-hidden="true"></canvas>
           <div class="island-hotspots">
@@ -57,6 +58,23 @@
               <span id="tooltip-title"></span>
               <span id="tooltip-desc"></span>
               <span class="building-tooltip__cta">Click to enter</span>
+            </div>
+          </div>
+          </div>
+          <div class="clock-card">
+            <div class="clock-card__row">
+              <span class="clock-card__time"><span id="clock-display">18:42</span><span id="phase-display" class="clock-card__phase">DUSK</span></span>
+              <span class="clock-card__btns">
+                <button type="button" id="direction-toggle" class="clock-btn" aria-label="Toggle time direction"><span id="direction-label">FWD</span></button>
+                <button type="button" id="cycle-toggle" class="clock-btn clock-btn--primary"><span id="cycle-label">PAUSE</span></button>
+              </span>
+            </div>
+            <input id="time-slider" type="range" min="0" max="1439" value="1122" aria-label="Time of day scrubber">
+            <div class="time-presets">
+              <button type="button" class="time-preset" data-time="360">DAWN</button>
+              <button type="button" class="time-preset" data-time="750">NOON</button>
+              <button type="button" class="time-preset is-active" data-time="1122">DUSK</button>
+              <button type="button" class="time-preset" data-time="1360">NIGHT</button>
             </div>
           </div>
         </div>
@@ -79,22 +97,6 @@
                 <a href="meaning-of-life.html" data-building-pill="meaning"><span class="building-pills__dot building-pills__dot--meaning" aria-hidden="true"></span>Purpose</a>
                 <a href="personal-development.html" data-building-pill="castle"><span class="building-pills__dot building-pills__dot--castle" aria-hidden="true"></span>Level Up</a>
               </nav>
-            </div>
-          </div>
-          <div class="clock-card">
-            <div class="clock-card__row">
-              <span class="clock-card__time"><span id="clock-display">18:42</span><span id="phase-display" class="clock-card__phase">DUSK</span></span>
-              <span class="clock-card__btns">
-                <button type="button" id="direction-toggle" class="clock-btn" aria-label="Toggle time direction"><span id="direction-label">FWD</span></button>
-                <button type="button" id="cycle-toggle" class="clock-btn clock-btn--primary"><span id="cycle-label">PAUSE</span></button>
-              </span>
-            </div>
-            <input id="time-slider" type="range" min="0" max="1439" value="1122" aria-label="Time of day scrubber">
-            <div class="time-presets">
-              <button type="button" class="time-preset" data-time="360">DAWN</button>
-              <button type="button" class="time-preset" data-time="750">NOON</button>
-              <button type="button" class="time-preset is-active" data-time="1122">DUSK</button>
-              <button type="button" class="time-preset" data-time="1360">NIGHT</button>
             </div>
           </div>
         </div>

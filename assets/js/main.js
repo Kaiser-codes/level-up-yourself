@@ -299,7 +299,7 @@
     const noonTop = [52, 108, 178], noonBot = [132, 198, 224];
     const duskTop = [46, 32, 82], duskBot = [208, 114, 78];
 
-    if (h < 5) return { top: lerpRgb(nightTop, nightTop, 0), bot: lerpRgb(nightBot, nightBot, 0), starAlpha: 1, glow: 1, shade: 0.48, phase: 'STARLIT NIGHT' };
+    if (h < 5) return { top: lerpRgb(nightTop, nightTop, 0), bot: lerpRgb(nightBot, nightBot, 0), starAlpha: 1, glow: 1, shade: 0.48, phase: 'NIGHT' };
     if (h < 7.5) {
       const t = (h - 5) / 2.5;
       return { top: lerpRgb(nightTop, dawnTop, t), bot: lerpRgb(nightBot, dawnBot, t), starAlpha: 1 - t, glow: 1 - t * 0.5, shade: lerp(0.48, 0.14, t), phase: 'DAWN' };
@@ -308,7 +308,7 @@
       const t = (h - 7.5) / 3;
       return { top: lerpRgb(dawnTop, noonTop, t), bot: lerpRgb(dawnBot, noonBot, t), starAlpha: 0, glow: 0.15 * (1 - t), shade: lerp(0.14, 0, t), phase: 'MORNING' };
     }
-    if (h < 14) return { top: lerpRgb(noonTop, noonTop, 0), bot: lerpRgb(noonBot, noonBot, 0), starAlpha: 0, glow: 0, shade: 0, phase: 'HIGH NOON' };
+    if (h < 14) return { top: lerpRgb(noonTop, noonTop, 0), bot: lerpRgb(noonBot, noonBot, 0), starAlpha: 0, glow: 0, shade: 0, phase: 'NOON' };
     if (h < 16.5) {
       const t = (h - 14) / 2.5;
       return { top: lerpRgb(noonTop, noonTop, 0), bot: lerpRgb(noonBot, noonBot, 0), starAlpha: 0, glow: t * 0.12, shade: t * 0.04, phase: 'AFTERNOON' };
@@ -321,7 +321,7 @@
       const t = (h - 19.5) / 2;
       return { top: lerpRgb(duskTop, nightTop, t), bot: lerpRgb(duskBot, nightBot, t), starAlpha: 0.65 + t * 0.35, glow: 0.9 + t * 0.1, shade: lerp(0.24, 0.48, t), phase: 'TWILIGHT' };
     }
-    return { top: lerpRgb(nightTop, nightTop, 0), bot: lerpRgb(nightBot, nightBot, 0), starAlpha: 1, glow: 1, shade: 0.48, phase: 'STARLIT NIGHT' };
+    return { top: lerpRgb(nightTop, nightTop, 0), bot: lerpRgb(nightBot, nightBot, 0), starAlpha: 1, glow: 1, shade: 0.48, phase: 'NIGHT' };
   }
 
   // Interactive building hotspots & floating tooltip card

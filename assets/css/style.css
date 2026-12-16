@@ -446,8 +446,12 @@ a:hover {
 .island-stage {
   position: relative;
   width: min(1080px, 100%);
-  aspect-ratio: 320 / 190;
   margin-inline: auto;
+}
+
+.island-canvas-wrap {
+  position: relative;
+  aspect-ratio: 320 / 190;
 }
 
 /* Transform-only entrance: content is never hidden if an animation
@@ -728,6 +732,7 @@ a:hover {
 
 .clock-card__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
@@ -735,14 +740,15 @@ a:hover {
 
 .clock-card__time {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--s-3);
+  gap: var(--s-2) var(--s-3);
   min-width: 0;
 }
 
 #clock-display {
   font-family: var(--font-mono);
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 600;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -754,7 +760,7 @@ a:hover {
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--gold);
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .clock-card__btns {
@@ -1407,6 +1413,28 @@ textarea[aria-invalid="true"] {
 
 /* 9. Responsive rules
    ========================================================================== */
+/* Desktop: only the town clock moves — pinned to the island stage's
+   bottom-right corner so it is visible on the landing page without
+   scrolling. The island size and intro card keep their pushed layout. */
+@media (min-width: 861px) {
+  .clock-card {
+    position: absolute;
+    right: -40px;
+    bottom: -16px;
+    z-index: 6;
+    width: 300px;
+  }
+}
+
+/* Wide screens have room to push the clock further right/down so it
+   clears the waterfall instead of covering it */
+@media (min-width: 1280px) {
+  .clock-card {
+    right: -80px;
+    bottom: -24px;
+  }
+}
+
 @media (max-width: 1000px) {
   .building-mark {
     display: none;
@@ -1454,6 +1482,22 @@ textarea[aria-invalid="true"] {
 
   .building-tooltip {
     display: none;
+  }
+
+  /* Back to normal flow on tablet/mobile: HUD stacks under the island */
+  .island-stage {
+    width: 100%;
+  }
+
+  .hero-hud {
+    position: static;
+    margin-top: var(--s-5);
+  }
+
+  /* Clock sits in flow directly under the island on small screens */
+  .clock-card {
+    width: 100%;
+    margin-top: var(--s-4);
   }
 }
 
