@@ -2738,14 +2738,12 @@
   }
 
   /* 5. Page transition
-     GPU-composited top-to-bottom feathered gold-checkerboard curtain
-     (transform-only for zero stutter) with a dedicated "Now entering"
-     banner container positioned cleanly above the curtain.
+     Simple downward curtain + "Now entering" banner on link click.
+     No arrival overlay on the destination page so it loads cleanly.
      ---------------------------------------------------------------------- */
   function initPageTransition() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    var TRANSITION_KEY = "levelUpYourSelf.transitioning";
     var PAGE_TITLES = {
       "material-self.html": "Discover Yourself",
       "spiritual-self.html": "Know Your Values",
@@ -2763,7 +2761,6 @@
     var curtain = document.createElement("div");
     curtain.className = "page-transition__curtain";
 
-    // Dedicated "Now entering" container placed cleanly ABOVE the fade/curtain
     var banner = document.createElement("div");
     banner.className = "page-transition__banner";
     var label = document.createElement("span");
@@ -2777,38 +2774,6 @@
     overlay.appendChild(curtain);
     overlay.appendChild(banner);
     document.body.appendChild(overlay);
-
-    // Smooth GPU-composited top-to-bottom arrival reveal (waits briefly for
-    // initial canvas/layout work to settle so the slide never drops frames)
-    try {
-      if (sessionStorage.getItem(TRANSITION_KEY) === "1") {
-        sessionStorage.removeItem(TRANSITION_KEY);
-        overlay.classList.add("is-arriving");
-
-        var revealDone = false;
-        function finishReveal() {
-          if (revealDone) return;
-          revealDone = true;
-          overlay.classList.remove("is-arriving", "is-arriving-out");
-        }
-
-        curtain.addEventListener("transitionend", function onEnd(e) {
-          if (e.target !== curtain || e.propertyName !== "transform") return;
-          curtain.removeEventListener("transitionend", onEnd);
-          finishReveal();
-        });
-
-        window.requestAnimationFrame(function () {
-          window.setTimeout(function () {
-            void curtain.offsetHeight;
-            overlay.classList.add("is-arriving-out");
-            window.setTimeout(finishReveal, 680);
-          }, 50);
-        });
-      }
-    } catch (error) {
-      /* sessionStorage unavailable */
-    }
 
     var navigating = false;
 
@@ -2840,28 +2805,16 @@
         link.textContent.trim().replace(/\s+/g, " ").slice(0, 60) ||
         "LEVEL UP YOUR SELF";
 
-      try {
-        sessionStorage.setItem(TRANSITION_KEY, "1");
-      } catch (error) {
-        /* ignore */
-      }
-
-      overlay.classList.remove("is-arriving", "is-arriving-out");
-      // Force initial off-screen transform before triggering GPU sweep
       void curtain.offsetHeight;
       overlay.classList.add("is-active");
       window.setTimeout(function () {
         window.location.href = link.href;
-      }, 480);
+      }, 460);
     });
 
-    window.addEventListener("pageshow", function (event) {
+    window.addEventListener("pageshow", function () {
       navigating = false;
-      // Only reset overlay when restored from bfcache (back/forward navigation),
-      // never mid-animation during a normal page load.
-      if (event && event.persisted) {
-        overlay.classList.remove("is-active", "is-arriving", "is-arriving-out");
-      }
+      overlay.classList.remove("is-active");
     });
   }
 

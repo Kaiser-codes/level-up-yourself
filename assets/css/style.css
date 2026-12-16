@@ -2833,27 +2833,6 @@ body.inner-page .planner-summary:not(:empty) {
   transform: translate3d(0, 0, 0);
 }
 
-/* Smooth GPU-composited top-to-bottom reveal on the destination page */
-.page-transition.is-arriving {
-  visibility: visible;
-  transition: visibility 0s;
-}
-
-.page-transition.is-arriving .page-transition__curtain {
-  transform: translate3d(0, 0, 0);
-  transition: none;
-}
-
-.page-transition.is-arriving-out {
-  visibility: visible;
-  transition: visibility 0s 540ms;
-}
-
-.page-transition.is-arriving-out .page-transition__curtain {
-  transform: translate3d(0, 100%, 0);
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 /* Dedicated "Now entering" container placed cleanly ABOVE the fade/curtain */
 .page-transition__banner {
   position: relative;
@@ -2873,10 +2852,6 @@ body.inner-page .planner-summary:not(:empty) {
 .page-transition.is-active .page-transition__banner {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-}
-
-.page-transition.is-arriving .page-transition__banner {
-  display: none;
 }
 
 .page-transition__label {
