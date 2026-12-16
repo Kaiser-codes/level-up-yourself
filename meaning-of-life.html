@@ -74,9 +74,8 @@
         <div class="section__header">
           <h2 id="intro-heading">Introduction</h2>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add lesson-based introduction here.]</p>
+        <div class="card">
+          <p>Welcome to Level 4: Find Your Purpose! As we all know, everyone looks for the meaning of life and our spiritual self is always on this journey. The psychologist Viktor Frankl believed that life has meaning in every situation, even the hardest ones. In this level, you will learn where meaning can come from and think about your own purpose.</p>
         </div>
       
         </div>
@@ -84,22 +83,31 @@
         <div class="section__header">
           <h2 id="concepts-heading">Key concepts</h2>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add key concepts from the lesson on the meaning of life here.]</p>
+        <div class="card lesson-card">
+          <ul class="lesson-list">
+            <li>Life has meaning in every situation. Our main reason for living is our will to find meaning.</li>
+            <li>We are free to look for meaning. No matter what happens, we can choose how we respond.</li>
+            <li>Body and mind are what we have. Spirit is what we are.</li>
+            <li>Each person is unique. Because no one can replace us, our meaning is our own.</li>
+          </ul>
+          <h3 class="lesson-subhead">Frankl&rsquo;s sources of meaning</h3>
+          <ul class="lesson-list">
+            <li><strong>Purposeful work:</strong> having a future goal or task to fulfill.</li>
+            <li><strong>Courage in the face of difficulty:</strong> accepting that suffering, pain, and death are part of life and facing them bravely.</li>
+            <li><strong>Love:</strong> Frankl said love helps us see another person&rsquo;s true self and helps them become who they can be.</li>
+          </ul>
         </div>
       
         </div>
         <div class="layout-block layout-block--guided">
         <div class="section__header">
           <h2 id="guided-heading">Guided reflection</h2>
-          <p>Open each prompt when you are ready. The four themes are starter labels the content team can change.</p>
+          <p>Frankl&rsquo;s Sources of Meaning &mdash; open each prompt when you are ready.</p>
         </div>
           <details class="accordion">
-            <summary>Purpose</summary>
+            <summary>01 Purpose</summary>
             <div class="accordion__body">
-              <p class="placeholder__label">Placeholder</p>
-              <p>[Content team: add reflection prompt about purpose here.]</p>
+              <p>What goal or task gives your life direction right now? Why does it matter to you?</p>
         <div class="form-field">
           <label for="meaning-reflection-1">Your reflection</label>
           <textarea id="meaning-reflection-1" name="meaning-reflection-1" rows="4"></textarea>
@@ -108,10 +116,9 @@
             </div>
           </details>
           <details class="accordion">
-            <summary>Love</summary>
+            <summary>02 Love</summary>
             <div class="accordion__body">
-              <p class="placeholder__label">Placeholder</p>
-              <p>[Content team: add reflection prompt about love here.]</p>
+              <p>Who or what do you love enough to keep going for? How does that love give meaning to your life?</p>
         <div class="form-field">
           <label for="meaning-reflection-2">Your reflection</label>
           <textarea id="meaning-reflection-2" name="meaning-reflection-2" rows="4"></textarea>
@@ -120,10 +127,9 @@
             </div>
           </details>
           <details class="accordion">
-            <summary>Courage</summary>
+            <summary>03 Courage</summary>
             <div class="accordion__body">
-              <p class="placeholder__label">Placeholder</p>
-              <p>[Content team: add reflection prompt about courage here.]</p>
+              <p>Describe a time you faced something hard with courage. What did it teach you about yourself?</p>
         <div class="form-field">
           <label for="meaning-reflection-3">Your reflection</label>
           <textarea id="meaning-reflection-3" name="meaning-reflection-3" rows="4"></textarea>
@@ -132,10 +138,9 @@
             </div>
           </details>
           <details class="accordion">
-            <summary>Overcoming challenges</summary>
+            <summary>04 Overcoming challenges</summary>
             <div class="accordion__body">
-              <p class="placeholder__label">Placeholder</p>
-              <p>[Content team: add reflection prompt about overcoming challenges here.]</p>
+              <p>What challenge are you facing now? How can you find meaning in it, and what choice can you make in response?</p>
         <div class="form-field">
           <label for="meaning-reflection-4">Your reflection</label>
           <textarea id="meaning-reflection-4" name="meaning-reflection-4" rows="4"></textarea>
@@ -148,10 +153,52 @@
         <div class="layout-block layout-block--activity">
         <div class="section__header">
           <h2 id="activity-heading">Reflection activity</h2>
+          <p>Read each situation and choose the source of meaning it shows: Purpose, Courage, or Love.</p>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add reflection activity here.]</p>
+        <div class="card meaning-quiz" data-meaning-quiz>
+          <ol class="meaning-quiz__list">
+            <li class="meaning-quiz__item" data-answer="Purpose">
+              <p class="meaning-quiz__prompt">A student studies hard every night to reach a future dream.</p>
+              <div class="meaning-quiz__choices" role="group" aria-label="Source of meaning for situation 1">
+                <button type="button" class="quiz-pill" data-choice="Purpose">Purpose</button>
+                <button type="button" class="quiz-pill" data-choice="Courage">Courage</button>
+                <button type="button" class="quiz-pill" data-choice="Love">Love</button>
+              </div>
+              <p class="meaning-quiz__result" aria-live="polite"></p>
+            </li>
+            <li class="meaning-quiz__item" data-answer="Courage">
+              <p class="meaning-quiz__prompt">A person faces a serious illness and refuses to give up.</p>
+              <div class="meaning-quiz__choices" role="group" aria-label="Source of meaning for situation 2">
+                <button type="button" class="quiz-pill" data-choice="Purpose">Purpose</button>
+                <button type="button" class="quiz-pill" data-choice="Courage">Courage</button>
+                <button type="button" class="quiz-pill" data-choice="Love">Love</button>
+              </div>
+              <p class="meaning-quiz__result" aria-live="polite"></p>
+            </li>
+            <li class="meaning-quiz__item" data-answer="Love">
+              <p class="meaning-quiz__prompt">Frankl thought of his wife in the camp, and it kept him fighting for his life.</p>
+              <div class="meaning-quiz__choices" role="group" aria-label="Source of meaning for situation 3">
+                <button type="button" class="quiz-pill" data-choice="Purpose">Purpose</button>
+                <button type="button" class="quiz-pill" data-choice="Courage">Courage</button>
+                <button type="button" class="quiz-pill" data-choice="Love">Love</button>
+              </div>
+              <p class="meaning-quiz__result" aria-live="polite"></p>
+            </li>
+            <li class="meaning-quiz__item" data-answer="Courage">
+              <p class="meaning-quiz__prompt">Someone keeps going to school despite many hardships at home.</p>
+              <div class="meaning-quiz__choices" role="group" aria-label="Source of meaning for situation 4">
+                <button type="button" class="quiz-pill" data-choice="Purpose">Purpose</button>
+                <button type="button" class="quiz-pill" data-choice="Courage">Courage</button>
+                <button type="button" class="quiz-pill" data-choice="Love">Love</button>
+              </div>
+              <p class="meaning-quiz__result" aria-live="polite"></p>
+            </li>
+          </ol>
+          <div class="matchmaker__footer">
+            <p class="matchmaker__score" data-quiz-score>Correct: 0 / 4</p>
+            <button type="button" class="button button--secondary" data-quiz-reset>Try again</button>
+          </div>
+          <p class="feedback" data-quiz-feedback role="status" aria-live="polite"></p>
         </div>
       
         </div>

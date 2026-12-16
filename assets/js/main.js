@@ -2846,10 +2846,183 @@
     });
   }
 
+  /* 6. Level 3 Matchmaker activity (Filipino Identity) */
+  function initMatchmaker() {
+    document.querySelectorAll("[data-matchmaker]").forEach(function (root) {
+      var exampleBtns = Array.prototype.slice.call(root.querySelectorAll("[data-match-example]"));
+      var categoryBtns = Array.prototype.slice.call(root.querySelectorAll("[data-match-category]"));
+      var scoreEl = root.querySelector("[data-match-score]");
+      var feedbackEl = root.querySelector("[data-match-feedback]");
+      var resetBtn = root.querySelector("[data-match-reset]");
+      var selectedExample = null;
+      var matchedCount = 0;
+
+      function updateScore() {
+        if (scoreEl) scoreEl.textContent = "Matched: " + matchedCount + " / " + exampleBtns.length;
+      }
+
+      function clearSelection() {
+        exampleBtns.forEach(function (b) { b.classList.remove("is-selected", "is-wrong"); });
+        categoryBtns.forEach(function (b) { b.classList.remove("is-wrong"); });
+        selectedExample = null;
+      }
+
+      exampleBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (btn.disabled) return;
+          clearSelection();
+          selectedExample = btn;
+          btn.classList.add("is-selected");
+          if (feedbackEl) {
+            feedbackEl.className = "feedback";
+            feedbackEl.textContent = "Now tap the matching category for " + btn.textContent.trim() + ".";
+          }
+        });
+      });
+
+      categoryBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (btn.disabled) return;
+          if (!selectedExample) {
+            if (feedbackEl) {
+              feedbackEl.className = "feedback feedback--error";
+              feedbackEl.textContent = "Tap an example on the left first, then tap its category.";
+            }
+            return;
+          }
+          var exKey = selectedExample.getAttribute("data-match-example");
+          var catKey = btn.getAttribute("data-match-category");
+          if (exKey === catKey) {
+            selectedExample.classList.remove("is-selected");
+            selectedExample.classList.add("is-matched");
+            selectedExample.disabled = true;
+            btn.classList.add("is-matched");
+            btn.disabled = true;
+            matchedCount += 1;
+            updateScore();
+            if (feedbackEl) {
+              feedbackEl.className = "feedback feedback--success";
+              feedbackEl.textContent = matchedCount === exampleBtns.length
+                ? "Great job! You matched all 4 Filipino cultural markers."
+                : "Correct match: " + selectedExample.textContent.trim() + " \u2192 " + btn.textContent.trim() + ".";
+            }
+            selectedExample = null;
+          } else {
+            selectedExample.classList.add("is-wrong");
+            btn.classList.add("is-wrong");
+            if (feedbackEl) {
+              feedbackEl.className = "feedback feedback--error";
+              feedbackEl.textContent = "Not quite — try a different category for " + selectedExample.textContent.trim() + ".";
+            }
+            var wrongEx = selectedExample;
+            window.setTimeout(function () {
+              wrongEx.classList.remove("is-wrong");
+              btn.classList.remove("is-wrong");
+            }, 600);
+          }
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          matchedCount = 0;
+          selectedExample = null;
+          exampleBtns.forEach(function (b) {
+            b.disabled = false;
+            b.classList.remove("is-selected", "is-matched", "is-wrong");
+          });
+          categoryBtns.forEach(function (b) {
+            b.disabled = false;
+            b.classList.remove("is-matched", "is-wrong");
+          });
+          updateScore();
+          if (feedbackEl) {
+            feedbackEl.className = "feedback";
+            feedbackEl.textContent = "";
+          }
+        });
+      }
+    });
+  }
+
+  /* 7. Level 4 Reflection Activity (Frankl's Sources of Meaning) */
+  function initMeaningQuiz() {
+    document.querySelectorAll("[data-meaning-quiz]").forEach(function (root) {
+      var items = Array.prototype.slice.call(root.querySelectorAll(".meaning-quiz__item"));
+      var scoreEl = root.querySelector("[data-quiz-score]");
+      var feedbackEl = root.querySelector("[data-quiz-feedback]");
+      var resetBtn = root.querySelector("[data-quiz-reset]");
+
+      function updateScore() {
+        var solved = items.filter(function (item) { return item.getAttribute("data-solved") === "true"; }).length;
+        if (scoreEl) scoreEl.textContent = "Correct: " + solved + " / " + items.length;
+        if (feedbackEl) {
+          if (solved === items.length) {
+            feedbackEl.className = "feedback feedback--success";
+            feedbackEl.textContent = "Well done! You identified all 4 sources of meaning.";
+          } else {
+            feedbackEl.className = "feedback";
+            feedbackEl.textContent = "";
+          }
+        }
+      }
+
+      items.forEach(function (item) {
+        var answer = item.getAttribute("data-answer");
+        var pills = Array.prototype.slice.call(item.querySelectorAll(".quiz-pill"));
+        var resultEl = item.querySelector(".meaning-quiz__result");
+
+        pills.forEach(function (pill) {
+          pill.addEventListener("click", function () {
+            if (item.getAttribute("data-solved") === "true") return;
+            var choice = pill.getAttribute("data-choice");
+            pills.forEach(function (p) { p.classList.remove("is-wrong"); });
+            if (choice === answer) {
+              item.setAttribute("data-solved", "true");
+              pill.classList.add("is-correct");
+              pills.forEach(function (p) { p.disabled = true; });
+              if (resultEl) {
+                resultEl.className = "meaning-quiz__result is-correct";
+                resultEl.textContent = "Correct \u2014 this shows " + answer + ".";
+              }
+              updateScore();
+            } else {
+              pill.classList.add("is-wrong");
+              if (resultEl) {
+                resultEl.className = "meaning-quiz__result is-wrong";
+                resultEl.textContent = "Not quite \u2014 try another source of meaning.";
+              }
+            }
+          });
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          items.forEach(function (item) {
+            item.removeAttribute("data-solved");
+            item.querySelectorAll(".quiz-pill").forEach(function (p) {
+              p.disabled = false;
+              p.classList.remove("is-correct", "is-wrong");
+            });
+            var resultEl = item.querySelector(".meaning-quiz__result");
+            if (resultEl) {
+              resultEl.className = "meaning-quiz__result";
+              resultEl.textContent = "";
+            }
+          });
+          updateScore();
+        });
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initMobileNav();
     initChoiceForms();
     initPlanner();
+    initMatchmaker();
+    initMeaningQuiz();
     initIsland();
     initInnerSky();
     initHouseScenes();
