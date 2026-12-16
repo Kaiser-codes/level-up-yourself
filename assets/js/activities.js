@@ -41,12 +41,12 @@
     spiritualDilemmas: [
       {
         id: "d1",
-        speaker: "Chapel Lantern · Dilemma 1 of 4",
-        prompt: "You find an unlabeled wallet with cash and a student ID on an empty campus bench right before your next class.",
+        speaker: "Chapel Lantern · Dilemma 1 of 4 — Standing Up for Your Values",
+        prompt: "You are working on a group project, and one of your classmates suggests copying information from another group's work and presenting it as your own to finish the task faster. You know that this is dishonest, but your other group members agree with the suggestion.",
         choices: [
-          { label: "Turn it in immediately to campus lost-and-found, even if it makes you a few minutes late.", value: "integrity", note: "You prioritized honesty and doing what is right even when nobody is watching." },
-          { label: "Message the student directly after checking their name so you can hand it back in person and reassure them.", value: "compassion", note: "You focused on easing another person's worry with direct kindness." },
-          { label: "Wait by the bench for a few minutes first in case they rush back looking for it.", value: "courage", note: "You chose to pause your own schedule and stand ready to help." }
+          { label: "A. Agree with the group because finishing the project is more important.", value: "loyalty", note: "You prioritized keeping pace with the group—reflect on whether convenience outweighed your conscience here." },
+          { label: "B. Respectfully explain why copying is wrong and suggest doing the work honestly.", value: "integrity", note: "You listened to your conscience and stood up for honesty even when the group leaned the other way." },
+          { label: "C. Stay silent and let the group decide what to do.", value: "compassion", note: "You avoided direct conflict—consider how your personal values can still guide the team gently." }
         ]
       },
       {
