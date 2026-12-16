@@ -1263,6 +1263,236 @@
     pastel: { rim: [255, 250, 212], hi: [236, 234, 250], mid: [198, 194, 232], low: [158, 154, 206] }
   };
 
+  /* Shared pixel-art ambient sky life (birds, balloon, wind motes by day;
+     glowing fireflies, rising sky lanterns, and subtle aurora by night).
+     Runs on #sky-canvas (320x190) across both the homepage and all inner pages. */
+  var AMBIENT_FLOCKS = [
+    {
+      baseX: 18, baseY: 30, speed: 6.4, dir: 1, size: 1,
+      members: [
+        { dx: 0, dy: 0, phase: 0.0 },
+        { dx: -7, dy: -3, phase: 0.9 },
+        { dx: -8, dy: 4, phase: 1.7 },
+        { dx: -15, dy: -6, phase: 2.5 },
+        { dx: -16, dy: 7, phase: 3.1 }
+      ]
+    },
+    {
+      baseX: 250, baseY: 56, speed: 5.1, dir: -1, size: 1,
+      members: [
+        { dx: 0, dy: 0, phase: 0.4 },
+        { dx: 7, dy: -3, phase: 1.4 },
+        { dx: 8, dy: 3, phase: 2.3 },
+        { dx: 15, dy: -5, phase: 3.4 }
+      ]
+    },
+    {
+      baseX: 130, baseY: 19, speed: 3.6, dir: 1, size: 0,
+      members: [
+        { dx: 0, dy: 0, phase: 0.2 },
+        { dx: -5, dy: -2, phase: 1.5 },
+        { dx: -6, dy: 2, phase: 2.8 }
+      ]
+    }
+  ];
+
+  var AMBIENT_PETALS = Array.from({ length: 14 }, function (_, i) {
+    return {
+      bx: (i * 29 + 11) % 320,
+      by: 58 + ((i * 23 + 7) % 118),
+      vx: 3.2 + (i % 4) * 0.9,
+      vy: 0.7 + (i % 3) * 0.35,
+      phase: i * 1.13,
+      warm: i % 3 === 0
+    };
+  });
+
+  var AMBIENT_FIREFLIES = Array.from({ length: 22 }, function (_, i) {
+    return {
+      bx: (i * 37 + 19) % 310 + 5,
+      by: 78 + ((i * 29 + 13) % 104),
+      rx: 6 + (i % 5) * 3,
+      ry: 4 + (i % 4) * 2.5,
+      sx: 0.28 + (i % 4) * 0.08,
+      sy: 0.34 + (i % 3) * 0.09,
+      phase: i * 1.37,
+      mint: i % 4 === 0
+    };
+  });
+
+  var AMBIENT_LANTERNS = Array.from({ length: 5 }, function (_, i) {
+    return {
+      bx: 34 + i * 64 + ((i * 17) % 18),
+      offset: i * 38,
+      speed: 2.6 + (i % 3) * 0.55,
+      sway: 4 + (i % 3) * 2,
+      phase: i * 1.9
+    };
+  });
+
+  function drawPixelBird(ctx, x, y, frame, size, color, wingHi) {
+    ctx.fillStyle = color;
+    if (size === 0) {
+      // Distant tiny 3px silhouette bird
+      if (frame === 0) {
+        ctx.fillRect(x - 1, y - 1, 1, 1);
+        ctx.fillRect(x, y, 1, 1);
+        ctx.fillRect(x + 1, y - 1, 1, 1);
+      } else if (frame === 2) {
+        ctx.fillRect(x - 1, y + 1, 1, 1);
+        ctx.fillRect(x, y, 1, 1);
+        ctx.fillRect(x + 1, y + 1, 1, 1);
+      } else {
+        ctx.fillRect(x - 1, y, 3, 1);
+      }
+      return;
+    }
+
+    // Standard 5px pixel bird with 4-frame wingbeat
+    ctx.fillRect(x, y, 2, 1); // body
+    if (frame === 0) {
+      // Wings up
+      ctx.fillRect(x - 2, y - 2, 1, 1);
+      ctx.fillRect(x - 1, y - 1, 1, 1);
+      ctx.fillRect(x + 2, y - 1, 1, 1);
+      ctx.fillRect(x + 3, y - 2, 1, 1);
+    } else if (frame === 2) {
+      // Wings swept down
+      ctx.fillRect(x - 2, y + 1, 1, 1);
+      ctx.fillRect(x - 1, y + 1, 1, 1);
+      ctx.fillRect(x + 2, y + 1, 1, 1);
+      ctx.fillRect(x + 3, y + 1, 1, 1);
+    } else {
+      // Gliding level
+      ctx.fillRect(x - 2, y - 1, 2, 1);
+      ctx.fillRect(x + 2, y - 1, 2, 1);
+    }
+    if (wingHi) {
+      ctx.fillStyle = wingHi;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+
+  function drawAmbientSkyLife(ctx, W, H, t, dayAlpha, nightAlpha) {
+    function mod(n, m) { return ((n % m) + m) % m; }
+
+    /* --- DAYTIME ELEMENTS: Distant Hot-Air Balloon, Bird Flocks & Wind Petals --- */
+    if (dayAlpha > 0.04) {
+      // 1. Distant drifting pixel hot-air balloon
+      var balX = Math.round(mod(52 + t * 1.45, W + 44)) - 22;
+      var balY = Math.round(34 + Math.sin(t * 0.45) * 3.5);
+      var balA = Math.min(1, dayAlpha * 0.88);
+      ctx.save();
+      ctx.globalAlpha = balA;
+      // Balloon envelope (7x7 rounded pixel dome)
+      ctx.fillStyle = '#D96B52';
+      ctx.fillRect(balX - 2, balY - 4, 5, 1);
+      ctx.fillRect(balX - 3, balY - 3, 7, 4);
+      ctx.fillRect(balX - 2, balY + 1, 5, 1);
+      ctx.fillRect(balX - 1, balY + 2, 3, 1);
+      // Warm gold center stripe
+      ctx.fillStyle = '#F5E171';
+      ctx.fillRect(balX - 1, balY - 4, 3, 6);
+      ctx.fillStyle = '#FFF4C2';
+      ctx.fillRect(balX - 2, balY - 2, 1, 2);
+      // Ropes & basket
+      ctx.fillStyle = '#3A2A48';
+      ctx.fillRect(balX - 1, balY + 3, 1, 1);
+      ctx.fillRect(balX + 1, balY + 3, 1, 1);
+      ctx.fillStyle = '#8C5C38';
+      ctx.fillRect(balX - 1, balY + 4, 3, 2);
+      ctx.restore();
+
+      // 2. Flocks of pixelated birds with staggered wingbeats
+      var birdFill = 'rgba(34, 30, 56, ' + (dayAlpha * 0.82).toFixed(2) + ')';
+      var birdHi = 'rgba(255, 246, 218, ' + (dayAlpha * 0.35).toFixed(2) + ')';
+      var wrapSpan = W + 64;
+
+      for (var f = 0; f < AMBIENT_FLOCKS.length; f++) {
+        var fl = AMBIENT_FLOCKS[f];
+        var leadX = fl.dir > 0
+          ? mod(fl.baseX + t * fl.speed, wrapSpan) - 32
+          : W + 32 - mod(fl.baseX + t * fl.speed, wrapSpan);
+        var leadY = fl.baseY + Math.sin(t * 0.42 + f * 2.1) * 4.2;
+
+        for (var m = 0; m < fl.members.length; m++) {
+          var mb = fl.members[m];
+          var bx = Math.round(leadX + mb.dx);
+          var by = Math.round(leadY + mb.dy + Math.sin(t * 1.1 + mb.phase) * 1.1);
+          var frame = Math.floor(mod(t * 5.2 + mb.phase * 1.7, 4));
+          drawPixelBird(ctx, bx, by, frame, fl.size, birdFill, birdHi);
+        }
+      }
+
+      // 3. Soft drifting wind petals / pollen motes
+      for (var p = 0; p < AMBIENT_PETALS.length; p++) {
+        var pt = AMBIENT_PETALS[p];
+        var px = Math.round(mod(pt.bx + t * pt.vx, W + 12)) - 6;
+        var py = Math.round(52 + mod(pt.by - 52 + t * pt.vy + Math.sin(t * 0.9 + pt.phase) * 3, H - 52));
+        var pa = dayAlpha * (0.32 + 0.28 * Math.sin(t * 1.5 + pt.phase));
+        ctx.fillStyle = pt.warm
+          ? 'rgba(255, 232, 186, ' + pa.toFixed(2) + ')'
+          : 'rgba(255, 255, 245, ' + pa.toFixed(2) + ')';
+        ctx.fillRect(px, py, 1, 1);
+      }
+    }
+
+    /* --- NIGHT & TWILIGHT ELEMENTS: Subtle Aurora, Rising Lanterns & Fireflies --- */
+    if (nightAlpha > 0.04) {
+      // 1. Subtle high-sky pixel aurora ribbon during deep night
+      if (nightAlpha > 0.5) {
+        var aurA = (nightAlpha - 0.5) * 0.24;
+        for (var ax = 0; ax < W; ax += 4) {
+          var wave = Math.sin(ax * 0.032 + t * 0.28) * 6 + Math.cos(ax * 0.018 - t * 0.19) * 4;
+          var ay = Math.round(24 + wave);
+          var shimmer = 0.55 + 0.45 * Math.sin(ax * 0.06 + t * 0.7);
+          ctx.fillStyle = 'rgba(110, 224, 198, ' + (aurA * shimmer).toFixed(3) + ')';
+          ctx.fillRect(ax, ay, 4, 3);
+          ctx.fillStyle = 'rgba(148, 128, 240, ' + (aurA * 0.65 * shimmer).toFixed(3) + ')';
+          ctx.fillRect(ax, ay + 3, 4, 3);
+        }
+      }
+
+      // 2. Distant rising sky lanterns
+      for (var l = 0; l < AMBIENT_LANTERNS.length; l++) {
+        var ln = AMBIENT_LANTERNS[l];
+        var travelH = H + 28;
+        var ly = Math.round(H + 10 - mod(ln.offset + t * ln.speed, travelH));
+        var lx = Math.round(ln.bx + Math.sin(t * 0.55 + ln.phase) * ln.sway);
+        var fadeEdge = Math.min(1, Math.max(0, (ly - 8) / 26)) * Math.min(1, Math.max(0, (H + 6 - ly) / 22));
+        var flicker = 0.82 + 0.18 * Math.sin(t * 3.4 + ln.phase);
+        var la = nightAlpha * fadeEdge * flicker;
+        if (la > 0.05) {
+          ctx.fillStyle = 'rgba(255, 196, 98, ' + (la * 0.26).toFixed(2) + ')';
+          ctx.fillRect(lx - 2, ly - 2, 7, 8);
+          ctx.fillStyle = 'rgba(255, 168, 72, ' + (la * 0.85).toFixed(2) + ')';
+          ctx.fillRect(lx, ly, 3, 4);
+          ctx.fillStyle = 'rgba(255, 245, 196, ' + la.toFixed(2) + ')';
+          ctx.fillRect(lx + 1, ly + 1, 1, 2);
+        }
+      }
+
+      // 3. Meandering glowing pixel fireflies across the entire background
+      for (var fi = 0; fi < AMBIENT_FIREFLIES.length; fi++) {
+        var ff = AMBIENT_FIREFLIES[fi];
+        var fx = Math.round(ff.bx + Math.sin(t * ff.sx + ff.phase) * ff.rx);
+        var fy = Math.round(ff.by + Math.cos(t * ff.sy + ff.phase * 1.3) * ff.ry);
+        var pulse = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.1 + ff.phase * 2.0), 1.6);
+        var fa = nightAlpha * pulse;
+        if (fa > 0.06) {
+          ctx.fillStyle = ff.mint
+            ? 'rgba(153, 212, 173, ' + (fa * 0.28).toFixed(2) + ')'
+            : 'rgba(255, 224, 129, ' + (fa * 0.30).toFixed(2) + ')';
+          ctx.fillRect(fx - 1, fy - 1, 3, 3);
+          ctx.fillStyle = ff.mint
+            ? 'rgba(218, 255, 228, ' + fa.toFixed(2) + ')'
+            : 'rgba(255, 248, 200, ' + fa.toFixed(2) + ')';
+          ctx.fillRect(fx, fy, 1, 1);
+        }
+      }
+    }
+  }
+
   /* 4. Island town (homepage only)
      Procedural pixel sky + floating island with clickable houses,
      ported and adapted from the `castle` concept branch: houses are
@@ -1668,6 +1898,11 @@
       const cy = c.y + driftY;
       drawCloudSprite(sCtx, cx, cy, sp, sky.cloud, c.alpha);
     });
+
+    // Ambient day/night sky life (birds, balloon & petals by day; fireflies, lanterns & aurora by night)
+    const ambientDay = clamp(1 - sky.glow * 1.15, 0, 1);
+    const ambientNight = clamp((sky.glow - 0.16) / 0.84, 0, 1);
+    drawAmbientSkyLife(sCtx, W, H, animMinutes * 0.125, ambientDay, ambientNight);
 
     // === 2. TRANSPARENT ISLAND CANVAS (Z-20, IN FRONT OF HERO TEXT) ===
     iCtx.clearRect(0, 0, W, H);
@@ -2359,14 +2594,14 @@
     else if (cls.contains('page--spiritual')) themeKey = 'dawn';
     else if (cls.contains('page--filipino')) themeKey = 'noon';
     else if (cls.contains('page--meaning')) themeKey = 'dusk';
-    else if (cls.contains('page--personal')) themeKey = 'night';
+    else if (cls.contains('page--personal') || cls.contains('page--credits')) themeKey = 'night';
 
     var THEME_CFG = {
-      pastel: { bands: SKY_PALETTES.pastel, cloud: CLOUD_PALETTES.pastel, stars: 0.45, moon: false, sun: false, shoot: true,  flare: false, bankAlpha: 0.42 },
-      dawn:   { bands: SKY_PALETTES.dawn,   cloud: CLOUD_PALETTES.dawn,   stars: 0.18, moon: false, sun: true,  shoot: false, flare: false, bankAlpha: 0.36 },
-      noon:   { bands: SKY_PALETTES.noon,   cloud: CLOUD_PALETTES.noon,   stars: 0,    moon: false, sun: true,  shoot: false, flare: false, bankAlpha: 0.44 },
-      dusk:   { bands: SKY_PALETTES.dusk,   cloud: CLOUD_PALETTES.dusk,   stars: 0.62, moon: false, sun: false, shoot: false, flare: true,  bankAlpha: 0.38 },
-      night:  { bands: SKY_PALETTES.night,  cloud: CLOUD_PALETTES.night,  stars: 1.0,  moon: true,  sun: false, shoot: true,  flare: false, bankAlpha: 0.48 }
+      pastel: { bands: SKY_PALETTES.pastel, cloud: CLOUD_PALETTES.pastel, stars: 0.45, moon: false, sun: false, shoot: true,  flare: false, bankAlpha: 0.42, dayLife: 0.72, nightLife: 0.38 },
+      dawn:   { bands: SKY_PALETTES.dawn,   cloud: CLOUD_PALETTES.dawn,   stars: 0.18, moon: false, sun: true,  shoot: false, flare: false, bankAlpha: 0.36, dayLife: 0.85, nightLife: 0.28 },
+      noon:   { bands: SKY_PALETTES.noon,   cloud: CLOUD_PALETTES.noon,   stars: 0,    moon: false, sun: true,  shoot: false, flare: false, bankAlpha: 0.44, dayLife: 1.0,  nightLife: 0    },
+      dusk:   { bands: SKY_PALETTES.dusk,   cloud: CLOUD_PALETTES.dusk,   stars: 0.62, moon: false, sun: false, shoot: false, flare: true,  bankAlpha: 0.38, dayLife: 0.42, nightLife: 0.78 },
+      night:  { bands: SKY_PALETTES.night,  cloud: CLOUD_PALETTES.night,  stars: 1.0,  moon: true,  sun: false, shoot: true,  flare: false, bankAlpha: 0.48, dayLife: 0,    nightLife: 1.0  }
     };
     var cfg = THEME_CFG[themeKey] || THEME_CFG.pastel;
 
@@ -2473,6 +2708,9 @@
         var cy = c.y + Math.round(Math.sin(t * 0.45 + cIdx * 1.4) * 1.2);
         drawCloudSprite(ctx, cx, cy, sp2, cfg.cloud, c.alpha);
       }
+
+      // Ambient sky life matching each page's time-of-day palette
+      drawAmbientSkyLife(ctx, W, H, t, cfg.dayLife, cfg.nightLife);
     }
 
     drawFrame(0);
