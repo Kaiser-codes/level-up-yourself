@@ -1357,11 +1357,7 @@
         plannerBlock.classList.remove("is-portal-locked");
         plannerBlock.classList.add("is-portal-revealed");
         enterBtn.setAttribute("aria-expanded", "true");
-        enterBtn.textContent = "Portal Opened ★ · Jump to Planner ↓";
-        if (statusEl) {
-          statusEl.textContent = "Threshold crossed! Your Adventurer Character Sheet is ready below.";
-          statusEl.classList.add("feedback--success");
-        }
+        enterBtn.textContent = "ENTER THE PORTAL ★";
         if (shouldScroll) {
           plannerBlock.scrollIntoView({ behavior: "smooth", block: "start" });
         }
