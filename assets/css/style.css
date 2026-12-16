@@ -4146,3 +4146,148 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   13. Castle Keep Interactive Portal Gate
+   ========================================================================== */
+.page--personal .layout-block--portal {
+  grid-column: 1 / -1;
+}
+
+.portal-gate {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-6);
+  padding: var(--s-6);
+  border-top: 4px solid #63c5ff;
+  position: relative;
+  overflow: hidden;
+}
+
+.portal-gate__visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: var(--s-2);
+  cursor: pointer;
+}
+
+.portal-gate__aura {
+  position: absolute;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 197, 255, 0.36) 0%, rgba(139, 92, 246, 0.2) 48%, transparent 72%);
+  filter: blur(16px);
+  pointer-events: none;
+  transition: transform 320ms ease, opacity 320ms ease;
+}
+
+.portal-gate__img {
+  position: relative;
+  z-index: 1;
+  width: min(290px, 100%);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 14px 26px rgba(24, 16, 48, 0.75));
+  transition: transform 280ms steps(5, end), filter 280ms ease;
+  animation: portal-float 3.2s ease-in-out infinite alternate;
+}
+
+.portal-gate__visual:hover .portal-gate__img,
+.portal-gate__visual:focus-visible .portal-gate__img {
+  transform: scale(1.04) translateY(-4px);
+  filter: drop-shadow(0 0 22px rgba(99, 197, 255, 0.65));
+}
+
+.portal-gate__visual:hover .portal-gate__aura {
+  transform: scale(1.14);
+}
+
+.portal-gate.is-entering .portal-gate__img {
+  transform: scale(1.12);
+  filter: brightness(1.35) drop-shadow(0 0 36px rgba(255, 224, 129, 0.85));
+}
+
+.portal-gate__hint {
+  position: relative;
+  z-index: 1;
+  margin-top: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  opacity: 0.88;
+}
+
+.portal-gate.is-opened .portal-gate__hint {
+  color: var(--green);
+}
+
+.portal-gate__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.portal-gate__copy h2 {
+  margin: 0;
+}
+
+.layout-block--planner.is-portal-locked {
+  display: none;
+}
+
+.layout-block--planner.is-portal-revealed {
+  animation: portal-reveal 420ms steps(6, end) both;
+}
+
+@keyframes portal-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes portal-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 860px) {
+  .portal-gate {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: var(--s-5);
+  }
+
+  .portal-gate__copy {
+    align-items: center;
+  }
+
+  .portal-gate__img {
+    width: min(240px, 82%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-gate__img,
+  .layout-block--planner.is-portal-revealed {
+    animation: none;
+  }
+}

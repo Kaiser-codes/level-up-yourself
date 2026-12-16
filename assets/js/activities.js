@@ -1333,6 +1333,62 @@
   }
 
   /* ------------------------------------------------------------------------
+     5B. CASTLE KEEP — INTERACTIVE LEVEL UP PORTAL GATE
+     ------------------------------------------------------------------------ */
+  function initLevelUpPortal() {
+    var gate = document.getElementById("portal-gate");
+    var plannerBlock = document.getElementById("planner-block");
+    var enterBtn = document.getElementById("portal-enter-btn");
+    var imgTrigger = document.getElementById("portal-trigger-img");
+    var statusEl = document.getElementById("portal-status");
+    if (!gate || !plannerBlock || !enterBtn) return;
+
+    var PORTAL_KEY = "levelUpYourSelf.portalEntered";
+    var alreadySavedPlanner = Boolean(readStore("levelUpYourSelf.planner", null));
+    var alreadyEntered = Boolean(readStore(PORTAL_KEY, false)) || alreadySavedPlanner;
+
+    function openPortal(shouldScroll) {
+      gate.classList.add("is-entering");
+      writeStore(PORTAL_KEY, true);
+
+      window.setTimeout(function () {
+        gate.classList.remove("is-entering");
+        gate.classList.add("is-opened");
+        plannerBlock.classList.remove("is-portal-locked");
+        plannerBlock.classList.add("is-portal-revealed");
+        enterBtn.setAttribute("aria-expanded", "true");
+        enterBtn.textContent = "Portal Opened ★ · Jump to Planner ↓";
+        if (statusEl) {
+          statusEl.textContent = "Threshold crossed! Your Adventurer Character Sheet is ready below.";
+          statusEl.classList.add("feedback--success");
+        }
+        if (shouldScroll) {
+          plannerBlock.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, shouldScroll ? 380 : 0);
+    }
+
+    if (alreadyEntered) {
+      openPortal(false);
+    } else {
+      plannerBlock.classList.add("is-portal-locked");
+    }
+
+    function handleEnter() {
+      if (gate.classList.contains("is-opened")) {
+        plannerBlock.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      openPortal(true);
+    }
+
+    enterBtn.addEventListener("click", handleEnter);
+    if (imgTrigger) {
+      imgTrigger.addEventListener("click", handleEnter);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      BOOT
      ------------------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", function () {
@@ -1341,6 +1397,7 @@
     initSpiritualActivity();
     initFilipinoActivity();
     initMeaningActivity();
+    initLevelUpPortal();
     initPersonalUpgrade();
   });
 })();

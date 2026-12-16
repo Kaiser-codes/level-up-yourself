@@ -95,7 +95,25 @@
         </div>
       
         </div>
-        <div class="layout-block layout-block--planner">
+        <div class="layout-block layout-block--portal" id="level-up-portal-section">
+          <div class="card portal-gate" id="portal-gate">
+            <button type="button" class="portal-gate__visual" id="portal-trigger-img" aria-label="Step through the Level Up portal to open your planner">
+              <span class="portal-gate__aura" aria-hidden="true"></span>
+              <img class="portal-gate__img" src="assets/images/portal.png" alt="Glowing pixel-art stone portal with a blue and purple galaxy swirl" width="560" height="535">
+              <span class="portal-gate__hint" aria-hidden="true">Click portal to enter</span>
+            </button>
+            <div class="portal-gate__copy">
+              <p class="eyebrow">Castle Keep &middot; Final Threshold</p>
+              <h2>Step Through the Level Up Portal</h2>
+              <p>You have explored your possessions, values, roots, and purpose. Now cross the threshold to open your <strong>Adventurer Character Sheet &amp; Quest Log</strong> and map out who you will become.</p>
+              <div class="button-row">
+                <button type="button" class="button" id="portal-enter-btn" aria-expanded="false" aria-controls="planner-block">Enter the Portal &rarr;</button>
+              </div>
+              <p class="feedback" id="portal-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <div class="layout-block layout-block--planner" id="planner-block">
         <div class="section__header section__header--quest">
           <div>
             <h2 id="planner-heading">Adventurer Character Sheet &amp; Quest Log</h2>
