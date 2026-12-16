@@ -2778,19 +2778,33 @@
     overlay.appendChild(banner);
     document.body.appendChild(overlay);
 
-    // Smooth GPU-composited top-to-bottom arrival reveal (no text flash)
+    // Smooth GPU-composited top-to-bottom arrival reveal (waits briefly for
+    // initial canvas/layout work to settle so the slide never drops frames)
     try {
       if (sessionStorage.getItem(TRANSITION_KEY) === "1") {
         sessionStorage.removeItem(TRANSITION_KEY);
         overlay.classList.add("is-arriving");
-        window.requestAnimationFrame(function () {
-          window.requestAnimationFrame(function () {
-            overlay.classList.add("is-arriving-out");
-          });
-        });
-        window.setTimeout(function () {
+
+        var revealDone = false;
+        function finishReveal() {
+          if (revealDone) return;
+          revealDone = true;
           overlay.classList.remove("is-arriving", "is-arriving-out");
-        }, 420);
+        }
+
+        curtain.addEventListener("transitionend", function onEnd(e) {
+          if (e.target !== curtain || e.propertyName !== "transform") return;
+          curtain.removeEventListener("transitionend", onEnd);
+          finishReveal();
+        });
+
+        window.requestAnimationFrame(function () {
+          window.setTimeout(function () {
+            void curtain.offsetHeight;
+            overlay.classList.add("is-arriving-out");
+            window.setTimeout(finishReveal, 680);
+          }, 50);
+        });
       }
     } catch (error) {
       /* sessionStorage unavailable */
@@ -2841,9 +2855,13 @@
       }, 480);
     });
 
-    window.addEventListener("pageshow", function () {
+    window.addEventListener("pageshow", function (event) {
       navigating = false;
-      overlay.classList.remove("is-active", "is-arriving", "is-arriving-out");
+      // Only reset overlay when restored from bfcache (back/forward navigation),
+      // never mid-animation during a normal page load.
+      if (event && event.persisted) {
+        overlay.classList.remove("is-active", "is-arriving", "is-arriving-out");
+      }
     });
   }
 
