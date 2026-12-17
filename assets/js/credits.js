@@ -628,10 +628,6 @@
     r(0, 0, 240, 136, "#0d1629");
     r(4, 4, 232, 128, "#1b4580");
     r(6, 6, 228, 18, "#2973bf");
-    /* Pokéball dot */
-    r(12, 10, 10, 5, "#ef5350");
-    r(12, 15, 10, 5, "#ffffff");
-    r(16, 14, 2, 2, "#1a1a26");
 
     /* Left: PC Box Wallpaper + Sprites + Party Bar */
     r(10, 28, 124, 12, "#4692e6");
@@ -1020,15 +1016,10 @@
     var bLeft = document.createElement("div");
     bLeft.className = "pcenter-summary__banner-left";
 
-    var ball = document.createElement("span");
-    ball.className = "pcenter-pokeball";
-    ball.setAttribute("aria-hidden", "true");
-
     var title = document.createElement("h3");
     title.className = "pcenter-summary__title";
     title.textContent = member.name;
 
-    bLeft.appendChild(ball);
     bLeft.appendChild(title);
 
     var lv = document.createElement("span");

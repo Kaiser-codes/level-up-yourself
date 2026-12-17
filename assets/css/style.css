@@ -5882,29 +5882,6 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
   gap: 10px;
 }
 
-.pcenter-pokeball {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #ef5350 0%, #ef5350 48%, #1a1a26 48%, #1a1a26 56%, #f5f7fa 56%, #f5f7fa 100%);
-  border: 2px solid #1a1a26;
-  flex-shrink: 0;
-}
-
-.pcenter-pokeball::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: #ffffff;
-  border: 2px solid #1a1a26;
-}
-
 .pcenter-topbar__title {
   font-family: var(--font-display);
   font-size: 0.98rem;
