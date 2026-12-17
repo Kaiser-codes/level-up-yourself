@@ -3605,6 +3605,122 @@
     });
   }
 
+  /* 0. Global startup animation overlay
+     Plays once per session uptime and again whenever the user refreshes,
+     overlaying whichever page is loaded, then transforming into the page.
+     ---------------------------------------------------------------------- */
+  function initStartupOverlay() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    var STARTUP_KEY = "levelUpYourSelf.startupPlayed";
+    var TRANSITION_KEY = "levelUpYourSelf.pixelTransition";
+    var navType = "navigate";
+
+    try {
+      var navEntries = performance.getEntriesByType && performance.getEntriesByType("navigation");
+      if (navEntries && navEntries.length > 0 && navEntries[0].type) {
+        navType = navEntries[0].type;
+      } else if (performance.navigation && performance.navigation.type === 1) {
+        navType = "reload";
+      }
+    } catch (error) {
+      navType = "navigate";
+    }
+
+    var shouldPlay = navType === "reload";
+    if (!shouldPlay) {
+      try {
+        shouldPlay = sessionStorage.getItem(STARTUP_KEY) !== "1";
+      } catch (error) {
+        shouldPlay = true;
+      }
+    }
+
+    if (!shouldPlay) return;
+
+    try {
+      sessionStorage.setItem(STARTUP_KEY, "1");
+      sessionStorage.removeItem(TRANSITION_KEY);
+    } catch (error) {
+      /* sessionStorage unavailable */
+    }
+
+    var root = document.documentElement;
+    root.classList.add("startup-active");
+
+    var overlay = document.createElement("div");
+    overlay.className = "startup-overlay";
+    overlay.setAttribute("role", "presentation");
+    overlay.setAttribute("aria-hidden", "true");
+
+    var emblem = document.createElement("div");
+    emblem.className = "startup-overlay__emblem";
+
+    var video = document.createElement("video");
+    video.className = "startup-overlay__video";
+    video.src = "assets/media/start-up.mp4";
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.autoplay = true;
+    video.preload = "auto";
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("autoplay", "");
+
+    emblem.appendChild(video);
+    overlay.appendChild(emblem);
+    document.body.appendChild(overlay);
+
+    var finished = false;
+    var fallbackTimer = null;
+
+    function finishStartup() {
+      if (finished) return;
+      finished = true;
+      if (fallbackTimer) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      document.removeEventListener("keydown", onKeyDown);
+      root.classList.remove("startup-active");
+      overlay.classList.add("is-exiting");
+      window.setTimeout(function () {
+        if (overlay.parentNode) {
+          overlay.parentNode.removeChild(overlay);
+        }
+      }, 700);
+    }
+
+    function onKeyDown(event) {
+      if (event.key === "Escape") {
+        finishStartup();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    video.addEventListener("ended", finishStartup, { once: true });
+    video.addEventListener("error", finishStartup, { once: true });
+
+    // Safety fallback so the overlay can never get stuck
+    fallbackTimer = window.setTimeout(finishStartup, 5200);
+
+    var playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(function () {
+        window.setTimeout(finishStartup, 900);
+      });
+    }
+  }
+
+  if (document.body) {
+    initStartupOverlay();
+  } else {
+    document.addEventListener("DOMContentLoaded", initStartupOverlay, { once: true });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initMobileNav();
     initChoiceForms();
