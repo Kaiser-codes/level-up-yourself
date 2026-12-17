@@ -162,7 +162,7 @@
     }
   ];
 
-  /* Box 5: Class Contributors (17 BSCS - 1B classmates) */
+  /* Box 5: Class Contributors (27 BSCS - 1B classmates) */
   var CLASSMATES = [
     { name: "Wentworth Jay Basagre", style: "spiky", acc: "glasses", item: "trophy" },
     { name: "Angel Borromeo", style: "long", acc: "ribbon", item: "halo" },
@@ -180,7 +180,17 @@
     { name: "Alexis Molina", style: "bob", acc: "headphones", item: "bow" },
     { name: "Robert Parpan", style: "beanie", acc: "none", item: "wrench" },
     { name: "Francklin Sablayan", style: "fluffy", acc: "none", item: "torch" },
-    { name: "Lowie Jay Soliman", style: "cap", acc: "glasses", item: "hourglass" }
+    { name: "Lowie Jay Soliman", style: "cap", acc: "glasses", item: "hourglass" },
+    { name: "James Jairus Babila", style: "spiky", acc: "scarf", item: "mic", specialty: "Presentation & Support" },
+    { name: "Rex Bolina", style: "cap", acc: "none", item: "axe" },
+    { name: "Ian Mavic Cedo", style: "fluffy", acc: "glasses", item: "key" },
+    { name: "Marc James Daza", style: "spiky", acc: "headphones", item: "flag" },
+    { name: "John Ron Dimaunahan", style: "beanie", acc: "none", item: "binoculars" },
+    { name: "Louie Elisan", style: "cap", acc: "headphones", item: "skateboard" },
+    { name: "Zofia Mae Raquel Flores", style: "long", acc: "ribbon", item: "butterfly" },
+    { name: "Erick Ankie Napagal", style: "fluffy", acc: "none", item: "dice" },
+    { name: "Michaella Rabina", style: "buns", acc: "ribbon", item: "lollipop" },
+    { name: "Cyril Segarra", style: "bob", acc: "glasses", item: "lightning" }
   ];
 
   var CLASS_HAIRS = ["#231f2e", "#4d3221", "#6b482e", "#2d2236", "#3d281c", "#1c2233"];
@@ -197,7 +207,7 @@
       handle: "BSCS - 1B Guild",
       box: "class",
       role: "Class Contributor",
-      specialty: "Feedback & Playtesting",
+      specialty: cm.specialty || "Feedback & Playtesting",
       bio: "BSCS – 1B classmate who supported, tested, and contributed to LEVEL UP YOUR SELF.",
       moves: ["BSCS - 1B Support", "Playtesting", "Community Ideas"],
       sprite: {
@@ -494,6 +504,63 @@
       px(19, 15, 3, 2, "#8ee7ff");
       px(20, 17, 1, 1, "#ffe885");
       px(19, 18, 3, 2, "#f2c94c");
+    } else if (item === "mic") {
+      px(20, 16, 1, 5, "#2b2938");
+      px(19, 13, 3, 3, "#cfd8e3");
+      px(20, 13, 1, 2, "#ffffff");
+      px(19, 15, 3, 1, "#6b7280");
+    } else if (item === "axe") {
+      px(20, 12, 1, 9, "#7a4924");
+      px(18, 12, 2, 4, "#d5dce6");
+      px(18, 12, 1, 4, "#ffffff");
+      px(21, 13, 2, 3, "#b8c4d4");
+    } else if (item === "key") {
+      px(19, 13, 3, 3, "#f2c94c");
+      px(20, 14, 1, 1, "#171422");
+      px(20, 16, 1, 5, "#f2c94c");
+      px(21, 18, 2, 1, "#ffe885");
+      px(21, 20, 1, 1, "#ffe885");
+    } else if (item === "flag") {
+      px(19, 11, 1, 10, "#d5dce6");
+      px(20, 11, 4, 4, "#e04855");
+      px(20, 12, 3, 2, "#f2c94c");
+    } else if (item === "binoculars") {
+      px(17, 16, 2, 4, "#35394a");
+      px(21, 16, 2, 4, "#35394a");
+      px(19, 17, 2, 2, "#232533");
+      px(17, 16, 2, 1, "#4cc9f0");
+      px(21, 16, 2, 1, "#4cc9f0");
+    } else if (item === "skateboard") {
+      px(19, 12, 3, 9, "#4cc9f0");
+      px(20, 13, 1, 7, "#ffe885");
+      px(18, 14, 1, 2, "#2b2938");
+      px(22, 14, 1, 2, "#2b2938");
+      px(18, 18, 1, 2, "#2b2938");
+      px(22, 18, 1, 2, "#2b2938");
+    } else if (item === "butterfly") {
+      px(18, 13, 2, 3, "#5ce1e6");
+      px(21, 13, 2, 3, "#5ce1e6");
+      px(19, 15, 1, 2, "#ffe885");
+      px(21, 15, 1, 2, "#ffe885");
+      px(20, 13, 1, 4, "#232030");
+    } else if (item === "dice") {
+      px(18, 15, 5, 5, "#f5f7fa");
+      px(19, 16, 1, 1, "#ef4444");
+      px(21, 16, 1, 1, "#ef4444");
+      px(20, 17, 1, 1, "#ef4444");
+      px(19, 18, 1, 1, "#ef4444");
+      px(21, 18, 1, 1, "#ef4444");
+    } else if (item === "lollipop") {
+      px(20, 16, 1, 5, "#f5f7fa");
+      px(18, 12, 5, 4, "#ff7eb3");
+      px(19, 13, 3, 2, "#ffffff");
+      px(20, 13, 1, 1, "#ff7eb3");
+    } else if (item === "lightning") {
+      px(20, 11, 2, 3, "#ffe885");
+      px(19, 13, 3, 2, "#ffd44d");
+      px(20, 15, 3, 2, "#ffe885");
+      px(19, 17, 2, 3, "#f2c94c");
+      px(20, 14, 1, 1, "#ffffff");
     }
   }
 
