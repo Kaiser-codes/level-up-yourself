@@ -8,12 +8,13 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="gaming">
   <meta name="theme-color" content="#141317">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23E7C34C'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/activities.js" defer></script>
 </head>
 <body class="inner-page page--spiritual">
   <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
@@ -21,7 +22,7 @@
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="site-logo" href="index.html"><span class="site-logo__mark" aria-hidden="true"></span><span>LEVEL UP YOUR SELF</span></a>
+      <a class="site-logo" href="index.html"><img class="site-logo__mark" src="assets/images/logo.png" alt="" width="34" height="34"><span>LEVEL UP YOUR SELF</span></a>
 
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="nav-toggle__icon" aria-hidden="true"></span>
@@ -36,6 +37,7 @@
           <li><a class="site-nav__link" href="filipino-identity.html">Embrace Your Roots</a></li>
           <li><a class="site-nav__link" href="meaning-of-life.html">Find Your Purpose</a></li>
           <li><a class="site-nav__link" href="personal-development.html">Level Up</a></li>
+          <li><a class="site-nav__link site-nav__link--credits" href="credits.html">Credits</a></li>
         </ul>
       </nav>
     </div>
@@ -50,7 +52,7 @@
           <h1>Know Your Values &ndash; <span class="page-header__subtitle">The Spiritual Self</span></h1>
           <p class="page-header__topic"><strong>Topic:</strong> Beliefs, values, and ethical decisions.</p>
           <div class="progress">
-            <p class="progress__text">Section 2 of 5 &middot; Terracotta Cottage</p>
+            <p class="progress__text">Section 2 of 5 &middot; Chapel</p>
             <div class="progress__bar" role="presentation"><div class="progress__fill progress__fill--2"></div></div>
           </div>
           <nav class="journey-steps" aria-label="Journey progress">
@@ -74,9 +76,9 @@
         <div class="section__header">
           <h2 id="intro-heading">Introduction</h2>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add lesson-based introduction here.]</p>
+        <div class="card lesson-card">
+          <p>The Spiritual Self is the inner part of ourselves that is connected to our beliefs, values, and understanding of life. It reflects how we recognize what is right and wrong, make decisions based on our conscience, and find meaning in our existence.</p>
+          <p>Our spiritual self is also expressed through religious beliefs, traditions, rituals, and practices that influence the way we understand the world. Exploring this part of ourselves allows us to appreciate different beliefs, understand the importance of spirituality in human life, and reflect on the values that guide our actions and decisions.</p>
         </div>
       
         </div>
@@ -84,53 +86,55 @@
         <div class="section__header">
           <h2 id="concepts-heading">Key concepts</h2>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add key concepts from the lesson on the Spiritual Self here.]</p>
+        <div class="card lesson-card">
+          <ul class="lesson-list">
+            <li><strong>Spiritual Self:</strong> According to William James, the innermost part of a person, involving beliefs, conscience, moral judgment, and inner experiences.</li>
+            <li><strong>Supernaturals:</strong> Beings or things beyond nature that cannot be explained through ordinary scientific understanding (e.g., ghosts, angels, gods, souls, and spirits).</li>
+            <li><strong>Religion:</strong> A set of cultural beliefs and practices that help people understand the sacred, connect with supernatural beings, and develop a sense of purpose.</li>
+            <li><strong>Religious Beliefs &amp; Practices:</strong> Teachings, traditions, and activities people follow as part of their religion that influence how they understand life and make decisions.</li>
+            <li><strong>Rituals:</strong> Ceremonial actions performed according to religious traditions or sacred practices to express faith, respect, and devotion.</li>
+            <li><strong>Moral Sensibility &amp; Conscience:</strong> What guides individuals in recognizing right and wrong and making decisions based on responsibility and values.</li>
+            <li><strong>Meaning of Life:</strong> A person&rsquo;s search for purpose, direction, and significance in life.</li>
+            <li><strong>World Religious Beliefs &amp; Practices:</strong> Different religions carry distinct traditions; major world religions include Buddhism, Christianity, Hinduism, Islam, and Judaism.</li>
+          </ul>
         </div>
       
         </div>
         <div class="layout-block layout-block--situations">
-        <div class="section__header">
-          <h2 id="situations-heading">Situational question</h2>
-        </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add situational question here.]</p>
+        <div class="section__header section__header--quest">
+          <div>
+            <h2 id="situations-heading">The Moral Compass</h2>
+            <p>Walk through four everyday dilemmas. There are no &ldquo;right&rdquo; scores&mdash;each choice lights up the value you leaned on most.</p>
+          </div>
+          <span class="quest-badge" data-quest-badge="spiritual">Quest: 0 / 4 dilemmas</span>
         </div>
 
-        <form class="card spaced-top" data-choice-form novalidate>
-          <p><span class="sample-tag">Sample layout only</span> This demo shows how a choice and response works. It is not lesson material, and nothing is saved or sent.</p>
-          <fieldset class="choice-list">
-            <legend>[Sample situation: the content team will replace this question.]</legend>
-            <div class="choice-list__option">
-              <input type="radio" id="choice-a" name="sample-choice" value="a">
-              <label for="choice-a">Sample option A</label>
-            </div>
-            <div class="choice-list__option">
-              <input type="radio" id="choice-b" name="sample-choice" value="b">
-              <label for="choice-b">Sample option B</label>
-            </div>
-            <div class="choice-list__option">
-              <input type="radio" id="choice-c" name="sample-choice" value="c">
-              <label for="choice-c">Sample option C</label>
-            </div>
-          </fieldset>
-          <div class="form-field">
-            <label for="choice-reason">Why did you choose this? (optional)</label>
-            <textarea id="choice-reason" name="choice-reason" rows="3"></textarea>
+        <div class="card activity-panel" id="spiritual-activity" data-activity="spiritual">
+          <div class="activity-panel__top">
+            <p class="storage-note">Explore how your values, conscience, and beliefs guide your decisions. Choices stay in this browser only.</p>
+            <button type="button" class="button button--secondary button--sm" id="spiritual-reset">Restart compass</button>
           </div>
-          <button class="button" type="submit">Show my response</button>
-          <p class="feedback" role="status" aria-live="polite"></p>
-        </form>
-      
+
+          <div class="compass-layout">
+            <div class="dialogue-stage">
+              <div class="dialogue-progress" id="spiritual-steps" aria-label="Dilemma progress"></div>
+              <div class="dialogue-box" id="spiritual-dialogue" aria-live="polite"></div>
+            </div>
+
+            <aside class="compass-panel" aria-label="Values compass">
+              <h3 class="activity-subheading">Values Lit Up</h3>
+              <div class="compass-candles" id="spiritual-candles"></div>
+              <p class="compass-summary" id="spiritual-summary">Make a choice in the dialogue box to light your first lantern.</p>
+            </aside>
+          </div>
+        </div>
         </div>
         <div class="layout-block layout-block--reflection">
         <div class="section__header">
           <h2 id="reflection-heading">Reflection</h2>
         </div>
         <div class="form-field">
-          <label for="spiritual-reflection">[Content team: add reflection prompt here.] Write your thoughts:</label>
+          <label for="spiritual-reflection">How do your personal beliefs and values influence the way you make decisions in your everyday life? Can you share an experience when your conscience helped you decide what was right or wrong?</label>
           <textarea id="spiritual-reflection" name="spiritual-reflection" rows="4"></textarea>
           <span class="form-hint">Your writing stays on this page and is not saved or sent anywhere.</span>
         </div>
@@ -151,11 +155,10 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <div>
-        <p><strong>LEVEL UP YOUR SELF</strong></p>
+        <p><strong>LEVEL UP YOUR SELF</strong> <span class="footer-section-tag">BSCS - 1B</span></p>
         <p>Understanding the Self (GE 1) &ndash; final examination project</p>
       </div>
-      <p class="site-footer__note">Starter version: lesson content and final visual design are placeholders for the content and design teams.</p>
-      <p><a href="index.html">Back to homepage</a></p>
+      <p><a href="index.html">Back to homepage</a> &middot; <a href="credits.html">Credits</a></p>
     </div>
   </footer>
 </body>

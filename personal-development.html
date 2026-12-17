@@ -8,12 +8,13 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="gaming">
   <meta name="theme-color" content="#141317">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23E7C34C'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/activities.js" defer></script>
 </head>
 <body class="inner-page page--personal">
   <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
@@ -21,7 +22,7 @@
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="site-logo" href="index.html"><span class="site-logo__mark" aria-hidden="true"></span><span>LEVEL UP YOUR SELF</span></a>
+      <a class="site-logo" href="index.html"><img class="site-logo__mark" src="assets/images/logo.png" alt="" width="34" height="34"><span>LEVEL UP YOUR SELF</span></a>
 
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="nav-toggle__icon" aria-hidden="true"></span>
@@ -36,6 +37,7 @@
           <li><a class="site-nav__link" href="filipino-identity.html">Embrace Your Roots</a></li>
           <li><a class="site-nav__link" href="meaning-of-life.html">Find Your Purpose</a></li>
           <li><a class="site-nav__link" href="personal-development.html" aria-current="page">Level Up</a></li>
+          <li><a class="site-nav__link site-nav__link--credits" href="credits.html">Credits</a></li>
         </ul>
       </nav>
     </div>
@@ -43,7 +45,7 @@
 
   <main id="main-content">
     <div class="page-header">
-      <span class="bg-island bg-island--header bg-island--castle" aria-hidden="true"><span class="bg-island__tree"></span></span>
+      <span class="bg-island bg-island--header bg-island--castle" aria-hidden="true"><span class="bg-island__tree" data-easter-tree><span class="bg-island__tree-hit"></span></span></span>
       <div class="container page-header__grid">
         <div class="page-header__copy">
           <p class="eyebrow">Now entering &middot; Section 5 of 5</p>
@@ -74,9 +76,8 @@
         <div class="section__header">
           <h2 id="intro-heading">Introduction</h2>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add lesson-based introduction here.]</p>
+        <div class="card">
+          <p>Congratulations! You made it to Level 5: Castle Keep! Philosophers agree that knowing yourself is the first step to a happy and meaningful life. Just like what Socrates said &mdash; &ldquo;Know thyself&rdquo; &mdash; in this final level, you will name your strengths, find areas to improve, and set goals you can reach.</p>
         </div>
       
         </div>
@@ -84,43 +85,159 @@
         <div class="section__header">
           <h2 id="explanation-heading">About personal development</h2>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add short explanation of personal development from the lesson here.]</p>
+        <div class="card lesson-card">
+          <p>Personal development means growing into a better version of yourself. The self is not fixed; instead, we keep molding, shaping, and developing ourselves over time.</p>
+          <h3 class="lesson-subhead">Socrates asked three questions that can guide you:</h3>
+          <ul class="lesson-list">
+            <li><strong>Who am I?</strong> These are your strengths and your areas to improve.</li>
+            <li><strong>Who should I be?</strong> These are your values and goals.</li>
+            <li><strong>Who will I become?</strong> These are the steps you take now to get there.</li>
+          </ul>
         </div>
       
         </div>
-        <div class="layout-block layout-block--planner">
-        <div class="section__header">
-          <h2 id="planner-heading">Self-improvement planner</h2>
-          <p>Fill in all three fields, then show your summary.</p>
+        <div class="layout-block layout-block--portal" id="level-up-portal-section">
+          <div class="portal-meadow" id="portal-gate">
+            <div class="portal-meadow__sky" aria-hidden="true">
+              <span class="portal-firefly portal-firefly--1"></span>
+              <span class="portal-firefly portal-firefly--2"></span>
+              <span class="portal-firefly portal-firefly--3"></span>
+              <span class="portal-firefly portal-firefly--4"></span>
+              <span class="portal-firefly portal-firefly--5"></span>
+              <span class="portal-firefly portal-firefly--6"></span>
+            </div>
+
+            <button type="button" class="portal-enter-banner" id="portal-enter-btn" aria-expanded="false" aria-controls="planner-block">ENTER THE PORTAL</button>
+
+            <button type="button" class="portal-meadow__trigger" id="portal-trigger-img" aria-label="Enter the Level Up portal to go to the activity">
+              <span class="portal-gate__aura" aria-hidden="true"></span>
+              <img class="portal-meadow__img" src="assets/images/portal.png" alt="Enchanted pixel-art stone portal glowing in a field of grass" width="560" height="535">
+            </button>
+
+            <div class="portal-guides">
+              <aside class="portal-guide portal-guide--left" aria-labelledby="portal-guide-left-heading">
+                <p class="eyebrow">Traveler&rsquo;s Guide</p>
+                <h2 id="portal-guide-left-heading">Why Enter?</h2>
+                <p>Turn everything you discovered into a real plan for personal growth.</p>
+                <ul class="portal-guide__list">
+                  <li><strong>Buffs:</strong> Claim your core strengths.</li>
+                  <li><strong>Training Quests:</strong> Spot habits to improve.</li>
+                </ul>
+              </aside>
+
+              <aside class="portal-guide portal-guide--right" aria-labelledby="portal-guide-right-heading">
+                <p class="eyebrow">Beyond the Gate</p>
+                <h2 id="portal-guide-right-heading">What Awaits You</h2>
+                <p>Complete your final Castle Keep quest and save it privately in your browser.</p>
+                <ul class="portal-guide__list">
+                  <li><strong>Main Quest:</strong> Set one goal &amp; earn XP.</li>
+                  <li><strong>Character Card:</strong> Forge your Level Up sheet.</li>
+                </ul>
+              </aside>
+            </div>
+
+            <div class="portal-meadow__grass" aria-hidden="true">
+              <svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" focusable="false">
+                <!-- Distant rolling meadow hills -->
+                <rect x="0" y="64" width="1200" height="116" fill="#183A2C"/>
+                <rect x="0" y="54" width="280" height="14" fill="#183A2C"/>
+                <rect x="60" y="46" width="140" height="10" fill="#183A2C"/>
+                <rect x="880" y="50" width="320" height="16" fill="#183A2C"/>
+                <rect x="960" y="40" width="170" height="12" fill="#183A2C"/>
+                <!-- Mid meadow layer -->
+                <rect x="0" y="84" width="1200" height="96" fill="#1E4D35"/>
+                <rect x="180" y="76" width="260" height="10" fill="#1E4D35"/>
+                <rect x="740" y="74" width="290" height="12" fill="#1E4D35"/>
+                <!-- Lush foreground grass terraces -->
+                <rect x="0" y="106" width="1200" height="22" fill="#316949"/>
+                <rect x="0" y="128" width="1200" height="24" fill="#26593D"/>
+                <rect x="0" y="152" width="1200" height="28" fill="#183A2C"/>
+                <!-- Grass blade highlights -->
+                <g fill="#4A8261">
+                  <rect x="30" y="100" width="24" height="6"/>
+                  <rect x="140" y="98" width="32" height="8"/>
+                  <rect x="290" y="101" width="26" height="5"/>
+                  <rect x="440" y="99" width="28" height="7"/>
+                  <rect x="730" y="99" width="28" height="7"/>
+                  <rect x="870" y="100" width="34" height="6"/>
+                  <rect x="1030" y="98" width="28" height="8"/>
+                  <rect x="1130" y="101" width="24" height="5"/>
+                </g>
+                <g fill="#99D4AD">
+                  <rect x="52" y="114" width="18" height="3"/>
+                  <rect x="196" y="120" width="22" height="3"/>
+                  <rect x="348" y="112" width="16" height="3"/>
+                  <rect x="520" y="136" width="26" height="3"/>
+                  <rect x="650" y="138" width="24" height="3"/>
+                  <rect x="812" y="114" width="20" height="3"/>
+                  <rect x="960" y="122" width="22" height="3"/>
+                  <rect x="1090" y="113" width="18" height="3"/>
+                </g>
+                <!-- Enchanted pixel wildflowers & glowing buds -->
+                <rect x="96" y="116" width="6" height="6" fill="#FFE081"/>
+                <rect x="242" y="134" width="6" height="6" fill="#63C5FF"/>
+                <rect x="378" y="124" width="6" height="6" fill="#C4A1FF"/>
+                <rect x="468" y="142" width="6" height="6" fill="#FFE081"/>
+                <rect x="726" y="140" width="6" height="6" fill="#63C5FF"/>
+                <rect x="838" y="126" width="6" height="6" fill="#FFE081"/>
+                <rect x="994" y="134" width="6" height="6" fill="#C4A1FF"/>
+                <rect x="1114" y="118" width="6" height="6" fill="#63C5FF"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="layout-block layout-block--planner" id="planner-block">
+        <div class="section__header section__header--quest">
+          <div>
+            <h2 id="planner-heading">Adventurer Character Sheet &amp; Quest Log</h2>
+            <p>Pick quick traits or write your own, add mini-steps to earn XP, and forge your Level Up Character Card.</p>
+          </div>
+          <span class="quest-badge" data-quest-badge="personal">Quest: Forge your card</span>
         </div>
         <form class="card" id="planner-form" novalidate>
-          <p class="storage-note">This planner works only in your browser. When you press &ldquo;Show my summary&rdquo;, your entries are stored in this browser on this device only (never sent to a server). Use &ldquo;Clear my entries&rdquo; to remove them.</p>
+          <p class="storage-note">This planner works only in your browser. When you press &ldquo;Forge Character Card&rdquo;, your entries are stored in this browser on this device only (never sent to a server). Use &ldquo;Clear my entries&rdquo; to remove them.</p>
 
           <div class="form-field">
-            <label for="planner-strengths">My strengths</label>
-            <span class="form-hint" id="planner-strengths-hint">Write one strength per line.</span>
+            <label for="planner-strengths">My strengths (Buffs)</label>
+            <span class="form-hint" id="planner-strengths-hint">Click quick chips or write one strength per line.</span>
+            <div class="trait-chips" id="strength-chips" role="group" aria-label="Quick strength suggestions"></div>
             <textarea id="planner-strengths" name="strengths" rows="4" aria-describedby="planner-strengths-hint planner-strengths-error"></textarea>
             <span class="field-error" id="planner-strengths-error"></span>
           </div>
 
           <div class="form-field">
-            <label for="planner-improvements">Areas for improvement</label>
-            <span class="form-hint" id="planner-improvements-hint">Write one area per line.</span>
+            <label for="planner-improvements">Areas for improvement (Training Quests)</label>
+            <span class="form-hint" id="planner-improvements-hint">Click quick chips or write one area per line.</span>
+            <div class="trait-chips" id="improvement-chips" role="group" aria-label="Quick improvement suggestions"></div>
             <textarea id="planner-improvements" name="improvements" rows="4" aria-describedby="planner-improvements-hint planner-improvements-error"></textarea>
             <span class="field-error" id="planner-improvements-error"></span>
           </div>
 
           <div class="form-field">
-            <label for="planner-goal">One achievable goal</label>
+            <label for="planner-goal">One achievable goal (Main Quest)</label>
             <span class="form-hint" id="planner-goal-hint">Make it specific and something you can realistically do.</span>
-            <input type="text" id="planner-goal" name="goal" aria-describedby="planner-goal-hint planner-goal-error">
+            <input type="text" id="planner-goal" name="goal" aria-describedby="planner-goal-hint planner-goal-error" placeholder="e.g., Study 30 minutes every evening for two weeks">
             <span class="field-error" id="planner-goal-error"></span>
           </div>
 
+          <div class="quest-steps-box" id="quest-steps-box">
+            <div class="quest-steps-box__head">
+              <div>
+                <h3 class="activity-subheading">Mini-Steps Checklist (Earn XP)</h3>
+                <p class="form-hint">Break your Main Quest into 2&ndash;3 tiny steps and check them off to level up.</p>
+              </div>
+              <span class="xp-badge" id="quest-xp-badge">LVL 1 &middot; 0% XP</span>
+            </div>
+            <div class="xp-bar" role="presentation"><div class="xp-bar__fill" id="quest-xp-fill"></div></div>
+            <div class="quest-steps-add">
+              <input type="text" id="quest-step-input" maxlength="80" placeholder="Add a small action step (e.g., Put phone in another room)" aria-label="New action step">
+              <button type="button" class="button button--secondary button--sm" id="quest-step-add">+ Add step</button>
+            </div>
+            <ul class="quest-step-list" id="quest-step-list"></ul>
+          </div>
+
           <div class="button-row">
-            <button class="button" type="submit">Show my summary</button>
+            <button class="button" type="submit">Forge Character Card</button>
             <button class="button button--secondary" type="button" id="planner-clear">Clear my entries</button>
           </div>
 
@@ -144,11 +261,10 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <div>
-        <p><strong>LEVEL UP YOUR SELF</strong></p>
+        <p><strong>LEVEL UP YOUR SELF</strong> <span class="footer-section-tag">BSCS - 1B</span></p>
         <p>Understanding the Self (GE 1) &ndash; final examination project</p>
       </div>
-      <p class="site-footer__note">Starter version: lesson content and final visual design are placeholders for the content and design teams.</p>
-      <p><a href="index.html">Back to homepage</a></p>
+      <p><a href="index.html">Back to homepage</a> &middot; <a href="credits.html">Credits</a></p>
     </div>
   </footer>
 </body>

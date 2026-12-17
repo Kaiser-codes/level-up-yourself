@@ -230,190 +230,530 @@
   var sharedHoveredBuilding = null;
 
   function drawHouse(ctx, cfg, sky) {
-    const { id, x, y, w, h, wall, wallLight, wallDark, roof, roofLight, roofDark, chimneyX, style, isTower } = cfg;
+    const { id, x, y, w, h, style } = cfg;
     const isHover = sharedHoveredBuilding === id;
     const isLit = isHover || sky.glow > 0.25;
+    const animT = (sky && typeof sky.t === 'number') ? sky.t : 0;
 
-    // Soft ambient warm light spill on grass/wall at dusk, night, or hover
-    if (isLit) {
+    // Soft ambient warm light spill on grass at dusk, night, or hover
+    if (isLit && !cfg.sprite) {
       ctx.save();
-      ctx.fillStyle = isHover ? 'rgba(255, 224, 129, 0.22)' : 'rgba(255, 214, 112, 0.14)';
+      ctx.fillStyle = isHover ? 'rgba(255, 224, 129, 0.24)' : 'rgba(255, 214, 112, 0.14)';
       ctx.fillRect(x - 3, y + h - 3, w + 6, 5);
       ctx.restore();
     }
 
-    // Hover: crisp gold pixel outline tracing the house silhouette
-    if (isHover) {
-      ctx.strokeStyle = '#FFE081';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(x - 3, y + 1);
-      ctx.lineTo(x - 3, y - 4);
-      ctx.lineTo(x, y - 4);
-      ctx.lineTo(x, y - 8);
-      ctx.lineTo(x + 4, y - 8);
-      ctx.lineTo(x + 4, y - 10);
-      ctx.lineTo(x + w - 4, y - 10);
-      ctx.lineTo(x + w - 4, y - 8);
-      ctx.lineTo(x + w, y - 8);
-      ctx.lineTo(x + w, y - 4);
-      ctx.lineTo(x + w + 3, y - 4);
-      ctx.lineTo(x + w + 3, y + 1);
-      ctx.lineTo(x + w + 1, y + 1);
-      ctx.lineTo(x + w + 1, y + h + 1);
-      ctx.lineTo(x - 1, y + h + 1);
-      ctx.lineTo(x - 1, y + 1);
-      ctx.closePath();
-      ctx.stroke();
+    // Ground shadow
+    if (!cfg.sprite) {
+      ctx.fillStyle = 'rgba(18, 13, 30, 0.36)';
+      ctx.fillRect(x - 1, y + h, w + 2, 2);
     }
 
-    // Chimney behind roof ridge
-    if (chimneyX) {
-      ctx.fillStyle = '#4B4266';
-      ctx.fillRect(chimneyX, y - 11, 4, 7);
-      ctx.fillStyle = '#6C628A';
-      ctx.fillRect(chimneyX, y - 11, 1, 7);
-      ctx.fillStyle = '#362E4C';
-      ctx.fillRect(chimneyX - 1, y - 12, 6, 2);
+    if (style === 'material') {
+      // =====================================================================
+      // 1. OBSERVATORY (Discover Yourself) — domed stone tower + brass telescope
+      // =====================================================================
+
+      // Upper stone drum behind balcony
+      ctx.fillStyle = '#CFC3B0';
+      ctx.fillRect(x + 6, y - 6, 22, 8);
+      ctx.fillStyle = '#E6DCCB';
+      ctx.fillRect(x + 6, y - 6, 4, 8);
+      ctx.fillStyle = '#A69A87';
+      ctx.fillRect(x + 24, y - 6, 4, 8);
+      // Upper balcony arched door
+      ctx.fillStyle = '#6B4229';
+      ctx.fillRect(x + 14, y - 4, 6, 6);
+      ctx.fillStyle = '#4A2B1A';
+      ctx.fillRect(x + 15, y - 3, 4, 5);
+      ctx.fillStyle = '#8C5A38';
+      ctx.fillRect(x + 16, y - 3, 1, 5);
+
+      // Observatory dome (stepped cream-stone hemisphere)
+      ctx.fillStyle = '#8C5A38'; // wood/copper collar
+      ctx.fillRect(x + 5, y - 7, 24, 2);
+      ctx.fillStyle = '#B57A4B';
+      ctx.fillRect(x + 6, y - 7, 10, 1);
+
+      ctx.fillStyle = '#DDD2BE';
+      ctx.fillRect(x + 6, y - 11, 22, 4);
+      ctx.fillRect(x + 8, y - 14, 18, 3);
+      ctx.fillRect(x + 11, y - 16, 12, 2);
+      // Dome directional shading & rib seams
+      ctx.fillStyle = '#F2EADA';
+      ctx.fillRect(x + 7, y - 11, 4, 4);
+      ctx.fillRect(x + 9, y - 14, 4, 3);
+      ctx.fillRect(x + 12, y - 16, 3, 1);
+      ctx.fillStyle = '#B3A691';
+      ctx.fillRect(x + 24, y - 11, 4, 4);
+      ctx.fillRect(x + 22, y - 14, 4, 3);
+      ctx.fillStyle = '#9C8F7B';
+      ctx.fillRect(x + 13, y - 15, 1, 8);
+      ctx.fillRect(x + 19, y - 15, 1, 8);
+      // Dark viewing slit on right side of dome
+      ctx.fillStyle = '#2B2538';
+      ctx.fillRect(x + 20, y - 14, 5, 7);
+      ctx.fillStyle = '#433A54';
+      ctx.fillRect(x + 21, y - 13, 2, 5);
+
+      // Brass telescope extending up-right from dome slit
+      ctx.fillStyle = '#8C5A1E';
+      ctx.fillRect(x + 21, y - 12, 4, 2);
+      ctx.fillRect(x + 24, y - 14, 4, 2);
+      ctx.fillRect(x + 27, y - 16, 4, 2);
+      ctx.fillStyle = '#D99B38';
+      ctx.fillRect(x + 21, y - 13, 4, 2);
+      ctx.fillRect(x + 24, y - 15, 4, 2);
+      ctx.fillRect(x + 27, y - 17, 4, 2);
+      ctx.fillStyle = '#F5CA6E';
+      ctx.fillRect(x + 22, y - 14, 3, 1);
+      ctx.fillRect(x + 25, y - 16, 3, 1);
+      ctx.fillRect(x + 28, y - 18, 3, 1);
+      // Telescope glass lens tip (subtle twinkle)
+      const glint = Math.sin(animT * 3.2) > 0.4;
+      ctx.fillStyle = glint ? '#E4FAFF' : '#7BCBE8';
+      ctx.fillRect(x + 30, y - 18, 2, 2);
+
+      // Lower stone tower body
+      ctx.fillStyle = '#CFC3B0';
+      ctx.fillRect(x + 2, y + 3, 30, 18);
+      ctx.fillStyle = '#E6DCCB';
+      ctx.fillRect(x + 2, y + 3, 5, 15);
+      ctx.fillStyle = '#A69A87';
+      ctx.fillRect(x + 27, y + 3, 5, 18);
+      // Stone masonry accents
+      ctx.fillStyle = '#B5A894';
+      ctx.fillRect(x + 6, y + 7, 3, 1);
+      ctx.fillRect(x + 24, y + 6, 3, 1);
+      ctx.fillRect(x + 9, y + 16, 3, 1);
+      // Stone foundation plinth
+      ctx.fillStyle = '#7E756A';
+      ctx.fillRect(x + 1, y + h - 3, 32, 3);
+      ctx.fillStyle = '#9E9487';
+      ctx.fillRect(x + 2, y + h - 3, 28, 1);
+      ctx.fillStyle = '#59524A';
+      ctx.fillRect(x + 1, y + h - 1, 32, 1);
+
+      // Timber support posts & brackets
+      ctx.fillStyle = '#6B4229';
+      ctx.fillRect(x + 2, y + 3, 2, 16);
+      ctx.fillRect(x + 10, y + 3, 2, 16);
+      ctx.fillRect(x + 22, y + 3, 2, 16);
+      ctx.fillRect(x + 30, y + 3, 2, 16);
+      // Bracket shoulders under deck
+      ctx.fillRect(x + 4, y + 4, 2, 2);
+      ctx.fillRect(x + 28, y + 4, 2, 2);
+
+      // Wooden wrap-around balcony deck & railing
+      ctx.fillStyle = '#57331E';
+      ctx.fillRect(x - 1, y + 3, w + 2, 1);
+      ctx.fillStyle = '#8C5A38';
+      ctx.fillRect(x - 1, y + 1, w + 2, 2);
+      ctx.fillStyle = '#B0764C';
+      ctx.fillRect(x, y + 1, w, 1);
+      // Railing top bar + balusters
+      ctx.fillStyle = '#6B4229';
+      ctx.fillRect(x - 1, y - 2, w + 2, 1);
+      ctx.fillStyle = '#9E6842';
+      ctx.fillRect(x, y - 2, w, 1);
+      ctx.fillStyle = '#6B4229';
+      for (let rx = x; rx <= x + w - 1; rx += 3) {
+        ctx.fillRect(rx, y - 1, 1, 2);
+      }
+
+      // Side arched windows
+      const obsWin = isLit ? '#FFE081' : '#3C394E';
+      const obsWinHi = isLit ? '#FFF6D1' : '#6A7B99';
+      [x + 5, x + 25].forEach((wx) => {
+        ctx.fillStyle = '#4A3A32';
+        ctx.fillRect(wx, y + 10, 4, 6);
+        ctx.fillRect(wx + 1, y + 9, 2, 1);
+        ctx.fillStyle = obsWin;
+        ctx.fillRect(wx + 1, y + 10, 2, 5);
+        ctx.fillStyle = obsWinHi;
+        ctx.fillRect(wx + 1, y + 10, 1, 2);
+      });
+
+      // Central arched wooden door + hanging lantern
+      ctx.fillStyle = '#8E8373'; // stone arch frame
+      ctx.fillRect(x + 12, y + 9, 10, 12);
+      ctx.fillRect(x + 13, y + 8, 8, 1);
+      ctx.fillStyle = '#7A4B2B';
+      ctx.fillRect(x + 13, y + 10, 8, 11);
+      ctx.fillRect(x + 14, y + 9, 6, 1);
+      ctx.fillStyle = '#9C663F';
+      ctx.fillRect(x + 14, y + 10, 2, 10);
+      ctx.fillStyle = '#4A2B1A';
+      ctx.fillRect(x + 17, y + 10, 1, 11);
+      // Hanging lantern in door arch
+      ctx.fillStyle = isLit ? '#FFE081' : '#B8C4D4';
+      ctx.fillRect(x + 16, y + 11, 2, 2);
+      if (isLit) {
+        ctx.fillStyle = 'rgba(255, 224, 129, 0.35)';
+        ctx.fillRect(x + 15, y + 10, 4, 4);
+      }
+      return;
     }
 
-    // Ground shadow & stone foundation trim
-    ctx.fillStyle = 'rgba(18, 13, 30, 0.35)';
-    ctx.fillRect(x - 1, y + h, w + 2, 2);
+    if (style === 'spiritual') {
+      // =====================================================================
+      // 2. CHAPEL (Know Your Values) — stone sanctuary, bell tower & stained glass
+      // =====================================================================
 
-    // Main walls with directional shading
-    ctx.fillStyle = wall;
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = wallLight || 'rgba(255, 245, 220, 0.14)';
-    ctx.fillRect(x, y, 3, h - 2);
-    ctx.fillStyle = wallDark || 'rgba(15, 11, 26, 0.28)';
-    ctx.fillRect(x + w - 4, y, 4, h);
-    // Stone base plinth
-    ctx.fillStyle = '#3B3450';
-    ctx.fillRect(x - 1, y + h - 3, w + 2, 3);
-    ctx.fillStyle = '#564E70';
-    ctx.fillRect(x, y + h - 3, w - 3, 1);
+      // Main warm-stone chapel walls
+      ctx.fillStyle = '#DFC8A0';
+      ctx.fillRect(x + 1, y + 3, 32, 18);
+      ctx.fillStyle = '#F0DFBE';
+      ctx.fillRect(x + 1, y + 3, 4, 15);
+      ctx.fillStyle = '#BD9F74';
+      ctx.fillRect(x + 29, y + 3, 4, 18);
+      // Stone foundation plinth
+      ctx.fillStyle = '#8C8173';
+      ctx.fillRect(x, y + h - 3, 34, 3);
+      ctx.fillStyle = '#ABA092';
+      ctx.fillRect(x + 1, y + h - 3, 30, 1);
 
-    // Subtle timber corner trim
-    ctx.fillStyle = 'rgba(30, 22, 42, 0.45)';
-    ctx.fillRect(x, y + 1, 1, h - 4);
-    ctx.fillRect(x + w - 1, y + 1, 1, h - 4);
+      // Side wings terracotta roof
+      ctx.fillStyle = '#C45B37';
+      ctx.fillRect(x - 2, y, 38, 4);
+      ctx.fillRect(x, y - 3, 34, 3);
+      ctx.fillStyle = '#E07A52';
+      ctx.fillRect(x, y - 3, 34, 1);
+      ctx.fillRect(x + 2, y, 3, 2);
+      ctx.fillRect(x + 28, y, 3, 2);
+      ctx.fillStyle = '#8C3A20';
+      ctx.fillRect(x - 2, y + 3, 38, 1);
 
-    // Roof (layered pixel shingles + highlight ridge + eave shadow)
-    ctx.fillStyle = 'rgba(15, 11, 26, 0.38)';
-    ctx.fillRect(x, y + 1, w, 2); // eave shadow on wall
+      // Central gabled stone front
+      ctx.fillStyle = '#E6D0AA';
+      ctx.fillRect(x + 9, y - 2, 16, 23);
+      ctx.fillRect(x + 11, y - 5, 12, 3);
+      ctx.fillRect(x + 14, y - 7, 6, 2);
+      ctx.fillStyle = '#F5E5C6';
+      ctx.fillRect(x + 9, y - 1, 2, 19);
+      ctx.fillStyle = '#C9AD82';
+      ctx.fillRect(x + 23, y - 1, 2, 19);
+      // Central gable terracotta roof trim
+      ctx.fillStyle = '#C45B37';
+      ctx.fillRect(x + 8, y - 2, 3, 2);
+      ctx.fillRect(x + 10, y - 5, 3, 3);
+      ctx.fillRect(x + 12, y - 7, 4, 2);
+      ctx.fillRect(x + 15, y - 9, 4, 2);
+      ctx.fillRect(x + 18, y - 7, 4, 2);
+      ctx.fillRect(x + 21, y - 5, 3, 3);
+      ctx.fillRect(x + 23, y - 2, 3, 2);
+      ctx.fillStyle = '#E07A52';
+      ctx.fillRect(x + 15, y - 9, 4, 1);
 
-    ctx.fillStyle = roof;
-    if (isTower) {
-      ctx.fillRect(x - 2, y - 4, w + 4, 5);
-      ctx.fillRect(x + 1, y - 8, w - 2, 4);
+      // Belfry / Bell Tower & Cross
+      ctx.fillStyle = '#DFC8A0';
+      ctx.fillRect(x + 13, y - 14, 8, 6);
+      ctx.fillStyle = '#2B2336'; // arched bell opening
+      ctx.fillRect(x + 15, y - 13, 4, 5);
+      // Golden bell (subtle sway when animated)
+      const bellShift = Math.round(Math.sin(animT * 2.4) * 0.6);
+      ctx.fillStyle = '#E8B84B';
+      ctx.fillRect(x + 16 + bellShift, y - 12, 2, 3);
       ctx.fillStyle = '#FFE081';
-      ctx.fillRect(x + Math.floor(w / 2), y - 10, 2, 2);
-    } else if (style === 'filipino') {
-      // Wide-eave heritage pitched roof
-      ctx.fillRect(x - 4, y - 3, w + 8, 4);
-      ctx.fillRect(x - 1, y - 7, w + 2, 4);
-      ctx.fillRect(x + 4, y - 10, w - 8, 3);
-      ctx.fillStyle = roofLight || 'rgba(255, 240, 195, 0.25)';
-      ctx.fillRect(x + 4, y - 10, w - 8, 1);
-      ctx.fillRect(x - 1, y - 6, 4, 2);
-      ctx.fillStyle = roofDark;
-      ctx.fillRect(x - 4, y, w + 8, 1);
-      // Shingle pixel accents
-      ctx.fillRect(x + 4, y - 4, 3, 1);
-      ctx.fillRect(x + 15, y - 5, 3, 1);
-      ctx.fillRect(x + 25, y - 4, 3, 1);
-    } else if (style === 'spiritual') {
-      // Sanctuary pitched roof with small crest lantern
-      ctx.fillRect(x - 3, y - 4, w + 6, 5);
-      ctx.fillRect(x + 1, y - 8, w - 2, 4);
-      ctx.fillRect(x + 6, y - 10, w - 12, 2);
-      ctx.fillStyle = roofLight || 'rgba(255, 232, 200, 0.22)';
-      ctx.fillRect(x + 6, y - 10, w - 12, 1);
-      ctx.fillStyle = roofDark;
-      ctx.fillRect(x - 3, y, w + 6, 1);
-      // Small ridge spire
-      ctx.fillStyle = '#FFE081';
-      ctx.fillRect(x + Math.floor(w / 2) - 1, y - 12, 2, 2);
-    } else if (style === 'meaning') {
-      // Scholar's steep gable with dormer skylight
-      ctx.fillRect(x - 3, y - 4, w + 6, 5);
-      ctx.fillRect(x, y - 8, w, 4);
-      ctx.fillRect(x + 5, y - 11, w - 10, 3);
-      ctx.fillStyle = roofLight || 'rgba(200, 250, 245, 0.24)';
-      ctx.fillRect(x + 5, y - 11, w - 10, 1);
-      ctx.fillStyle = roofDark;
-      ctx.fillRect(x - 3, y, w + 6, 1);
-      // Small glowing dormer window in roof
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + Math.floor(w / 2) - 3, y - 8, 6, 5);
-      ctx.fillStyle = isLit ? '#FFE081' : '#9AC2DE';
-      ctx.fillRect(x + Math.floor(w / 2) - 2, y - 7, 4, 3);
-    } else {
-      // Classic artisan cottage (Material) with shingle steps
-      ctx.fillRect(x - 3, y - 4, w + 6, 5);
-      ctx.fillRect(x + 1, y - 8, w - 2, 4);
-      ctx.fillRect(x + 5, y - 10, w - 10, 2);
-      ctx.fillStyle = roofLight || 'rgba(180, 225, 250, 0.25)';
-      ctx.fillRect(x + 5, y - 10, w - 10, 1);
-      ctx.fillRect(x + 2, y - 7, 5, 1);
-      ctx.fillStyle = roofDark;
-      ctx.fillRect(x - 3, y, w + 6, 1);
-      ctx.fillRect(x + 6, y - 4, 3, 1);
-      ctx.fillRect(x + 22, y - 5, 3, 1);
+      ctx.fillRect(x + 16 + bellShift, y - 12, 1, 2);
+      // Belfry roof cap
+      ctx.fillStyle = '#C45B37';
+      ctx.fillRect(x + 12, y - 15, 10, 2);
+      ctx.fillRect(x + 14, y - 17, 6, 2);
+      ctx.fillStyle = '#E07A52';
+      ctx.fillRect(x + 14, y - 17, 6, 1);
+      // Cross on top
+      ctx.fillStyle = '#F5E0A3';
+      ctx.fillRect(x + 16, y - 21, 2, 4);
+      ctx.fillRect(x + 15, y - 20, 4, 1);
+
+      // Circular stained-glass rose window in central gable
+      ctx.fillStyle = '#5E534A';
+      ctx.fillRect(x + 14, y - 4, 6, 6);
+      ctx.fillStyle = isLit ? '#FFE081' : '#8EC5DE';
+      ctx.fillRect(x + 15, y - 3, 4, 4);
+      ctx.fillStyle = isLit ? '#F27D52' : '#C97A5B';
+      ctx.fillRect(x + 16, y - 3, 2, 1);
+      ctx.fillRect(x + 16, y, 2, 1);
+      ctx.fillStyle = isLit ? '#72D4E8' : '#5E99B5';
+      ctx.fillRect(x + 15, y - 2, 1, 2);
+      ctx.fillRect(x + 18, y - 2, 1, 2);
+
+      // Side arched stained-glass windows
+      [x + 3, x + 27].forEach((wx) => {
+        ctx.fillStyle = '#6E6258';
+        ctx.fillRect(wx, y + 8, 4, 7);
+        ctx.fillRect(wx + 1, y + 7, 2, 1);
+        ctx.fillStyle = isLit ? '#FFE081' : '#7CB8D4';
+        ctx.fillRect(wx + 1, y + 8, 2, 6);
+        ctx.fillStyle = isLit ? '#F28B50' : '#D48C66';
+        ctx.fillRect(wx + 1, y + 10, 2, 2);
+        ctx.fillStyle = isLit ? '#76D9D2' : '#5C9EA6';
+        ctx.fillRect(wx + 1, y + 12, 2, 2);
+      });
+
+      // Arched wooden double doors + mini gable + stone steps
+      ctx.fillStyle = '#C45B37';
+      ctx.fillRect(x + 12, y + 8, 10, 2);
+      ctx.fillRect(x + 14, y + 6, 6, 2);
+      ctx.fillStyle = '#6B4229';
+      ctx.fillRect(x + 13, y + 10, 8, 9);
+      ctx.fillStyle = '#8C5A38';
+      ctx.fillRect(x + 14, y + 11, 2, 8);
+      ctx.fillRect(x + 18, y + 11, 2, 8);
+      ctx.fillStyle = '#3D2316';
+      ctx.fillRect(x + 17, y + 10, 1, 9);
+      // Stone steps
+      ctx.fillStyle = '#B8AEA0';
+      ctx.fillRect(x + 12, y + h - 2, 10, 2);
+      ctx.fillStyle = '#D9D0C3';
+      ctx.fillRect(x + 13, y + h - 2, 8, 1);
+
+      // Wall lantern left of door
+      ctx.fillStyle = isLit ? '#FFE081' : '#9EB4C7';
+      ctx.fillRect(x + 10, y + 11, 2, 2);
+      if (isLit) {
+        ctx.fillStyle = 'rgba(255, 224, 129, 0.35)';
+        ctx.fillRect(x + 9, y + 10, 4, 4);
+      }
+
+      // Creeping green ivy vine + base bushes
+      ctx.fillStyle = '#4B824D';
+      ctx.fillRect(x + 22, y + 2, 2, 2);
+      ctx.fillRect(x + 23, y + 4, 2, 3);
+      ctx.fillRect(x + 22, y + 7, 2, 3);
+      ctx.fillRect(x + 23, y + 10, 2, 4);
+      ctx.fillRect(x + 2, y + h - 4, 4, 2);
+      ctx.fillRect(x + 28, y + h - 4, 4, 2);
+      ctx.fillStyle = '#6BA665';
+      ctx.fillRect(x + 23, y + 5, 1, 2);
+      ctx.fillRect(x + 23, y + 11, 1, 2);
+      ctx.fillRect(x + 3, y + h - 4, 2, 1);
+      ctx.fillRect(x + 29, y + h - 4, 2, 1);
+      return;
     }
 
-    // Glowing Windows with dark frames, muntins & warm sills
-    const winColor = isLit ? '#FFE081' : '#8FAFD0';
-    const winHi = isLit ? '#FFF7D6' : '#B9D6F0';
-    if (isTower) {
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + 4, y + 4, 6, 7);
-      ctx.fillRect(x + 4, y + 13, 6, 6);
-      ctx.fillStyle = winColor;
-      ctx.fillRect(x + 5, y + 5, 4, 5);
-      ctx.fillRect(x + 5, y + 14, 4, 4);
-    } else {
-      // Left window
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + 3, y + 4, 7, 7);
-      ctx.fillStyle = winColor;
-      ctx.fillRect(x + 4, y + 5, 5, 5);
-      ctx.fillStyle = winHi;
-      ctx.fillRect(x + 4, y + 5, 2, 2);
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + 6, y + 5, 1, 5);
-      ctx.fillRect(x + 4, y + 7, 5, 1);
-      // Window sill / flowerbox
-      ctx.fillStyle = style === 'material' ? '#316949' : '#5E557A';
-      ctx.fillRect(x + 3, y + 11, 7, 1);
+    if (style === 'filipino') {
+      // =====================================================================
+      // 3. TRADITIONAL BAHAY KUBO (Embrace Your Roots) — nipa stilt house
+      // =====================================================================
 
-      // Right window
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + w - 10, y + 4, 7, 7);
-      ctx.fillStyle = winColor;
-      ctx.fillRect(x + w - 9, y + 5, 5, 5);
-      ctx.fillStyle = winHi;
-      ctx.fillRect(x + w - 9, y + 5, 2, 2);
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(x + w - 7, y + 5, 1, 5);
-      ctx.fillRect(x + w - 9, y + 7, 5, 1);
-      ctx.fillStyle = style === 'material' ? '#316949' : '#5E557A';
-      ctx.fillRect(x + w - 10, y + 11, 7, 1);
+      // Grass tufts under stilts
+      ctx.fillStyle = '#3B6E47';
+      ctx.fillRect(x, y + h - 2, 34, 2);
+      ctx.fillStyle = '#548F5C';
+      ctx.fillRect(x + 2, y + h - 2, 4, 1);
+      ctx.fillRect(x + 27, y + h - 2, 4, 1);
 
-      // Framed wooden door with arch top & brass knob
-      const dx = x + Math.floor(w / 2) - 3;
-      ctx.fillStyle = '#241B33';
-      ctx.fillRect(dx - 1, y + h - 10, 8, 10);
-      ctx.fillStyle = '#4B3025';
-      ctx.fillRect(dx, y + h - 9, 6, 9);
-      ctx.fillStyle = '#6B4635';
-      ctx.fillRect(dx + 1, y + h - 8, 2, 7);
-      ctx.fillStyle = '#FFE081';
-      ctx.fillRect(dx + 4, y + h - 5, 1, 1); // doorknob
-      // Doorstep
-      ctx.fillStyle = '#786F8E';
-      ctx.fillRect(dx - 1, y + h - 1, 8, 1);
+      // Raised bamboo stilts (haligi)
+      [x + 3, x + 9, x + 17, x + 24, x + 30].forEach((sx) => {
+        ctx.fillStyle = '#7A5A2A';
+        ctx.fillRect(sx, y + 15, 2, 6);
+        ctx.fillStyle = '#C9A055';
+        ctx.fillRect(sx, y + 15, 1, 6);
+      });
+
+      // Horizontal bamboo floor deck beam
+      ctx.fillStyle = '#7A5A2A';
+      ctx.fillRect(x + 1, y + 14, 32, 2);
+      ctx.fillStyle = '#D9B266';
+      ctx.fillRect(x + 1, y + 14, 32, 1);
+
+      // Woven sawali bamboo walls
+      ctx.fillStyle = '#C9A35E';
+      ctx.fillRect(x + 2, y + 2, 30, 12);
+      ctx.fillStyle = '#E0BE79';
+      ctx.fillRect(x + 2, y + 2, 4, 12);
+      ctx.fillStyle = '#A37E40';
+      ctx.fillRect(x + 28, y + 2, 4, 12);
+      // Subtle woven sawali pattern & corner bamboo posts
+      ctx.fillStyle = '#9E793B';
+      for (let wy = y + 4; wy < y + 13; wy += 3) {
+        ctx.fillRect(x + 4, wy, 26, 1);
+      }
+      ctx.fillStyle = '#7A5A2A';
+      ctx.fillRect(x + 2, y + 2, 2, 12);
+      ctx.fillRect(x + 12, y + 2, 1, 12);
+      ctx.fillRect(x + 30, y + 2, 2, 12);
+
+      // Left propped-open tukod window (bintana)
+      ctx.fillStyle = '#3B281A';
+      ctx.fillRect(x + 4, y + 5, 7, 5);
+      if (isLit) {
+        ctx.fillStyle = '#FFE081';
+        ctx.fillRect(x + 5, y + 6, 5, 4);
+        ctx.fillStyle = '#FFF6D1';
+        ctx.fillRect(x + 6, y + 6, 2, 2);
+      }
+      // Propped-up awning flap + bamboo stick
+      ctx.fillStyle = '#D9B266';
+      ctx.fillRect(x + 3, y + 4, 8, 2);
+      ctx.fillStyle = '#7A5A2A';
+      ctx.fillRect(x + 4, y + 6, 1, 3); // tukod prop stick
+
+      // Center open doorway
+      ctx.fillStyle = '#3B281A';
+      ctx.fillRect(x + 14, y + 5, 6, 9);
+      if (isLit) {
+        ctx.fillStyle = 'rgba(255, 224, 129, 0.55)';
+        ctx.fillRect(x + 15, y + 6, 4, 8);
+      }
+
+      // Right capiz lattice window + bamboo porch railing
+      ctx.fillStyle = '#5E4222';
+      ctx.fillRect(x + 22, y + 5, 6, 5);
+      ctx.fillStyle = isLit ? '#FFE081' : '#E8DFC5';
+      ctx.fillRect(x + 23, y + 6, 4, 3);
+      ctx.fillStyle = '#7A5A2A';
+      ctx.fillRect(x + 25, y + 6, 1, 3);
+      ctx.fillRect(x + 23, y + 7, 4, 1);
+      // Bamboo porch railing on right
+      ctx.fillStyle = '#D9B266';
+      ctx.fillRect(x + 21, y + 10, 11, 1);
+      ctx.fillStyle = '#8F6A30';
+      for (let bx = x + 22; bx <= x + 30; bx += 2) {
+        ctx.fillRect(bx, y + 11, 1, 3);
+      }
+
+      // Bamboo ladder (hagdan) leading down from doorway
+      ctx.fillStyle = '#7A5A2A';
+      ctx.fillRect(x + 15, y + 15, 1, 6);
+      ctx.fillRect(x + 20, y + 15, 1, 6);
+      ctx.fillStyle = '#E0BE79';
+      ctx.fillRect(x + 15, y + 16, 6, 1);
+      ctx.fillRect(x + 15, y + 18, 6, 1);
+      ctx.fillRect(x + 15, y + 20, 6, 1);
+
+      // Thatched nipa roof (pawid) with flared eaves & crossed ridge poles (palupo)
+      ctx.fillStyle = '#856028'; // eave shadow on wall
+      ctx.fillRect(x + 2, y + 2, 30, 2);
+      ctx.fillStyle = '#B88B44';
+      ctx.fillRect(x - 4, y - 1, 42, 4);
+      ctx.fillRect(x - 2, y - 4, 38, 3);
+      ctx.fillRect(x + 1, y - 7, 32, 3);
+      ctx.fillRect(x + 4, y - 10, 26, 3);
+      // Sunlit thatch streaks
+      ctx.fillStyle = '#DEC078';
+      ctx.fillRect(x + 4, y - 10, 26, 1);
+      ctx.fillRect(x + 1, y - 6, 5, 2);
+      ctx.fillRect(x + 10, y - 5, 4, 2);
+      ctx.fillRect(x + 20, y - 6, 4, 2);
+      ctx.fillRect(x - 2, y - 1, 4, 2);
+      ctx.fillRect(x + 14, y - 1, 5, 2);
+      // Jagged thatch fringe along bottom eave
+      ctx.fillStyle = '#7D5822';
+      for (let fx = x - 3; fx <= x + 35; fx += 3) {
+        ctx.fillRect(fx, y + 2, 2, 2);
+      }
+      // Crossed bamboo ridge poles (palupo) sticking above peak
+      ctx.fillStyle = '#E5C57A';
+      [x + 7, x + 13, x + 20, x + 26].forEach((px) => {
+        ctx.fillRect(px, y - 12, 1, 2);
+        ctx.fillRect(px + 2, y - 12, 1, 2);
+        ctx.fillStyle = '#7A5A2A';
+        ctx.fillRect(px + 1, y - 11, 1, 1);
+        ctx.fillStyle = '#E5C57A';
+      });
+      return;
+    }
+
+    // =====================================================================
+    // 4. WORKSHOP (Find Your Purpose) — open timber craft shed + chimney
+    // =====================================================================
+
+    // Brick chimney behind roof ridge (right side)
+    ctx.fillStyle = '#A8543A';
+    ctx.fillRect(x + 24, y - 12, 5, 9);
+    ctx.fillStyle = '#C97052';
+    ctx.fillRect(x + 24, y - 12, 2, 9);
+    ctx.fillStyle = '#52444C';
+    ctx.fillRect(x + 23, y - 13, 7, 2);
+
+    // Open-front recessed workshop interior
+    ctx.fillStyle = isLit ? '#6E4B32' : '#4A3528';
+    ctx.fillRect(x + 3, y + 2, 28, 19);
+    ctx.fillStyle = isLit ? '#875D3E' : '#5C4332';
+    ctx.fillRect(x + 5, y + 4, 14, 15);
+    // Warm floor inside shed
+    ctx.fillStyle = '#7A563A';
+    ctx.fillRect(x + 3, y + h - 2, 28, 2);
+
+    // Hanging tools on back wall (hammer, wrench, saw)
+    ctx.fillStyle = '#2E211B';
+    ctx.fillRect(x + 6, y + 6, 12, 1); // tool rail
+    ctx.fillStyle = '#B8C4D4'; // steel tool heads / saw blade
+    ctx.fillRect(x + 7, y + 7, 2, 2);
+    ctx.fillRect(x + 11, y + 7, 1, 3);
+    ctx.fillRect(x + 14, y + 7, 2, 4);
+    ctx.fillStyle = '#C48A54'; // wooden handles
+    ctx.fillRect(x + 7, y + 9, 1, 2);
+    ctx.fillRect(x + 15, y + 6, 1, 2);
+
+    // Wooden workbench inside left bay
+    ctx.fillStyle = '#C48A54';
+    ctx.fillRect(x + 6, y + 13, 12, 2);
+    ctx.fillStyle = '#8C5A32';
+    ctx.fillRect(x + 7, y + 15, 2, 6);
+    ctx.fillRect(x + 15, y + 15, 2, 6);
+    ctx.fillRect(x + 7, y + 18, 10, 1);
+
+    // Anvil on tree stump + wooden barrel on right bay
+    ctx.fillStyle = '#7A4E2D'; // stump
+    ctx.fillRect(x + 22, y + 16, 4, 5);
+    ctx.fillStyle = '#6E788A'; // anvil
+    ctx.fillRect(x + 21, y + 14, 6, 2);
+    ctx.fillStyle = '#A6B2C4';
+    ctx.fillRect(x + 22, y + 14, 4, 1);
+    // Wooden barrel
+    ctx.fillStyle = '#9C6638';
+    ctx.fillRect(x + 27, y + 14, 4, 7);
+    ctx.fillStyle = '#3B3038';
+    ctx.fillRect(x + 27, y + 15, 4, 1);
+    ctx.fillRect(x + 27, y + 19, 4, 1);
+
+    // Timber frame posts & top beam
+    ctx.fillStyle = '#6E4427';
+    ctx.fillRect(x + 2, y + 2, 2, 19);
+    ctx.fillRect(x + 19, y + 2, 2, 19);
+    ctx.fillRect(x + 30, y + 2, 2, 19);
+    ctx.fillRect(x + 2, y + 2, 30, 2);
+    ctx.fillStyle = '#96613B';
+    ctx.fillRect(x + 2, y + 2, 1, 19);
+    ctx.fillRect(x + 19, y + 2, 1, 19);
+    ctx.fillRect(x + 2, y + 2, 30, 1);
+
+    // Terracotta pitched roof with front timber gable
+    ctx.fillStyle = '#C45B37';
+    ctx.fillRect(x - 3, y - 1, 40, 4);
+    ctx.fillRect(x - 1, y - 5, 36, 4);
+    ctx.fillRect(x + 2, y - 8, 30, 3);
+    ctx.fillRect(x + 5, y - 10, 24, 2);
+    ctx.fillStyle = '#E07A52';
+    ctx.fillRect(x + 5, y - 10, 24, 1);
+    ctx.fillRect(x + 15, y - 6, 4, 2);
+    ctx.fillRect(x + 23, y - 3, 4, 2);
+    ctx.fillStyle = '#8C3A20';
+    ctx.fillRect(x - 3, y + 2, 40, 1);
+    // Front wooden gable truss on left half
+    ctx.fillStyle = '#8C5A32';
+    ctx.fillRect(x + 4, y - 3, 14, 5);
+    ctx.fillRect(x + 7, y - 6, 8, 3);
+    ctx.fillStyle = '#59361D';
+    ctx.fillRect(x + 6, y - 2, 10, 3);
+    ctx.fillStyle = '#B07648';
+    ctx.fillRect(x + 10, y - 5, 2, 6);
+
+    // Hanging glowing lantern on left outer bracket
+    ctx.fillStyle = '#2B2230';
+    ctx.fillRect(x - 1, y + 4, 3, 1);
+    ctx.fillRect(x - 1, y + 5, 1, 1);
+    ctx.fillStyle = isLit ? '#FFE081' : '#8FAFD0';
+    ctx.fillRect(x - 2, y + 6, 3, 3);
+    if (isLit) {
+      ctx.fillStyle = '#FFF7D6';
+      ctx.fillRect(x - 1, y + 7, 1, 1);
+      ctx.fillStyle = 'rgba(255, 224, 129, 0.35)';
+      ctx.fillRect(x - 3, y + 5, 5, 5);
     }
   }
 
@@ -846,6 +1186,236 @@
     pastel: { rim: [255, 250, 212], hi: [236, 234, 250], mid: [198, 194, 232], low: [158, 154, 206] }
   };
 
+  /* Shared pixel-art ambient sky life (birds, balloon, wind motes by day;
+     glowing fireflies, rising sky lanterns, and subtle aurora by night).
+     Runs on #sky-canvas (320x190) across both the homepage and all inner pages. */
+  var AMBIENT_FLOCKS = [
+    {
+      baseX: 18, baseY: 30, speed: 6.4, dir: 1, size: 1,
+      members: [
+        { dx: 0, dy: 0, phase: 0.0 },
+        { dx: -7, dy: -3, phase: 0.9 },
+        { dx: -8, dy: 4, phase: 1.7 },
+        { dx: -15, dy: -6, phase: 2.5 },
+        { dx: -16, dy: 7, phase: 3.1 }
+      ]
+    },
+    {
+      baseX: 250, baseY: 56, speed: 5.1, dir: -1, size: 1,
+      members: [
+        { dx: 0, dy: 0, phase: 0.4 },
+        { dx: 7, dy: -3, phase: 1.4 },
+        { dx: 8, dy: 3, phase: 2.3 },
+        { dx: 15, dy: -5, phase: 3.4 }
+      ]
+    },
+    {
+      baseX: 130, baseY: 19, speed: 3.6, dir: 1, size: 0,
+      members: [
+        { dx: 0, dy: 0, phase: 0.2 },
+        { dx: -5, dy: -2, phase: 1.5 },
+        { dx: -6, dy: 2, phase: 2.8 }
+      ]
+    }
+  ];
+
+  var AMBIENT_PETALS = Array.from({ length: 14 }, function (_, i) {
+    return {
+      bx: (i * 29 + 11) % 320,
+      by: 58 + ((i * 23 + 7) % 118),
+      vx: 3.2 + (i % 4) * 0.9,
+      vy: 0.7 + (i % 3) * 0.35,
+      phase: i * 1.13,
+      warm: i % 3 === 0
+    };
+  });
+
+  var AMBIENT_FIREFLIES = Array.from({ length: 22 }, function (_, i) {
+    return {
+      bx: (i * 37 + 19) % 310 + 5,
+      by: 78 + ((i * 29 + 13) % 104),
+      rx: 6 + (i % 5) * 3,
+      ry: 4 + (i % 4) * 2.5,
+      sx: 0.28 + (i % 4) * 0.08,
+      sy: 0.34 + (i % 3) * 0.09,
+      phase: i * 1.37,
+      mint: i % 4 === 0
+    };
+  });
+
+  var AMBIENT_LANTERNS = Array.from({ length: 5 }, function (_, i) {
+    return {
+      bx: 34 + i * 64 + ((i * 17) % 18),
+      offset: i * 38,
+      speed: 2.6 + (i % 3) * 0.55,
+      sway: 4 + (i % 3) * 2,
+      phase: i * 1.9
+    };
+  });
+
+  function drawPixelBird(ctx, x, y, frame, size, color, wingHi) {
+    ctx.fillStyle = color;
+    if (size === 0) {
+      // Distant tiny 3px silhouette bird
+      if (frame === 0) {
+        ctx.fillRect(x - 1, y - 1, 1, 1);
+        ctx.fillRect(x, y, 1, 1);
+        ctx.fillRect(x + 1, y - 1, 1, 1);
+      } else if (frame === 2) {
+        ctx.fillRect(x - 1, y + 1, 1, 1);
+        ctx.fillRect(x, y, 1, 1);
+        ctx.fillRect(x + 1, y + 1, 1, 1);
+      } else {
+        ctx.fillRect(x - 1, y, 3, 1);
+      }
+      return;
+    }
+
+    // Standard 5px pixel bird with 4-frame wingbeat
+    ctx.fillRect(x, y, 2, 1); // body
+    if (frame === 0) {
+      // Wings up
+      ctx.fillRect(x - 2, y - 2, 1, 1);
+      ctx.fillRect(x - 1, y - 1, 1, 1);
+      ctx.fillRect(x + 2, y - 1, 1, 1);
+      ctx.fillRect(x + 3, y - 2, 1, 1);
+    } else if (frame === 2) {
+      // Wings swept down
+      ctx.fillRect(x - 2, y + 1, 1, 1);
+      ctx.fillRect(x - 1, y + 1, 1, 1);
+      ctx.fillRect(x + 2, y + 1, 1, 1);
+      ctx.fillRect(x + 3, y + 1, 1, 1);
+    } else {
+      // Gliding level
+      ctx.fillRect(x - 2, y - 1, 2, 1);
+      ctx.fillRect(x + 2, y - 1, 2, 1);
+    }
+    if (wingHi) {
+      ctx.fillStyle = wingHi;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+
+  function drawAmbientSkyLife(ctx, W, H, t, dayAlpha, nightAlpha) {
+    function mod(n, m) { return ((n % m) + m) % m; }
+
+    /* --- DAYTIME ELEMENTS: Distant Hot-Air Balloon, Bird Flocks & Wind Petals --- */
+    if (dayAlpha > 0.04) {
+      // 1. Distant drifting pixel hot-air balloon
+      var balX = Math.round(mod(52 + t * 1.45, W + 44)) - 22;
+      var balY = Math.round(34 + Math.sin(t * 0.45) * 3.5);
+      var balA = Math.min(1, dayAlpha * 0.88);
+      ctx.save();
+      ctx.globalAlpha = balA;
+      // Balloon envelope (7x7 rounded pixel dome)
+      ctx.fillStyle = '#D96B52';
+      ctx.fillRect(balX - 2, balY - 4, 5, 1);
+      ctx.fillRect(balX - 3, balY - 3, 7, 4);
+      ctx.fillRect(balX - 2, balY + 1, 5, 1);
+      ctx.fillRect(balX - 1, balY + 2, 3, 1);
+      // Warm gold center stripe
+      ctx.fillStyle = '#F5E171';
+      ctx.fillRect(balX - 1, balY - 4, 3, 6);
+      ctx.fillStyle = '#FFF4C2';
+      ctx.fillRect(balX - 2, balY - 2, 1, 2);
+      // Ropes & basket
+      ctx.fillStyle = '#3A2A48';
+      ctx.fillRect(balX - 1, balY + 3, 1, 1);
+      ctx.fillRect(balX + 1, balY + 3, 1, 1);
+      ctx.fillStyle = '#8C5C38';
+      ctx.fillRect(balX - 1, balY + 4, 3, 2);
+      ctx.restore();
+
+      // 2. Flocks of pixelated birds with staggered wingbeats
+      var birdFill = 'rgba(34, 30, 56, ' + (dayAlpha * 0.82).toFixed(2) + ')';
+      var birdHi = 'rgba(255, 246, 218, ' + (dayAlpha * 0.35).toFixed(2) + ')';
+      var wrapSpan = W + 64;
+
+      for (var f = 0; f < AMBIENT_FLOCKS.length; f++) {
+        var fl = AMBIENT_FLOCKS[f];
+        var leadX = fl.dir > 0
+          ? mod(fl.baseX + t * fl.speed, wrapSpan) - 32
+          : W + 32 - mod(fl.baseX + t * fl.speed, wrapSpan);
+        var leadY = fl.baseY + Math.sin(t * 0.42 + f * 2.1) * 4.2;
+
+        for (var m = 0; m < fl.members.length; m++) {
+          var mb = fl.members[m];
+          var bx = Math.round(leadX + mb.dx);
+          var by = Math.round(leadY + mb.dy + Math.sin(t * 1.1 + mb.phase) * 1.1);
+          var frame = Math.floor(mod(t * 5.2 + mb.phase * 1.7, 4));
+          drawPixelBird(ctx, bx, by, frame, fl.size, birdFill, birdHi);
+        }
+      }
+
+      // 3. Soft drifting wind petals / pollen motes
+      for (var p = 0; p < AMBIENT_PETALS.length; p++) {
+        var pt = AMBIENT_PETALS[p];
+        var px = Math.round(mod(pt.bx + t * pt.vx, W + 12)) - 6;
+        var py = Math.round(52 + mod(pt.by - 52 + t * pt.vy + Math.sin(t * 0.9 + pt.phase) * 3, H - 52));
+        var pa = dayAlpha * (0.32 + 0.28 * Math.sin(t * 1.5 + pt.phase));
+        ctx.fillStyle = pt.warm
+          ? 'rgba(255, 232, 186, ' + pa.toFixed(2) + ')'
+          : 'rgba(255, 255, 245, ' + pa.toFixed(2) + ')';
+        ctx.fillRect(px, py, 1, 1);
+      }
+    }
+
+    /* --- NIGHT & TWILIGHT ELEMENTS: Subtle Aurora, Rising Lanterns & Fireflies --- */
+    if (nightAlpha > 0.04) {
+      // 1. Subtle high-sky pixel aurora ribbon during deep night
+      if (nightAlpha > 0.5) {
+        var aurA = (nightAlpha - 0.5) * 0.24;
+        for (var ax = 0; ax < W; ax += 4) {
+          var wave = Math.sin(ax * 0.032 + t * 0.28) * 6 + Math.cos(ax * 0.018 - t * 0.19) * 4;
+          var ay = Math.round(24 + wave);
+          var shimmer = 0.55 + 0.45 * Math.sin(ax * 0.06 + t * 0.7);
+          ctx.fillStyle = 'rgba(110, 224, 198, ' + (aurA * shimmer).toFixed(3) + ')';
+          ctx.fillRect(ax, ay, 4, 3);
+          ctx.fillStyle = 'rgba(148, 128, 240, ' + (aurA * 0.65 * shimmer).toFixed(3) + ')';
+          ctx.fillRect(ax, ay + 3, 4, 3);
+        }
+      }
+
+      // 2. Distant rising sky lanterns
+      for (var l = 0; l < AMBIENT_LANTERNS.length; l++) {
+        var ln = AMBIENT_LANTERNS[l];
+        var travelH = H + 28;
+        var ly = Math.round(H + 10 - mod(ln.offset + t * ln.speed, travelH));
+        var lx = Math.round(ln.bx + Math.sin(t * 0.55 + ln.phase) * ln.sway);
+        var fadeEdge = Math.min(1, Math.max(0, (ly - 8) / 26)) * Math.min(1, Math.max(0, (H + 6 - ly) / 22));
+        var flicker = 0.82 + 0.18 * Math.sin(t * 3.4 + ln.phase);
+        var la = nightAlpha * fadeEdge * flicker;
+        if (la > 0.05) {
+          ctx.fillStyle = 'rgba(255, 196, 98, ' + (la * 0.26).toFixed(2) + ')';
+          ctx.fillRect(lx - 2, ly - 2, 7, 8);
+          ctx.fillStyle = 'rgba(255, 168, 72, ' + (la * 0.85).toFixed(2) + ')';
+          ctx.fillRect(lx, ly, 3, 4);
+          ctx.fillStyle = 'rgba(255, 245, 196, ' + la.toFixed(2) + ')';
+          ctx.fillRect(lx + 1, ly + 1, 1, 2);
+        }
+      }
+
+      // 3. Meandering glowing pixel fireflies across the entire background
+      for (var fi = 0; fi < AMBIENT_FIREFLIES.length; fi++) {
+        var ff = AMBIENT_FIREFLIES[fi];
+        var fx = Math.round(ff.bx + Math.sin(t * ff.sx + ff.phase) * ff.rx);
+        var fy = Math.round(ff.by + Math.cos(t * ff.sy + ff.phase * 1.3) * ff.ry);
+        var pulse = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.1 + ff.phase * 2.0), 1.6);
+        var fa = nightAlpha * pulse;
+        if (fa > 0.06) {
+          ctx.fillStyle = ff.mint
+            ? 'rgba(153, 212, 173, ' + (fa * 0.28).toFixed(2) + ')'
+            : 'rgba(255, 224, 129, ' + (fa * 0.30).toFixed(2) + ')';
+          ctx.fillRect(fx - 1, fy - 1, 3, 3);
+          ctx.fillStyle = ff.mint
+            ? 'rgba(218, 255, 228, ' + fa.toFixed(2) + ')'
+            : 'rgba(255, 248, 200, ' + fa.toFixed(2) + ')';
+          ctx.fillRect(fx, fy, 1, 1);
+        }
+      }
+    }
+  }
+
   /* 4. Island town (homepage only)
      Procedural pixel sky + floating island with clickable houses,
      ported and adapted from the `castle` concept branch: houses are
@@ -864,6 +1434,40 @@
   const iCtx = islandCanvas.getContext('2d');
   const W = skyCanvas.width;
   const H = skyCanvas.height;
+
+  // One layer per building, so CSS can pop it up and glow it smoothly
+  const sprites = {};
+  let spriteAnchor = islandCanvas;
+  [['castle', 160, 84], ['material', 79, 111], ['spiritual', 123, 111], ['filipino', 167, 111], ['meaning', 211, 111]].forEach(([id, cx, base]) => {
+    const layer = document.createElement('canvas');
+    layer.width = W;
+    layer.height = H;
+    layer.className = 'island-sprite island-sprite--' + id;
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.transformOrigin = (cx / W * 100) + '% ' + (base / H * 100) + '%';
+    spriteAnchor.after(layer);
+    spriteAnchor = layer;
+    sprites[id] = layer;
+  });
+
+  function paintSprites(sky, houseSky, bob, paintCastle) {
+    Object.keys(sprites).forEach((id, i) => {
+      const ctx = sprites[id].getContext('2d');
+      const hovered = sharedHoveredBuilding === id;
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(0, bob);
+      if (id === 'castle') paintCastle(ctx);
+      else drawHouse(ctx, { id, style: id, x: 62 + (i - 1) * 44, y: 90, w: 34, h: 21, sprite: true }, houseSky);
+      ctx.restore();
+      // Same night shade as the island, lighter on the building being hovered
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = `rgba(14, 16, 44, ${(sky.shade * (hovered ? 0.4 : 1)).toFixed(2)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    });
+  }
 
   // Chosen timezone (Intl handles daylight saving)
   let zone = 'Asia/Manila';
@@ -935,14 +1539,11 @@
   ];
 
   const chimneys = [
-    { x: 68, y: 81 },
-    { x: 112, y: 81 },
-    { x: 156, y: 81 },
-    { x: 200, y: 81 }
+    { x: 219, y: 77 }
   ];
-  const smokePuffs = Array.from({ length: 18 }, (_, i) => ({
-    origin: chimneys[i % chimneys.length],
-    offset: i * 5
+  const smokePuffs = Array.from({ length: 8 }, (_, i) => ({
+    origin: chimneys[0],
+    offset: i * 11
   }));
 
   const waterDrops = Array.from({ length: 28 }, (_, i) => ({
@@ -998,6 +1599,12 @@
   function setBuildingActive(spot, active) {
     const id = spot.getAttribute('data-building');
     sharedHoveredBuilding = active ? id : null;
+    drawScene();
+    Object.keys(sprites).forEach((key) => {
+      sprites[key].classList.toggle('is-popped', key === sharedHoveredBuilding);
+      // Cottages stay in front of the castle while it is popped up
+      sprites[key].classList.toggle('is-front', sharedHoveredBuilding === 'castle' && key !== 'castle');
+    });
     document.querySelectorAll('[data-building-pill]').forEach((p) => {
       const match = active && p.getAttribute('data-building-pill') === id;
       p.classList.toggle('is-active', match);
@@ -1013,8 +1620,15 @@
     if (!stage) return;
     const sRect = stage.getBoundingClientRect();
     const r = spot.getBoundingClientRect();
-    tooltip.style.left = ((r.left - sRect.left + r.width / 2) / sRect.width * 100) + '%';
-    tooltip.style.top = ((r.top - sRect.top) / sRect.height * 100) + '%';
+    const placeSide = id === 'castle';
+    tooltip.classList.toggle('building-tooltip--side', placeSide);
+    if (placeSide) {
+      tooltip.style.left = ((r.left - sRect.left) / sRect.width * 100) + '%';
+      tooltip.style.top = ((r.top - sRect.top + r.height / 2) / sRect.height * 100) + '%';
+    } else {
+      tooltip.style.left = ((r.left - sRect.left + r.width / 2) / sRect.width * 100) + '%';
+      tooltip.style.top = ((r.top - sRect.top) / sRect.height * 100) + '%';
+    }
     tooltip.hidden = false;
   }
 
@@ -1248,6 +1862,11 @@
       drawCloudSprite(sCtx, cx, cy, sp, sky.cloud, c.alpha);
     });
 
+    // Ambient day/night sky life (birds, balloon & petals by day; fireflies, lanterns & aurora by night)
+    const ambientDay = clamp(1 - sky.glow * 1.15, 0, 1);
+    const ambientNight = clamp((sky.glow - 0.16) / 0.84, 0, 1);
+    drawAmbientSkyLife(sCtx, W, H, animMinutes * 0.125, ambientDay, ambientNight);
+
     // === 2. TRANSPARENT ISLAND CANVAS (Z-20, IN FRONT OF HERO TEXT) ===
     iCtx.clearRect(0, 0, W, H);
 
@@ -1384,19 +2003,7 @@
     // Stone Castle Keep at Summit (revamped with crenellations, masonry & torches)
     const castleHover = sharedHoveredBuilding === 'castle';
     const castleLit = castleHover || sky.glow > 0.25;
-    if (castleHover) {
-      iCtx.strokeStyle = '#FFE081';
-      iCtx.lineWidth = 1;
-      iCtx.beginPath();
-      iCtx.moveTo(119, 52); iCtx.lineTo(119, 46); iCtx.lineTo(123, 46); iCtx.lineTo(123, 41);
-      iCtx.lineTo(137, 41); iCtx.lineTo(137, 46); iCtx.lineTo(141, 46); iCtx.lineTo(141, 54);
-      iCtx.lineTo(146, 54); iCtx.lineTo(146, 40); iCtx.lineTo(150, 40); iCtx.lineTo(150, 33);
-      iCtx.lineTo(170, 33); iCtx.lineTo(170, 40); iCtx.lineTo(174, 40); iCtx.lineTo(174, 54);
-      iCtx.lineTo(179, 54); iCtx.lineTo(179, 46); iCtx.lineTo(183, 46); iCtx.lineTo(183, 41);
-      iCtx.lineTo(197, 41); iCtx.lineTo(197, 46); iCtx.lineTo(201, 46); iCtx.lineTo(201, 84);
-      iCtx.lineTo(119, 84); iCtx.closePath();
-      iCtx.stroke();
-    }
+    const paintCastle = (iCtx) => {
     // Curtain wall & crenellations
     iCtx.fillStyle = '#534A6B';
     iCtx.fillRect(128, 57, 64, 27);
@@ -1487,6 +2094,8 @@
     iCtx.fillRect(158, 50, 4, 7);
     iCtx.fillRect(139, 66, 3, 4);
     iCtx.fillRect(178, 66, 3, 4);
+    };
+    paintCastle(iCtx);
 
     // Cascading Waterfall (tapers & evaporates into sky mist before reaching the town below)
     const wfTop = 112;
@@ -1559,11 +2168,13 @@
       }
     }
 
-    // 4 Interactive Town Cottages (distinct architectural styles, one per UTS section)
-    drawHouse(iCtx, { id: 'material', style: 'material', x: 62, y: 90, w: 34, h: 21, wall: '#544B73', roof: '#3B6E8C', roofLight: '#5C98BA', roofDark: '#23465C', chimneyX: 68 }, sky);
-    drawHouse(iCtx, { id: 'spiritual', style: 'spiritual', x: 106, y: 90, w: 34, h: 21, wall: '#63516B', roof: '#B85D3B', roofLight: '#DC805C', roofDark: '#7D3920', chimneyX: 112 }, sky);
-    drawHouse(iCtx, { id: 'filipino', style: 'filipino', x: 150, y: 90, w: 34, h: 21, wall: '#524466', roof: '#C98A33', roofLight: '#E8B15A', roofDark: '#855616', chimneyX: 156 }, sky);
-    drawHouse(iCtx, { id: 'meaning', style: 'meaning', x: 194, y: 90, w: 34, h: 21, wall: '#5C564F', roof: '#2E7F82', roofLight: '#4EA8AB', roofDark: '#1C5659', chimneyX: 200 }, sky);
+    // 4 Interactive Town Structures (Observatory, Chapel, Bahay Kubo, Workshop)
+    const skyWithTime = Object.assign({}, sky, { t: animMinutes * 0.25 });
+    drawHouse(iCtx, { id: 'material', style: 'material', x: 62, y: 90, w: 34, h: 21 }, skyWithTime);
+    drawHouse(iCtx, { id: 'spiritual', style: 'spiritual', x: 106, y: 90, w: 34, h: 21 }, skyWithTime);
+    drawHouse(iCtx, { id: 'filipino', style: 'filipino', x: 150, y: 90, w: 34, h: 21 }, skyWithTime);
+    drawHouse(iCtx, { id: 'meaning', style: 'meaning', x: 194, y: 90, w: 34, h: 21 }, skyWithTime);
+    paintSprites(sky, skyWithTime, islandBob, paintCastle);
 
     // Lantern posts along the front cobblestone path (with warm halo at dusk/night)
     [54, 101, 145, 189, 232].forEach((lx) => {
@@ -1636,16 +2247,27 @@
       // Gentle amber light pools (soft warm glow)
       iCtx.globalCompositeOperation = 'lighter';
 
-      // Cottage windows + subtle doorstep warmth
-      [62, 106, 150, 194].forEach((hx, idx) => {
-        const pulse = 0.93 + 0.07 * Math.sin(animMinutes * 0.4 + idx * 1.4);
-        const a = gStr * 0.26 * pulse;
-        drawWarmLightPool(iCtx, hx + 6.5, 97.5, 9, a);
-        drawWarmLightPool(iCtx, hx + 27.5, 97.5, 9, a);
-        drawWarmLightPool(iCtx, hx + 17, 111, 11, gStr * 0.12 * pulse);
-      });
-      // Meaning cottage roof dormer glow
-      drawWarmLightPool(iCtx, 211, 84.5, 6.5, gStr * 0.22 * cozyPulse);
+      // Structure-specific warm light pools (Observatory, Chapel, Bahay Kubo, Workshop)
+      const p0 = 0.93 + 0.07 * Math.sin(animMinutes * 0.4);
+      const p1 = 0.93 + 0.07 * Math.sin(animMinutes * 0.4 + 1.4);
+      const p2 = 0.93 + 0.07 * Math.sin(animMinutes * 0.4 + 2.8);
+      const p3 = 0.93 + 0.07 * Math.sin(animMinutes * 0.4 + 4.2);
+      // Observatory: side arched windows + arched door lantern
+      drawWarmLightPool(iCtx, 68, 102.5, 8, gStr * 0.22 * p0);
+      drawWarmLightPool(iCtx, 88, 102.5, 8, gStr * 0.22 * p0);
+      drawWarmLightPool(iCtx, 79, 102, 10, gStr * 0.30 * p0);
+      // Chapel: stained-glass side windows, rose window & wall lantern
+      drawWarmLightPool(iCtx, 110, 101, 8, gStr * 0.24 * p1);
+      drawWarmLightPool(iCtx, 134, 101, 8, gStr * 0.24 * p1);
+      drawWarmLightPool(iCtx, 123, 89, 8.5, gStr * 0.26 * p1);
+      drawWarmLightPool(iCtx, 117, 102, 8.5, gStr * 0.28 * p1);
+      // Bahay Kubo: open tukod window, doorway & capiz lattice window
+      drawWarmLightPool(iCtx, 157.5, 98, 9, gStr * 0.26 * p2);
+      drawWarmLightPool(iCtx, 167, 100, 9.5, gStr * 0.22 * p2);
+      drawWarmLightPool(iCtx, 175, 97.5, 8, gStr * 0.24 * p2);
+      // Workshop: hanging left lantern + warm open craft interior
+      drawWarmLightPool(iCtx, 193.5, 97.5, 11, gStr * 0.34 * p3);
+      drawWarmLightPool(iCtx, 206, 101, 13, gStr * 0.20 * p3);
 
       // Front path lantern posts — gentle cozy streetlamp halos
       [54, 101, 145, 189, 232].forEach((lx, idx) => {
@@ -1669,23 +2291,27 @@
       iCtx.globalCompositeOperation = 'source-over';
       const coreAlpha = clamp(gStr * 0.88, 0, 1);
       iCtx.fillStyle = `rgba(247, 213, 126, ${coreAlpha.toFixed(2)})`;
-      [62, 106, 150, 194].forEach((hx) => {
-        iCtx.fillRect(hx + 4, 95, 5, 5);
-        iCtx.fillRect(hx + 25, 95, 5, 5);
-      });
-      iCtx.fillStyle = `rgba(255, 240, 194, ${(coreAlpha * 0.72).toFixed(2)})`;
-      [62, 106, 150, 194].forEach((hx) => {
-        iCtx.fillRect(hx + 4, 95, 2, 2);
-        iCtx.fillRect(hx + 25, 95, 2, 2);
-      });
-      // Crisp dark window muntins
-      iCtx.fillStyle = 'rgba(36, 27, 51, 0.78)';
-      [62, 106, 150, 194].forEach((hx) => {
-        iCtx.fillRect(hx + 6, 95, 1, 5);
-        iCtx.fillRect(hx + 4, 97, 5, 1);
-        iCtx.fillRect(hx + 27, 95, 1, 5);
-        iCtx.fillRect(hx + 25, 97, 5, 1);
-      });
+      // Observatory side windows & door lantern
+      iCtx.fillRect(68, 100, 2, 5);
+      iCtx.fillRect(88, 100, 2, 5);
+      iCtx.fillRect(78, 101, 2, 2);
+      // Chapel stained-glass windows, rose window & wall lantern
+      iCtx.fillRect(110, 98, 2, 6);
+      iCtx.fillRect(134, 98, 2, 6);
+      iCtx.fillRect(121, 87, 4, 4);
+      iCtx.fillRect(116, 101, 2, 2);
+      // Bahay Kubo tukod window, doorway & capiz window
+      iCtx.fillRect(155, 96, 5, 4);
+      iCtx.fillRect(173, 96, 4, 3);
+      iCtx.fillStyle = `rgba(247, 213, 126, ${(coreAlpha * 0.55).toFixed(2)})`;
+      iCtx.fillRect(165, 96, 4, 8);
+      // Workshop hanging lantern
+      iCtx.fillStyle = `rgba(247, 213, 126, ${coreAlpha.toFixed(2)})`;
+      iCtx.fillRect(192, 96, 3, 3);
+      iCtx.fillStyle = `rgba(255, 242, 200, ${(coreAlpha * 0.82).toFixed(2)})`;
+      iCtx.fillRect(193, 97, 1, 1);
+      iCtx.fillRect(78, 101, 1, 1);
+      iCtx.fillRect(116, 101, 1, 1);
 
       // Warm lantern glass cores
       [54, 101, 145, 189, 232].forEach((lx) => {
@@ -1922,14 +2548,14 @@
     else if (cls.contains('page--spiritual')) themeKey = 'dawn';
     else if (cls.contains('page--filipino')) themeKey = 'noon';
     else if (cls.contains('page--meaning')) themeKey = 'dusk';
-    else if (cls.contains('page--personal')) themeKey = 'night';
+    else if (cls.contains('page--personal') || cls.contains('page--credits')) themeKey = 'night';
 
     var THEME_CFG = {
-      pastel: { bands: SKY_PALETTES.pastel, cloud: CLOUD_PALETTES.pastel, stars: 0.45, moon: false, sun: false, shoot: true,  flare: false, bankAlpha: 0.42 },
-      dawn:   { bands: SKY_PALETTES.dawn,   cloud: CLOUD_PALETTES.dawn,   stars: 0.18, moon: false, sun: true,  shoot: false, flare: false, bankAlpha: 0.36 },
-      noon:   { bands: SKY_PALETTES.noon,   cloud: CLOUD_PALETTES.noon,   stars: 0,    moon: false, sun: true,  shoot: false, flare: false, bankAlpha: 0.44 },
-      dusk:   { bands: SKY_PALETTES.dusk,   cloud: CLOUD_PALETTES.dusk,   stars: 0.62, moon: false, sun: false, shoot: false, flare: true,  bankAlpha: 0.38 },
-      night:  { bands: SKY_PALETTES.night,  cloud: CLOUD_PALETTES.night,  stars: 1.0,  moon: true,  sun: false, shoot: true,  flare: false, bankAlpha: 0.48 }
+      pastel: { bands: SKY_PALETTES.pastel, cloud: CLOUD_PALETTES.pastel, stars: 0.45, moon: false, sun: false, shoot: true,  flare: false, bankAlpha: 0.42, dayLife: 0.72, nightLife: 0.38 },
+      dawn:   { bands: SKY_PALETTES.dawn,   cloud: CLOUD_PALETTES.dawn,   stars: 0.18, moon: false, sun: true,  shoot: false, flare: false, bankAlpha: 0.36, dayLife: 0.85, nightLife: 0.28 },
+      noon:   { bands: SKY_PALETTES.noon,   cloud: CLOUD_PALETTES.noon,   stars: 0,    moon: false, sun: true,  shoot: false, flare: false, bankAlpha: 0.44, dayLife: 1.0,  nightLife: 0    },
+      dusk:   { bands: SKY_PALETTES.dusk,   cloud: CLOUD_PALETTES.dusk,   stars: 0.62, moon: false, sun: false, shoot: false, flare: true,  bankAlpha: 0.38, dayLife: 0.42, nightLife: 0.78 },
+      night:  { bands: SKY_PALETTES.night,  cloud: CLOUD_PALETTES.night,  stars: 1.0,  moon: true,  sun: false, shoot: true,  flare: false, bankAlpha: 0.48, dayLife: 0,    nightLife: 1.0  }
     };
     var cfg = THEME_CFG[themeKey] || THEME_CFG.pastel;
 
@@ -2036,6 +2662,9 @@
         var cy = c.y + Math.round(Math.sin(t * 0.45 + cIdx * 1.4) * 1.2);
         drawCloudSprite(ctx, cx, cy, sp2, cfg.cloud, c.alpha);
       }
+
+      // Ambient sky life matching each page's time-of-day palette
+      drawAmbientSkyLife(ctx, W, H, t, cfg.dayLife, cfg.nightLife);
     }
 
     drawFrame(0);
@@ -2057,10 +2686,10 @@
      button, and under reduced motion. */
   function initHouseScenes() {
     var HOUSES = {
-      material: { id: 'material', style: 'material', x: 62, y: 90, w: 34, h: 21, wall: '#544B73', roof: '#3B6E8C', roofLight: '#5C98BA', roofDark: '#23465C', chimneyX: 68, skyBands: SKY_PALETTES.pastel, cloudPal: CLOUD_PALETTES.pastel, neighbor: 'spiritual', dir: 1, scale: 3.4, cy: 112 },
-      spiritual: { id: 'spiritual', style: 'spiritual', x: 106, y: 90, w: 34, h: 21, wall: '#63516B', roof: '#B85D3B', roofLight: '#DC805C', roofDark: '#7D3920', chimneyX: 112, skyBands: SKY_PALETTES.dawn, cloudPal: CLOUD_PALETTES.dawn, neighbor: 'material', dir: -1, scale: 3.4, cy: 112 },
-      filipino: { id: 'filipino', style: 'filipino', x: 150, y: 90, w: 34, h: 21, wall: '#524466', roof: '#C98A33', roofLight: '#E8B15A', roofDark: '#855616', chimneyX: 156, skyBands: SKY_PALETTES.noon, cloudPal: CLOUD_PALETTES.noon, neighbor: 'spiritual', dir: -1, scale: 3.4, cy: 112, stars: false },
-      meaning: { id: 'meaning', style: 'meaning', x: 194, y: 90, w: 34, h: 21, wall: '#5C564F', roof: '#2E7F82', roofLight: '#4EA8AB', roofDark: '#1C5659', chimneyX: 200, skyBands: SKY_PALETTES.dusk, cloudPal: CLOUD_PALETTES.dusk, neighbor: 'filipino', dir: -1, scale: 3.4, cy: 112 },
+      material: { id: 'material', style: 'material', x: 62, y: 90, w: 34, h: 21, chimneyX: 0, skyBands: SKY_PALETTES.pastel, cloudPal: CLOUD_PALETTES.pastel, neighbor: 'spiritual', dir: 1, scale: 3.15, cy: 118 },
+      spiritual: { id: 'spiritual', style: 'spiritual', x: 106, y: 90, w: 34, h: 21, chimneyX: 0, skyBands: SKY_PALETTES.dawn, cloudPal: CLOUD_PALETTES.dawn, neighbor: 'material', dir: -1, scale: 3.15, cy: 118 },
+      filipino: { id: 'filipino', style: 'filipino', x: 150, y: 90, w: 34, h: 21, chimneyX: 0, skyBands: SKY_PALETTES.noon, cloudPal: CLOUD_PALETTES.noon, neighbor: 'spiritual', dir: -1, scale: 3.4, cy: 116, stars: false },
+      meaning: { id: 'meaning', style: 'meaning', x: 194, y: 90, w: 34, h: 21, chimneyX: 219.5, chimneyY: 77, skyBands: SKY_PALETTES.dusk, cloudPal: CLOUD_PALETTES.dusk, neighbor: 'filipino', dir: -1, scale: 3.4, cy: 116 },
       castle: { id: 'castle', x: 140, y: 52, w: 40, h: 36, wall: '#6B6187', roof: '#2B7A78', roofDark: '#1D5755', chimneyX: 0, isTower: true, skyBands: SKY_PALETTES.night, cloudPal: CLOUD_PALETTES.night, neighbor: 'meaning', dir: -1, scale: 2.4, cy: 112 },
     };
     var FLOWERS = [[36, 166], [88, 176], [150, 162], [214, 174], [272, 164], [120, 184], [250, 184]];
@@ -2224,17 +2853,17 @@
           if (cfg.neighbor && HOUSES[cfg.neighbor]) {
             ctx.globalAlpha = 0.55;
             var neighborCfg = Object.assign({}, HOUSES[cfg.neighbor], { x: cfg.x + cfg.dir * 44 });
-            drawHouse(ctx, neighborCfg, { glow: 0.85 });
+            drawHouse(ctx, neighborCfg, { glow: 0.85, t: t });
             ctx.globalAlpha = 1;
           }
-          drawHouse(ctx, cfg, { glow: 0.9 });
+          drawHouse(ctx, cfg, { glow: 0.9, t: t });
           ctx.restore();
         }
 
-        // Chimney smoke rising from the zoomed house
+        // Chimney smoke rising from the zoomed house (Workshop)
         if (cfg.chimneyX) {
           var chimX = 160 + (cfg.chimneyX - cx) * cfg.scale;
-          var chimY = cfg.cy + ((cfg.y - 9) - cyCfg) * cfg.scale;
+          var chimY = cfg.cy + (((cfg.chimneyY !== undefined ? cfg.chimneyY : (cfg.y - 9)) - cyCfg) * cfg.scale);
           for (var s = 0; s < 14; s++) {
             var age = (t * 7 + s * 6) % 84;
             var sx = Math.round(chimX + age * 0.32 + Math.sin(age * 0.2 + s) * 2);
@@ -2301,58 +2930,161 @@
   }
 
   /* 5. Page transition
-     GPU-composited top-to-bottom feathered gold-checkerboard curtain
-     (transform-only for zero stutter) with a dedicated "Now entering"
-     banner container positioned cleanly above the curtain.
+     60fps Canvas 2D diagonal pixel-dither tile wipe (gold leading/trailing
+     scatter edge + deep indigo fill) with centered "Now entering" typography.
      ---------------------------------------------------------------------- */
   function initPageTransition() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    var TRANSITION_KEY = "levelUpYourSelf.transitioning";
+    var TRANSITION_KEY = "levelUpYourSelf.pixelTransition";
     var PAGE_TITLES = {
-      "material-self.html": "Discover Yourself",
-      "spiritual-self.html": "Know Your Values",
-      "filipino-identity.html": "Embrace Your Roots",
-      "meaning-of-life.html": "Find Your Purpose",
-      "personal-development.html": "Level Up",
-      "index.html": "The Town",
+      "material-self.html": "The Observatory",
+      "spiritual-self.html": "The Chapel",
+      "filipino-identity.html": "The Bahay Kubo",
+      "meaning-of-life.html": "The Workshop",
+      "personal-development.html": "The Castle Keep",
+      "credits.html": "The Guild Hall",
+      "index.html": "The Floating Town",
     };
 
     var overlay = document.createElement("div");
     overlay.className = "page-transition";
     overlay.setAttribute("aria-hidden", "true");
 
-    var curtain = document.createElement("div");
-    curtain.className = "page-transition__curtain";
+    var canvas = document.createElement("canvas");
+    canvas.className = "page-transition__canvas";
+    var ctx = canvas.getContext("2d");
 
-    // Dedicated "Now entering" container placed cleanly ABOVE the fade/curtain
     var banner = document.createElement("div");
     banner.className = "page-transition__banner";
     var label = document.createElement("span");
     label.className = "page-transition__label";
-    label.textContent = "Now entering";
+    label.textContent = "NOW ENTERING";
     var title = document.createElement("span");
     title.className = "page-transition__title";
     banner.appendChild(label);
     banner.appendChild(title);
 
-    overlay.appendChild(curtain);
+    overlay.appendChild(canvas);
     overlay.appendChild(banner);
     document.body.appendChild(overlay);
 
-    // Smooth GPU-composited top-to-bottom arrival reveal (no text flash)
+    var TILE = 26;
+    var GOLD = "#F5E171";
+    var DARK = "#140F23";
+    var BAND = 0.16;
+
+    function buildGrid() {
+      var w = window.innerWidth;
+      var h = window.innerHeight;
+      canvas.width = w;
+      canvas.height = h;
+      var cols = Math.ceil(w / TILE);
+      var rows = Math.ceil(h / TILE);
+      var thresholds = new Float32Array(cols * rows);
+
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var diag = (c / Math.max(1, cols - 1)) * 0.56 + (r / Math.max(1, rows - 1)) * 0.44;
+          thresholds[r * cols + c] = diag * 0.7 + Math.random() * 0.3;
+        }
+      }
+      return { w: w, h: h, cols: cols, rows: rows, thresholds: thresholds };
+    }
+
+    function runWipe(mode, duration, onMid, onDone) {
+      if (!ctx) {
+        if (onDone) onDone();
+        return;
+      }
+      var grid = buildGrid();
+      var start = null;
+      var midFired = false;
+
+      function frame(ts) {
+        if (start === null) start = ts;
+        var raw = Math.min(1, (ts - start) / duration);
+        // Smooth ease-in-out
+        var eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+        var progress = eased * (1 + BAND);
+
+        if (mode === "in" && !midFired && raw >= 0.55) {
+          midFired = true;
+          if (onMid) onMid();
+        }
+
+        ctx.clearRect(0, 0, grid.w, grid.h);
+        var cols = grid.cols;
+        var rows = grid.rows;
+        var th = grid.thresholds;
+
+        if (mode === "in") {
+          for (var r = 0; r < rows; r++) {
+            var y = r * TILE;
+            var rowOff = r * cols;
+            for (var c = 0; c < cols; c++) {
+              var t = th[rowOff + c];
+              if (t < progress - BAND) {
+                ctx.fillStyle = DARK;
+                ctx.fillRect(c * TILE, y, TILE + 1, TILE + 1);
+              } else if (t < progress) {
+                ctx.fillStyle = GOLD;
+                ctx.fillRect(c * TILE, y, TILE, TILE);
+              }
+            }
+          }
+        } else {
+          for (var r2 = 0; r2 < rows; r2++) {
+            var y2 = r2 * TILE;
+            var rowOff2 = r2 * cols;
+            for (var c2 = 0; c2 < cols; c2++) {
+              var t2 = th[rowOff2 + c2];
+              if (t2 > progress) {
+                ctx.fillStyle = DARK;
+                ctx.fillRect(c2 * TILE, y2, TILE + 1, TILE + 1);
+              } else if (t2 > progress - BAND) {
+                ctx.fillStyle = GOLD;
+                ctx.fillRect(c2 * TILE, y2, TILE, TILE);
+              }
+            }
+          }
+        }
+
+        if (raw < 1) {
+          window.requestAnimationFrame(frame);
+        } else {
+          if (mode === "in") {
+            ctx.fillStyle = DARK;
+            ctx.fillRect(0, 0, grid.w, grid.h);
+          } else {
+            ctx.clearRect(0, 0, grid.w, grid.h);
+          }
+          if (onDone) onDone();
+        }
+      }
+
+      window.requestAnimationFrame(frame);
+    }
+
+    // Arrival dissolve on destination page
     try {
       if (sessionStorage.getItem(TRANSITION_KEY) === "1") {
         sessionStorage.removeItem(TRANSITION_KEY);
-        overlay.classList.add("is-arriving");
+        if (ctx) {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          ctx.fillStyle = DARK;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        overlay.classList.add("is-visible");
+
         window.requestAnimationFrame(function () {
           window.requestAnimationFrame(function () {
-            overlay.classList.add("is-arriving-out");
+            runWipe("out", 460, null, function () {
+              overlay.classList.remove("is-visible", "is-showing-title");
+            });
           });
         });
-        window.setTimeout(function () {
-          overlay.classList.remove("is-arriving", "is-arriving-out");
-        }, 420);
       }
     } catch (error) {
       /* sessionStorage unavailable */
@@ -2394,18 +3126,482 @@
         /* ignore */
       }
 
-      overlay.classList.remove("is-arriving", "is-arriving-out");
-      // Force initial off-screen transform before triggering GPU sweep
-      void curtain.offsetHeight;
-      overlay.classList.add("is-active");
-      window.setTimeout(function () {
-        window.location.href = link.href;
-      }, 480);
+      overlay.classList.add("is-visible", "is-blocking");
+      runWipe(
+        "in",
+        420,
+        function () {
+          overlay.classList.add("is-showing-title");
+        },
+        function () {
+          window.setTimeout(function () {
+            window.location.href = link.href;
+          }, 260);
+        }
+      );
     });
 
-    window.addEventListener("pageshow", function () {
+    window.addEventListener("pageshow", function (event) {
       navigating = false;
-      overlay.classList.remove("is-active", "is-arriving", "is-arriving-out");
+      if (event && event.persisted) {
+        overlay.classList.remove("is-visible", "is-blocking", "is-showing-title");
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    });
+  }
+
+  /* 6. Level 3 Matchmaker activity (Filipino Identity) */
+  function initMatchmaker() {
+    document.querySelectorAll("[data-matchmaker]").forEach(function (root) {
+      var exampleBtns = Array.prototype.slice.call(root.querySelectorAll("[data-match-example]"));
+      var categoryBtns = Array.prototype.slice.call(root.querySelectorAll("[data-match-category]"));
+      var scoreEl = root.querySelector("[data-match-score]");
+      var feedbackEl = root.querySelector("[data-match-feedback]");
+      var resetBtn = root.querySelector("[data-match-reset]");
+      var selectedExample = null;
+      var matchedCount = 0;
+
+      function updateScore() {
+        if (scoreEl) scoreEl.textContent = "Matched: " + matchedCount + " / " + exampleBtns.length;
+      }
+
+      function clearSelection() {
+        exampleBtns.forEach(function (b) { b.classList.remove("is-selected", "is-wrong"); });
+        categoryBtns.forEach(function (b) { b.classList.remove("is-wrong"); });
+        selectedExample = null;
+      }
+
+      exampleBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (btn.disabled) return;
+          clearSelection();
+          selectedExample = btn;
+          btn.classList.add("is-selected");
+          if (feedbackEl) {
+            feedbackEl.className = "feedback";
+            feedbackEl.textContent = "Now tap the matching category for " + btn.textContent.trim() + ".";
+          }
+        });
+      });
+
+      categoryBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (btn.disabled) return;
+          if (!selectedExample) {
+            if (feedbackEl) {
+              feedbackEl.className = "feedback feedback--error";
+              feedbackEl.textContent = "Tap an example on the left first, then tap its category.";
+            }
+            return;
+          }
+          var exKey = selectedExample.getAttribute("data-match-example");
+          var catKey = btn.getAttribute("data-match-category");
+          if (exKey === catKey) {
+            selectedExample.classList.remove("is-selected");
+            selectedExample.classList.add("is-matched");
+            selectedExample.disabled = true;
+            btn.classList.add("is-matched");
+            btn.disabled = true;
+            matchedCount += 1;
+            updateScore();
+            if (feedbackEl) {
+              feedbackEl.className = "feedback feedback--success";
+              feedbackEl.textContent = matchedCount === exampleBtns.length
+                ? "Great job! You matched all 4 Filipino cultural markers."
+                : "Correct match: " + selectedExample.textContent.trim() + " \u2192 " + btn.textContent.trim() + ".";
+            }
+            selectedExample = null;
+          } else {
+            selectedExample.classList.add("is-wrong");
+            btn.classList.add("is-wrong");
+            if (feedbackEl) {
+              feedbackEl.className = "feedback feedback--error";
+              feedbackEl.textContent = "Not quite — try a different category for " + selectedExample.textContent.trim() + ".";
+            }
+            var wrongEx = selectedExample;
+            window.setTimeout(function () {
+              wrongEx.classList.remove("is-wrong");
+              btn.classList.remove("is-wrong");
+            }, 600);
+          }
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          matchedCount = 0;
+          selectedExample = null;
+          exampleBtns.forEach(function (b) {
+            b.disabled = false;
+            b.classList.remove("is-selected", "is-matched", "is-wrong");
+          });
+          categoryBtns.forEach(function (b) {
+            b.disabled = false;
+            b.classList.remove("is-matched", "is-wrong");
+          });
+          updateScore();
+          if (feedbackEl) {
+            feedbackEl.className = "feedback";
+            feedbackEl.textContent = "";
+          }
+        });
+      }
+    });
+  }
+
+  /* 7. Level 4 Reflection Activity (Frankl's Sources of Meaning) */
+  function initMeaningQuiz() {
+    document.querySelectorAll("[data-meaning-quiz]").forEach(function (root) {
+      var items = Array.prototype.slice.call(root.querySelectorAll(".meaning-quiz__item"));
+      var scoreEl = root.querySelector("[data-quiz-score]");
+      var feedbackEl = root.querySelector("[data-quiz-feedback]");
+      var resetBtn = root.querySelector("[data-quiz-reset]");
+
+      function updateScore() {
+        var solved = items.filter(function (item) { return item.getAttribute("data-solved") === "true"; }).length;
+        if (scoreEl) scoreEl.textContent = "Correct: " + solved + " / " + items.length;
+        if (feedbackEl) {
+          if (solved === items.length) {
+            feedbackEl.className = "feedback feedback--success";
+            feedbackEl.textContent = "Well done! You identified all 4 sources of meaning.";
+          } else {
+            feedbackEl.className = "feedback";
+            feedbackEl.textContent = "";
+          }
+        }
+      }
+
+      items.forEach(function (item) {
+        var answer = item.getAttribute("data-answer");
+        var pills = Array.prototype.slice.call(item.querySelectorAll(".quiz-pill"));
+        var resultEl = item.querySelector(".meaning-quiz__result");
+
+        pills.forEach(function (pill) {
+          pill.addEventListener("click", function () {
+            if (item.getAttribute("data-solved") === "true") return;
+            var choice = pill.getAttribute("data-choice");
+            pills.forEach(function (p) { p.classList.remove("is-wrong"); });
+            if (choice === answer) {
+              item.setAttribute("data-solved", "true");
+              pill.classList.add("is-correct");
+              pills.forEach(function (p) { p.disabled = true; });
+              if (resultEl) {
+                resultEl.className = "meaning-quiz__result is-correct";
+                resultEl.textContent = "Correct \u2014 this shows " + answer + ".";
+              }
+              updateScore();
+            } else {
+              pill.classList.add("is-wrong");
+              if (resultEl) {
+                resultEl.className = "meaning-quiz__result is-wrong";
+                resultEl.textContent = "Not quite \u2014 try another source of meaning.";
+              }
+            }
+          });
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          items.forEach(function (item) {
+            item.removeAttribute("data-solved");
+            item.querySelectorAll(".quiz-pill").forEach(function (p) {
+              p.disabled = false;
+              p.classList.remove("is-correct", "is-wrong");
+            });
+            var resultEl = item.querySelector(".meaning-quiz__result");
+            if (resultEl) {
+              resultEl.className = "meaning-quiz__result";
+              resultEl.textContent = "";
+            }
+          });
+          updateScore();
+        });
+      }
+    });
+  }
+
+  /* Secret header-tree easter egg
+     Clicking the mini-island pine tree flashes a rounded-square popup
+     with a smooth spring pop animation and auto-dismisses cleanly.
+     ---------------------------------------------------------------------- */
+  function initTreeEasterEgg() {
+    var tree = document.querySelector("[data-easter-tree]");
+    if (!tree) return;
+
+    var IMAGE_SRC = "assets/images/easter-egg-tree.jpg";
+    var preloaded = false;
+    function preloadImage() {
+      if (preloaded) return;
+      preloaded = true;
+      var probe = new Image();
+      probe.src = IMAGE_SRC;
+    }
+
+    var overlay = document.createElement("div");
+    overlay.className = "tree-easter-overlay";
+    overlay.setAttribute("aria-hidden", "true");
+
+    var flash = document.createElement("div");
+    flash.className = "tree-easter-flash";
+
+    var card = document.createElement("div");
+    card.className = "tree-easter-card";
+
+    var img = document.createElement("img");
+    img.className = "tree-easter-img";
+    img.src = IMAGE_SRC;
+    img.alt = "";
+    img.decoding = "async";
+    img.draggable = false;
+
+    card.appendChild(img);
+    overlay.appendChild(flash);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    var closeTimer = null;
+    var hideTimer = null;
+    var isHovered = false;
+
+    function clearTimers() {
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      if (hideTimer) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+    }
+
+    function scheduleAutoClose(delay) {
+      if (closeTimer) window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(closePopup, delay);
+    }
+
+    function closePopup() {
+      if (!overlay.classList.contains("is-open")) return;
+      clearTimers();
+      overlay.classList.remove("is-open");
+      overlay.classList.add("is-closing");
+      hideTimer = window.setTimeout(function () {
+        overlay.classList.remove("is-closing");
+        overlay.setAttribute("aria-hidden", "true");
+      }, 290);
+    }
+
+    function openPopup() {
+      preloadImage();
+      clearTimers();
+      overlay.classList.remove("is-open", "is-closing");
+      void card.offsetWidth;
+      overlay.setAttribute("aria-hidden", "false");
+      overlay.classList.add("is-open");
+
+      tree.classList.remove("is-nudged");
+      void tree.offsetWidth;
+      tree.classList.add("is-nudged");
+
+      if (!isHovered) scheduleAutoClose(2600);
+    }
+
+    tree.addEventListener("pointerenter", preloadImage, { once: true });
+    tree.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      openPopup();
+    });
+
+    card.addEventListener("mouseenter", function () {
+      isHovered = true;
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+    });
+
+    card.addEventListener("mouseleave", function () {
+      isHovered = false;
+      if (overlay.classList.contains("is-open")) {
+        scheduleAutoClose(1200);
+      }
+    });
+
+    overlay.addEventListener("click", closePopup);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closePopup();
+    });
+  }
+
+  /* 6. Level 3 Matchmaker activity (Filipino Identity) */
+  function initMatchmaker() {
+    document.querySelectorAll("[data-matchmaker]").forEach(function (root) {
+      var exampleBtns = Array.prototype.slice.call(root.querySelectorAll("[data-match-example]"));
+      var categoryBtns = Array.prototype.slice.call(root.querySelectorAll("[data-match-category]"));
+      var scoreEl = root.querySelector("[data-match-score]");
+      var feedbackEl = root.querySelector("[data-match-feedback]");
+      var resetBtn = root.querySelector("[data-match-reset]");
+      var selectedExample = null;
+      var matchedCount = 0;
+
+      function updateScore() {
+        if (scoreEl) scoreEl.textContent = "Matched: " + matchedCount + " / " + exampleBtns.length;
+      }
+
+      function clearSelection() {
+        exampleBtns.forEach(function (b) { b.classList.remove("is-selected", "is-wrong"); });
+        categoryBtns.forEach(function (b) { b.classList.remove("is-wrong"); });
+        selectedExample = null;
+      }
+
+      exampleBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (btn.disabled) return;
+          clearSelection();
+          selectedExample = btn;
+          btn.classList.add("is-selected");
+          if (feedbackEl) {
+            feedbackEl.className = "feedback";
+            feedbackEl.textContent = "Now tap the matching category for " + btn.textContent.trim() + ".";
+          }
+        });
+      });
+
+      categoryBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (btn.disabled) return;
+          if (!selectedExample) {
+            if (feedbackEl) {
+              feedbackEl.className = "feedback feedback--error";
+              feedbackEl.textContent = "Tap an example on the left first, then tap its category.";
+            }
+            return;
+          }
+          var exKey = selectedExample.getAttribute("data-match-example");
+          var catKey = btn.getAttribute("data-match-category");
+          if (exKey === catKey) {
+            selectedExample.classList.remove("is-selected");
+            selectedExample.classList.add("is-matched");
+            selectedExample.disabled = true;
+            btn.classList.add("is-matched");
+            btn.disabled = true;
+            matchedCount += 1;
+            updateScore();
+            if (feedbackEl) {
+              feedbackEl.className = "feedback feedback--success";
+              feedbackEl.textContent = matchedCount === exampleBtns.length
+                ? "Great job! You matched all 4 Filipino cultural markers."
+                : "Correct match: " + selectedExample.textContent.trim() + " \u2192 " + btn.textContent.trim() + ".";
+            }
+            selectedExample = null;
+          } else {
+            selectedExample.classList.add("is-wrong");
+            btn.classList.add("is-wrong");
+            if (feedbackEl) {
+              feedbackEl.className = "feedback feedback--error";
+              feedbackEl.textContent = "Not quite — try a different category for " + selectedExample.textContent.trim() + ".";
+            }
+            var wrongEx = selectedExample;
+            window.setTimeout(function () {
+              wrongEx.classList.remove("is-wrong");
+              btn.classList.remove("is-wrong");
+            }, 600);
+          }
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          matchedCount = 0;
+          selectedExample = null;
+          exampleBtns.forEach(function (b) {
+            b.disabled = false;
+            b.classList.remove("is-selected", "is-matched", "is-wrong");
+          });
+          categoryBtns.forEach(function (b) {
+            b.disabled = false;
+            b.classList.remove("is-matched", "is-wrong");
+          });
+          updateScore();
+          if (feedbackEl) {
+            feedbackEl.className = "feedback";
+            feedbackEl.textContent = "";
+          }
+        });
+      }
+    });
+  }
+
+  /* 7. Level 4 Reflection Activity (Frankl's Sources of Meaning) */
+  function initMeaningQuiz() {
+    document.querySelectorAll("[data-meaning-quiz]").forEach(function (root) {
+      var items = Array.prototype.slice.call(root.querySelectorAll(".meaning-quiz__item"));
+      var scoreEl = root.querySelector("[data-quiz-score]");
+      var feedbackEl = root.querySelector("[data-quiz-feedback]");
+      var resetBtn = root.querySelector("[data-quiz-reset]");
+
+      function updateScore() {
+        var solved = items.filter(function (item) { return item.getAttribute("data-solved") === "true"; }).length;
+        if (scoreEl) scoreEl.textContent = "Correct: " + solved + " / " + items.length;
+        if (feedbackEl) {
+          if (solved === items.length) {
+            feedbackEl.className = "feedback feedback--success";
+            feedbackEl.textContent = "Well done! You identified all 4 sources of meaning.";
+          } else {
+            feedbackEl.className = "feedback";
+            feedbackEl.textContent = "";
+          }
+        }
+      }
+
+      items.forEach(function (item) {
+        var answer = item.getAttribute("data-answer");
+        var pills = Array.prototype.slice.call(item.querySelectorAll(".quiz-pill"));
+        var resultEl = item.querySelector(".meaning-quiz__result");
+
+        pills.forEach(function (pill) {
+          pill.addEventListener("click", function () {
+            if (item.getAttribute("data-solved") === "true") return;
+            var choice = pill.getAttribute("data-choice");
+            pills.forEach(function (p) { p.classList.remove("is-wrong"); });
+            if (choice === answer) {
+              item.setAttribute("data-solved", "true");
+              pill.classList.add("is-correct");
+              pills.forEach(function (p) { p.disabled = true; });
+              if (resultEl) {
+                resultEl.className = "meaning-quiz__result is-correct";
+                resultEl.textContent = "Correct \u2014 this shows " + answer + ".";
+              }
+              updateScore();
+            } else {
+              pill.classList.add("is-wrong");
+              if (resultEl) {
+                resultEl.className = "meaning-quiz__result is-wrong";
+                resultEl.textContent = "Not quite \u2014 try another source of meaning.";
+              }
+            }
+          });
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          items.forEach(function (item) {
+            item.removeAttribute("data-solved");
+            item.querySelectorAll(".quiz-pill").forEach(function (p) {
+              p.disabled = false;
+              p.classList.remove("is-correct", "is-wrong");
+            });
+            var resultEl = item.querySelector(".meaning-quiz__result");
+            if (resultEl) {
+              resultEl.className = "meaning-quiz__result";
+              resultEl.textContent = "";
+            }
+          });
+          updateScore();
+        });
+      }
     });
   }
 
@@ -2413,9 +3609,12 @@
     initMobileNav();
     initChoiceForms();
     initPlanner();
+    initMatchmaker();
+    initMeaningQuiz();
     initIsland();
     initInnerSky();
     initHouseScenes();
     initPageTransition();
+    initTreeEasterEgg();
   });
 })();

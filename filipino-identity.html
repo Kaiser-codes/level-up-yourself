@@ -8,12 +8,13 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="gaming">
   <meta name="theme-color" content="#141317">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23E7C34C'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/activities.js" defer></script>
 </head>
 <body class="inner-page page--filipino">
   <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
@@ -21,7 +22,7 @@
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="site-logo" href="index.html"><span class="site-logo__mark" aria-hidden="true"></span><span>LEVEL UP YOUR SELF</span></a>
+      <a class="site-logo" href="index.html"><img class="site-logo__mark" src="assets/images/logo.png" alt="" width="34" height="34"><span>LEVEL UP YOUR SELF</span></a>
 
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="nav-toggle__icon" aria-hidden="true"></span>
@@ -36,6 +37,7 @@
           <li><a class="site-nav__link" href="filipino-identity.html" aria-current="page">Embrace Your Roots</a></li>
           <li><a class="site-nav__link" href="meaning-of-life.html">Find Your Purpose</a></li>
           <li><a class="site-nav__link" href="personal-development.html">Level Up</a></li>
+          <li><a class="site-nav__link site-nav__link--credits" href="credits.html">Credits</a></li>
         </ul>
       </nav>
     </div>
@@ -50,7 +52,7 @@
           <h1>Embrace Your Roots &ndash; <span class="page-header__subtitle">Filipino Identity</span></h1>
           <p class="page-header__topic"><strong>Topic:</strong> Filipino values, cultural practices, and their influence on identity.</p>
           <div class="progress">
-            <p class="progress__text">Section 3 of 5 &middot; Amber Cottage</p>
+            <p class="progress__text">Section 3 of 5 &middot; Bahay Kubo</p>
             <div class="progress__bar" role="presentation"><div class="progress__fill progress__fill--3"></div></div>
           </div>
           <nav class="journey-steps" aria-label="Journey progress">
@@ -74,30 +76,62 @@
         <div class="section__header">
           <h2 id="intro-heading">Introduction</h2>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add lesson-based introduction here.]</p>
+        <div class="card">
+          <p>Welcome to Level 3: Embrace Your Roots! Your quest is to discover what makes you Filipino. Legally, being Filipino means having Filipino parents, being born in the Philippines, or becoming a citizen through naturalization under the 1987 Constitution. But shared history, values, and traditions are what shape real identity. Complete this level to understand yourself better as a Filipino.</p>
         </div>
       
         </div>
         <div class="layout-block layout-block--values">
-        <div class="section__header">
-          <h2 id="values-heading">Filipino values and cultural practices</h2>
-          <p>Practices and beliefs vary from person to person and from region to region. Content should reflect that.</p>
+        <div class="section__header section__header--quest">
+          <div>
+            <h2 id="values-heading">Filipino values and cultural practices</h2>
+            <p>Practices and beliefs differ from person to person and region to region. Flip any card to reflect on how strongly it shows up in your life.</p>
+          </div>
+          <span class="quest-badge" data-quest-badge="filipino">Quest: Explore &amp; match</span>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add verified Filipino values and cultural practices from the lesson here.]</p>
+        <div class="card lesson-card">
+          <ul class="lesson-list">
+            <li><strong>Strengths:</strong> hospitality, respect for elders (<em>mano po</em>, <em>opo</em>), close family ties, cheerfulness, <em>bayanihan</em>, and <em>bahala na</em>.</li>
+            <li><strong>Areas to improve:</strong> colonial mentality, <em>ma&ntilde;ana</em> habit, <em>ningas kugon</em>, crab mentality, and Filipino time.</li>
+            <li><strong>Cultural markers:</strong> proverbs (&ldquo;Kung may tiyaga, may nilaga&rdquo;), superstitions, legends (Legend of the Pineapple), and heroes like Rizal.</li>
+          </ul>
+          <div class="activity-divider">
+            <div class="activity-panel__top">
+              <h3 class="activity-subheading">Inside the Bahay Kubo: Value Flip-Cards</h3>
+              <button type="button" class="button button--secondary button--sm" id="filipino-reset">Reset cards</button>
+            </div>
+            <div class="flip-grid" id="filipino-flip-grid" role="list"></div>
+          </div>
         </div>
       
         </div>
         <div class="layout-block layout-block--activity">
         <div class="section__header">
-          <h2 id="activity-heading">Activity</h2>
+          <h2 id="activity-heading">Activity: Matchmaker</h2>
+          <p>Tap an example, then tap its category.</p>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add activity here.]</p>
+        <div class="card matchmaker" data-matchmaker>
+          <div class="matchmaker__grid">
+            <div class="matchmaker__col">
+              <p class="matchmaker__col-title">Examples</p>
+              <button type="button" class="match-btn" data-match-example="proverb">&ldquo;Kung may tiyaga, may nilaga&rdquo;</button>
+              <button type="button" class="match-btn" data-match-example="superstition">No singing while cooking</button>
+              <button type="button" class="match-btn" data-match-example="legend">Legend of the Pineapple</button>
+              <button type="button" class="match-btn" data-match-example="heroes">Rizal, Pacquiao, Lea Salonga</button>
+            </div>
+            <div class="matchmaker__col">
+              <p class="matchmaker__col-title">Categories</p>
+              <button type="button" class="match-btn" data-match-category="legend">Myth and Legend</button>
+              <button type="button" class="match-btn" data-match-category="proverb">Proverb (Salawikain)</button>
+              <button type="button" class="match-btn" data-match-category="heroes">Heroes and Icons</button>
+              <button type="button" class="match-btn" data-match-category="superstition">Superstition</button>
+            </div>
+          </div>
+          <div class="matchmaker__footer">
+            <p class="matchmaker__score" data-match-score>Matched: 0 / 4</p>
+            <button type="button" class="button button--secondary" data-match-reset>Reset</button>
+          </div>
+          <p class="feedback" data-match-feedback role="status" aria-live="polite"></p>
         </div>
       
         </div>
@@ -106,7 +140,7 @@
           <h2 id="reflection-heading">Reflection</h2>
         </div>
         <div class="form-field">
-          <label for="filipino-reflection">[Content team: add reflection prompt here.] Write your thoughts:</label>
+          <label for="filipino-reflection">What does being Filipino mean to you? Think of one value you carry from your family or community, and one way you want to help build a stronger nation.</label>
           <textarea id="filipino-reflection" name="filipino-reflection" rows="4"></textarea>
           <span class="form-hint">Your writing stays on this page and is not saved or sent anywhere.</span>
         </div>
@@ -127,11 +161,10 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <div>
-        <p><strong>LEVEL UP YOUR SELF</strong></p>
+        <p><strong>LEVEL UP YOUR SELF</strong> <span class="footer-section-tag">BSCS - 1B</span></p>
         <p>Understanding the Self (GE 1) &ndash; final examination project</p>
       </div>
-      <p class="site-footer__note">Starter version: lesson content and final visual design are placeholders for the content and design teams.</p>
-      <p><a href="index.html">Back to homepage</a></p>
+      <p><a href="index.html">Back to homepage</a> &middot; <a href="credits.html">Credits</a></p>
     </div>
   </footer>
 </body>

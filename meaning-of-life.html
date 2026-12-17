@@ -8,12 +8,13 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="gaming">
   <meta name="theme-color" content="#141317">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23E7C34C'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/activities.js" defer></script>
 </head>
 <body class="inner-page page--meaning">
   <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
@@ -21,7 +22,7 @@
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="site-logo" href="index.html"><span class="site-logo__mark" aria-hidden="true"></span><span>LEVEL UP YOUR SELF</span></a>
+      <a class="site-logo" href="index.html"><img class="site-logo__mark" src="assets/images/logo.png" alt="" width="34" height="34"><span>LEVEL UP YOUR SELF</span></a>
 
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="nav-toggle__icon" aria-hidden="true"></span>
@@ -36,6 +37,7 @@
           <li><a class="site-nav__link" href="filipino-identity.html">Embrace Your Roots</a></li>
           <li><a class="site-nav__link" href="meaning-of-life.html" aria-current="page">Find Your Purpose</a></li>
           <li><a class="site-nav__link" href="personal-development.html">Level Up</a></li>
+          <li><a class="site-nav__link site-nav__link--credits" href="credits.html">Credits</a></li>
         </ul>
       </nav>
     </div>
@@ -50,7 +52,7 @@
           <h1>Find Your Purpose &ndash; <span class="page-header__subtitle">Meaning of Life</span></h1>
           <p class="page-header__topic"><strong>Topic:</strong> Purpose, love, courage, and overcoming challenges.</p>
           <div class="progress">
-            <p class="progress__text">Section 4 of 5 &middot; Teal Cottage</p>
+            <p class="progress__text">Section 4 of 5 &middot; Workshop</p>
             <div class="progress__bar" role="presentation"><div class="progress__fill progress__fill--4"></div></div>
           </div>
           <nav class="journey-steps" aria-label="Journey progress">
@@ -74,9 +76,8 @@
         <div class="section__header">
           <h2 id="intro-heading">Introduction</h2>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add lesson-based introduction here.]</p>
+        <div class="card">
+          <p>Welcome to Level 4: Find Your Purpose! As we all know, everyone looks for the meaning of life and our spiritual self is always on this journey. The psychologist Viktor Frankl believed that life has meaning in every situation, even the hardest ones. In this level, you will learn where meaning can come from and think about your own purpose.</p>
         </div>
       
         </div>
@@ -84,22 +85,31 @@
         <div class="section__header">
           <h2 id="concepts-heading">Key concepts</h2>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add key concepts from the lesson on the meaning of life here.]</p>
+        <div class="card lesson-card">
+          <ul class="lesson-list">
+            <li>Life has meaning in every situation. Our main reason for living is our will to find meaning.</li>
+            <li>We are free to look for meaning. No matter what happens, we can choose how we respond.</li>
+            <li>Body and mind are what we have. Spirit is what we are.</li>
+            <li>Each person is unique. Because no one can replace us, our meaning is our own.</li>
+          </ul>
+          <h3 class="lesson-subhead">Frankl&rsquo;s sources of meaning</h3>
+          <ul class="lesson-list">
+            <li><strong>Purposeful work:</strong> having a future goal or task to fulfill.</li>
+            <li><strong>Courage in the face of difficulty:</strong> accepting that suffering, pain, and death are part of life and facing them bravely.</li>
+            <li><strong>Love:</strong> Frankl said love helps us see another person&rsquo;s true self and helps them become who they can be.</li>
+          </ul>
         </div>
       
         </div>
         <div class="layout-block layout-block--guided">
         <div class="section__header">
           <h2 id="guided-heading">Guided reflection</h2>
-          <p>Open each prompt when you are ready. The four themes are starter labels the content team can change.</p>
+          <p>Frankl&rsquo;s Sources of Meaning &mdash; open each prompt when you are ready.</p>
         </div>
           <details class="accordion">
-            <summary>Purpose</summary>
+            <summary>01 Purpose</summary>
             <div class="accordion__body">
-              <p class="placeholder__label">Placeholder</p>
-              <p>[Content team: add reflection prompt about purpose here.]</p>
+              <p>What goal or task gives your life direction right now? Why does it matter to you?</p>
         <div class="form-field">
           <label for="meaning-reflection-1">Your reflection</label>
           <textarea id="meaning-reflection-1" name="meaning-reflection-1" rows="4"></textarea>
@@ -108,10 +118,9 @@
             </div>
           </details>
           <details class="accordion">
-            <summary>Love</summary>
+            <summary>02 Love</summary>
             <div class="accordion__body">
-              <p class="placeholder__label">Placeholder</p>
-              <p>[Content team: add reflection prompt about love here.]</p>
+              <p>Who or what do you love enough to keep going for? How does that love give meaning to your life?</p>
         <div class="form-field">
           <label for="meaning-reflection-2">Your reflection</label>
           <textarea id="meaning-reflection-2" name="meaning-reflection-2" rows="4"></textarea>
@@ -120,10 +129,9 @@
             </div>
           </details>
           <details class="accordion">
-            <summary>Courage</summary>
+            <summary>03 Courage</summary>
             <div class="accordion__body">
-              <p class="placeholder__label">Placeholder</p>
-              <p>[Content team: add reflection prompt about courage here.]</p>
+              <p>Describe a time you faced something hard with courage. What did it teach you about yourself?</p>
         <div class="form-field">
           <label for="meaning-reflection-3">Your reflection</label>
           <textarea id="meaning-reflection-3" name="meaning-reflection-3" rows="4"></textarea>
@@ -132,10 +140,9 @@
             </div>
           </details>
           <details class="accordion">
-            <summary>Overcoming challenges</summary>
+            <summary>04 Overcoming challenges</summary>
             <div class="accordion__body">
-              <p class="placeholder__label">Placeholder</p>
-              <p>[Content team: add reflection prompt about overcoming challenges here.]</p>
+              <p>What challenge are you facing now? How can you find meaning in it, and what choice can you make in response?</p>
         <div class="form-field">
           <label for="meaning-reflection-4">Your reflection</label>
           <textarea id="meaning-reflection-4" name="meaning-reflection-4" rows="4"></textarea>
@@ -146,12 +153,101 @@
       
         </div>
         <div class="layout-block layout-block--activity">
-        <div class="section__header">
-          <h2 id="activity-heading">Reflection activity</h2>
+        <div class="section__header section__header--quest">
+          <div>
+            <h2 id="activity-heading">Reflection activity &amp; Lantern Workshop</h2>
+            <p>Read each situation and choose Frankl&rsquo;s source of meaning (Purpose, Courage, or Love), then forge your own 4-pillar Workshop Lantern below.</p>
+          </div>
+          <span class="quest-badge" data-quest-badge="meaning">Quest: 0 / 4 pillars lit</span>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add reflection activity here.]</p>
+        <div class="card meaning-quiz" data-meaning-quiz>
+          <ol class="meaning-quiz__list">
+            <li class="meaning-quiz__item" data-answer="Purpose">
+              <p class="meaning-quiz__prompt">A student studies hard every night to reach a future dream.</p>
+              <div class="meaning-quiz__choices" role="group" aria-label="Source of meaning for situation 1">
+                <button type="button" class="quiz-pill" data-choice="Purpose">Purpose</button>
+                <button type="button" class="quiz-pill" data-choice="Courage">Courage</button>
+                <button type="button" class="quiz-pill" data-choice="Love">Love</button>
+              </div>
+              <p class="meaning-quiz__result" aria-live="polite"></p>
+            </li>
+            <li class="meaning-quiz__item" data-answer="Courage">
+              <p class="meaning-quiz__prompt">A person faces a serious illness and refuses to give up.</p>
+              <div class="meaning-quiz__choices" role="group" aria-label="Source of meaning for situation 2">
+                <button type="button" class="quiz-pill" data-choice="Purpose">Purpose</button>
+                <button type="button" class="quiz-pill" data-choice="Courage">Courage</button>
+                <button type="button" class="quiz-pill" data-choice="Love">Love</button>
+              </div>
+              <p class="meaning-quiz__result" aria-live="polite"></p>
+            </li>
+            <li class="meaning-quiz__item" data-answer="Love">
+              <p class="meaning-quiz__prompt">Frankl thought of his wife in the camp, and it kept him fighting for his life.</p>
+              <div class="meaning-quiz__choices" role="group" aria-label="Source of meaning for situation 3">
+                <button type="button" class="quiz-pill" data-choice="Purpose">Purpose</button>
+                <button type="button" class="quiz-pill" data-choice="Courage">Courage</button>
+                <button type="button" class="quiz-pill" data-choice="Love">Love</button>
+              </div>
+              <p class="meaning-quiz__result" aria-live="polite"></p>
+            </li>
+            <li class="meaning-quiz__item" data-answer="Courage">
+              <p class="meaning-quiz__prompt">Someone keeps going to school despite many hardships at home.</p>
+              <div class="meaning-quiz__choices" role="group" aria-label="Source of meaning for situation 4">
+                <button type="button" class="quiz-pill" data-choice="Purpose">Purpose</button>
+                <button type="button" class="quiz-pill" data-choice="Courage">Courage</button>
+                <button type="button" class="quiz-pill" data-choice="Love">Love</button>
+              </div>
+              <p class="meaning-quiz__result" aria-live="polite"></p>
+            </li>
+          </ol>
+          <div class="matchmaker__footer">
+            <p class="matchmaker__score" data-quiz-score>Correct: 0 / 4</p>
+            <button type="button" class="button button--secondary" data-quiz-reset>Try again</button>
+          </div>
+          <p class="feedback" data-quiz-feedback role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="card activity-panel spaced-top" id="meaning-activity" data-activity="meaning">
+          <div class="activity-panel__top">
+            <div>
+              <h3 class="activity-subheading">Forge Your Lantern: 4-Pillar Purpose Crafter</h3>
+              <p class="storage-note">Click starter sparks or type your own phrase for each pillar. Stays in this browser only.</p>
+            </div>
+            <button type="button" class="button button--secondary button--sm" id="meaning-reset">Clear lantern</button>
+          </div>
+
+          <div class="workshop-layout">
+            <div class="workshop-stations" id="meaning-stations"></div>
+
+            <aside class="lantern-forge" aria-live="polite">
+              <div class="lantern-visual" id="meaning-lantern-visual" aria-hidden="true">
+                <svg viewBox="0 0 120 150" class="lantern-svg" shape-rendering="crispEdges">
+                  <rect x="48" y="8" width="24" height="6" fill="#E7C34C"/>
+                  <rect x="44" y="14" width="6" height="10" fill="#E7C34C"/>
+                  <rect x="70" y="14" width="6" height="10" fill="#E7C34C"/>
+                  <rect x="34" y="24" width="52" height="10" fill="#484550"/>
+                  <rect x="28" y="34" width="64" height="8" fill="#6E648A"/>
+                  <rect x="34" y="42" width="52" height="72" fill="#181425"/>
+                  <rect class="lantern-pane" data-pane="purpose" x="38" y="46" width="20" height="30" fill="#2B2938"/>
+                  <rect class="lantern-pane" data-pane="love" x="62" y="46" width="20" height="30" fill="#2B2938"/>
+                  <rect class="lantern-pane" data-pane="courage" x="38" y="80" width="20" height="30" fill="#2B2938"/>
+                  <rect class="lantern-pane" data-pane="challenges" x="62" y="80" width="20" height="30" fill="#2B2938"/>
+                  <rect x="58" y="42" width="4" height="72" fill="#484550"/>
+                  <rect x="34" y="76" width="52" height="4" fill="#484550"/>
+                  <rect x="34" y="42" width="4" height="72" fill="#484550"/>
+                  <rect x="82" y="42" width="4" height="72" fill="#484550"/>
+                  <rect x="28" y="114" width="64" height="10" fill="#6E648A"/>
+                  <rect x="36" y="124" width="48" height="10" fill="#484550"/>
+                </svg>
+                <span class="lantern-status" id="meaning-lantern-status">0 / 4 PILLARS LIT</span>
+              </div>
+
+              <div class="motto-card" id="meaning-motto-card">
+                <p class="motto-card__label">Forged Life Motto</p>
+                <p class="motto-card__text" id="meaning-motto-text">Fill in all four Workshop pillars to forge your personal motto card.</p>
+                <button type="button" class="button button--secondary button--sm" id="meaning-copy-motto" hidden>Copy motto</button>
+              </div>
+            </aside>
+          </div>
         </div>
       
         </div>
@@ -170,11 +266,10 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <div>
-        <p><strong>LEVEL UP YOUR SELF</strong></p>
+        <p><strong>LEVEL UP YOUR SELF</strong> <span class="footer-section-tag">BSCS - 1B</span></p>
         <p>Understanding the Self (GE 1) &ndash; final examination project</p>
       </div>
-      <p class="site-footer__note">Starter version: lesson content and final visual design are placeholders for the content and design teams.</p>
-      <p><a href="index.html">Back to homepage</a></p>
+      <p><a href="index.html">Back to homepage</a> &middot; <a href="credits.html">Credits</a></p>
     </div>
   </footer>
 </body>

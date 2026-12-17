@@ -8,12 +8,13 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="gaming">
   <meta name="theme-color" content="#141317">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23E7C34C'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/activities.js" defer></script>
 </head>
 <body class="landing-page">
   <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
@@ -21,7 +22,7 @@
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="site-logo" href="index.html"><span class="site-logo__mark" aria-hidden="true"></span><span>LEVEL UP YOUR SELF</span></a>
+      <a class="site-logo" href="index.html"><img class="site-logo__mark" src="assets/images/logo.png" alt="" width="34" height="34"><span>LEVEL UP YOUR SELF</span></a>
 
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="nav-toggle__icon" aria-hidden="true"></span>
@@ -36,6 +37,7 @@
           <li><a class="site-nav__link" href="filipino-identity.html">Embrace Your Roots</a></li>
           <li><a class="site-nav__link" href="meaning-of-life.html">Find Your Purpose</a></li>
           <li><a class="site-nav__link" href="personal-development.html">Level Up</a></li>
+          <li><a class="site-nav__link site-nav__link--credits" href="credits.html">Credits</a></li>
         </ul>
       </nav>
     </div>
@@ -50,10 +52,10 @@
           <canvas id="island-canvas" class="island-canvas" width="320" height="190" aria-hidden="true"></canvas>
           <div class="island-hotspots">
             <a class="island-hotspot hotspot--castle" href="personal-development.html" data-building="castle" data-title="Level Up" data-desc="The castle keep · Personal Development" aria-label="Level Up, Personal Development — enter the castle"><span>Level Up</span></a>
-            <a class="island-hotspot hotspot--material" href="material-self.html" data-building="material" data-title="Discover Yourself" data-desc="The Material Self · possessions and identity" aria-label="Discover Yourself, The Material Self — enter the first cottage"><span>Discover</span></a>
-            <a class="island-hotspot hotspot--spiritual" href="spiritual-self.html" data-building="spiritual" data-title="Know Your Values" data-desc="The Spiritual Self · beliefs and decisions" aria-label="Know Your Values, The Spiritual Self — enter the second cottage"><span>Values</span></a>
-            <a class="island-hotspot hotspot--filipino" href="filipino-identity.html" data-building="filipino" data-title="Embrace Your Roots" data-desc="Filipino Identity · values and culture" aria-label="Embrace Your Roots, Filipino Identity — enter the third cottage"><span>Roots</span></a>
-            <a class="island-hotspot hotspot--meaning" href="meaning-of-life.html" data-building="meaning" data-title="Find Your Purpose" data-desc="Meaning of Life · purpose, love, courage" aria-label="Find Your Purpose, Meaning of Life — enter the fourth cottage"><span>Purpose</span></a>
+            <a class="island-hotspot hotspot--material" href="material-self.html" data-building="material" data-title="Discover Yourself" data-desc="The Observatory · possessions and identity" aria-label="Discover Yourself, The Material Self — enter the observatory"><span>Discover</span></a>
+            <a class="island-hotspot hotspot--spiritual" href="spiritual-self.html" data-building="spiritual" data-title="Know Your Values" data-desc="The Chapel · beliefs and decisions" aria-label="Know Your Values, The Spiritual Self — enter the chapel"><span>Values</span></a>
+            <a class="island-hotspot hotspot--filipino" href="filipino-identity.html" data-building="filipino" data-title="Embrace Your Roots" data-desc="Bahay Kubo · values and culture" aria-label="Embrace Your Roots, Filipino Identity — enter the bahay kubo"><span>Roots</span></a>
+            <a class="island-hotspot hotspot--meaning" href="meaning-of-life.html" data-building="meaning" data-title="Find Your Purpose" data-desc="The Workshop · purpose, love, courage" aria-label="Find Your Purpose, Meaning of Life — enter the workshop"><span>Purpose</span></a>
             <div id="building-tooltip" class="building-tooltip" hidden>
               <span id="tooltip-title"></span>
               <span id="tooltip-desc"></span>
@@ -126,9 +128,10 @@
             </li>
           </ul>
         </div>
-        <div class="placeholder about-grid__panel">
-          <p class="placeholder__label">Placeholder</p>
-          <p>[Content team: add lesson-based project introduction here.]</p>
+        <div class="card about-grid__panel">
+          <p><strong>Level Up Your Self</strong> is an interactive webpage created to help students understand themselves better and discover what makes them unique. This project focuses on self-awareness, personal values, cultural identity, and finding one&rsquo;s purpose in life.</p>
+          <p>Through five meaningful sections, users will have the opportunity to reflect on their personalities, recognize their strengths, understand the values that guide their decisions, appreciate their cultural roots, and discover ways to improve themselves.</p>
+          <p>More than just learning about the self, this website encourages everyone to embrace who they are, appreciate their individuality, and take small steps toward becoming a better version of themselves. Remember, personal growth starts with knowing yourself!</p>
         </div>
       </div>
     </section>
@@ -144,11 +147,23 @@
           </div>
           <p>Follow the cottages in order along the island road, or jump straight to the stop you want to explore.</p>
         </div>
+
+        <div class="passport-bar" id="town-passport" aria-live="polite">
+          <div class="passport-bar__info">
+            <span class="passport-bar__eyebrow">Town Passport</span>
+            <strong class="passport-bar__count" id="passport-count">0 / 5 Quests Completed</strong>
+          </div>
+          <div class="passport-bar__track" role="presentation">
+            <div class="passport-bar__fill" id="passport-fill"></div>
+          </div>
+          <button type="button" class="button button--secondary button--sm" id="passport-reset">Reset passport</button>
+        </div>
+
         <ul class="card-grid card-grid--bento">
           <li class="section-card section-card--material">
             <div class="section-card__meta">
               <span class="section-card__number">Section 01</span>
-              <span class="section-card__badge">Blue Cottage</span>
+              <span class="section-card__badge">Observatory</span>
             </div>
             <h3>Discover Yourself</h3>
             <p class="section-card__subtitle">The Material Self</p>
@@ -158,7 +173,7 @@
           <li class="section-card section-card--spiritual">
             <div class="section-card__meta">
               <span class="section-card__number">Section 02</span>
-              <span class="section-card__badge">Terracotta Cottage</span>
+              <span class="section-card__badge">Chapel</span>
             </div>
             <h3>Know Your Values</h3>
             <p class="section-card__subtitle">The Spiritual Self</p>
@@ -168,7 +183,7 @@
           <li class="section-card section-card--filipino">
             <div class="section-card__meta">
               <span class="section-card__number">Section 03</span>
-              <span class="section-card__badge">Amber Cottage</span>
+              <span class="section-card__badge">Bahay Kubo</span>
             </div>
             <h3>Embrace Your Roots</h3>
             <p class="section-card__subtitle">Filipino Identity</p>
@@ -178,7 +193,7 @@
           <li class="section-card section-card--meaning">
             <div class="section-card__meta">
               <span class="section-card__number">Section 04</span>
-              <span class="section-card__badge">Teal Cottage</span>
+              <span class="section-card__badge">Workshop</span>
             </div>
             <h3>Find Your Purpose</h3>
             <p class="section-card__subtitle">Meaning of Life</p>
@@ -584,12 +599,13 @@
     <div class="site-footer__body">
       <div class="container site-footer__inner">
         <div>
-          <p><strong>LEVEL UP YOUR SELF</strong></p>
+          <p><strong>LEVEL UP YOUR SELF</strong> <span class="footer-section-tag">BSCS - 1B</span></p>
           <p>Understanding the Self (GE 1) &ndash; final examination project</p>
         </div>
-        <p class="site-footer__note">Starter version: lesson content and final visual design are placeholders for the content and design teams.</p>
-        <p><a href="index.html">Back to homepage</a></p>
-        <p><span id="footer-clock" class="footer-clock">TOWN CLOCK 18:42</span></p>
+        <div class="site-footer__meta">
+          <p class="site-footer__links"><a href="#main-content">Back to top</a> &middot; <a href="credits.html">Credits</a></p>
+          <p><span id="footer-clock" class="footer-clock">TOWN CLOCK 18:42</span></p>
+        </div>
       </div>
     </div>
   </footer>

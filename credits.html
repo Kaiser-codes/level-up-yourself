@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Credits &ndash; Meet the Developers | LEVEL UP YOUR SELF</title>
+  <meta name="description" content="Developer credits, team roles, and acknowledgements for LEVEL UP YOUR SELF (Understanding the Self, GE 1).">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <meta name="theme-color" content="#141317">
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/activities.js" defer></script>
+  <script src="assets/js/credits.js" defer></script>
+</head>
+<body class="inner-page page--credits">
+  <canvas id="sky-canvas" class="sky-canvas" width="320" height="190" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-logo" href="index.html"><img class="site-logo__mark" src="assets/images/logo.png" alt="" width="34" height="34"><span>LEVEL UP YOUR SELF</span></a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle__icon" aria-hidden="true"></span>
+        <span class="nav-toggle__label">Menu</span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="index.html">Home</a></li>
+          <li><a class="site-nav__link" href="material-self.html">Discover Yourself</a></li>
+          <li><a class="site-nav__link" href="spiritual-self.html">Know Your Values</a></li>
+          <li><a class="site-nav__link" href="filipino-identity.html">Embrace Your Roots</a></li>
+          <li><a class="site-nav__link" href="meaning-of-life.html">Find Your Purpose</a></li>
+          <li><a class="site-nav__link" href="personal-development.html">Level Up</a></li>
+          <li><a class="site-nav__link site-nav__link--credits" href="credits.html" aria-current="page">Credits</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="page-header">
+      <span class="bg-island bg-island--header bg-island--castle" aria-hidden="true"><span class="bg-island__tree"></span></span>
+      <div class="container page-header__grid">
+        <div class="page-header__copy">
+          <p class="eyebrow">Guild Hall &middot; Project Credits</p>
+          <h1>Meet the <span class="page-header__subtitle">Developers</span></h1>
+          <p class="page-header__topic">The builders, designers, researchers, and writers behind <strong>LEVEL UP YOUR SELF</strong> for Understanding the Self (GE 1).</p>
+          <div class="button-row spaced-top">
+            <a class="button" href="index.html">&larr; Back to the Town</a>
+            <a class="button button--secondary" href="personal-development.html">Visit Castle Keep</a>
+          </div>
+        </div>
+        <div class="guild-crest-card" aria-hidden="true">
+          <img class="guild-crest-card__logo" src="assets/images/logo.png" alt="" width="120" height="120">
+          <p class="guild-crest-card__label">BSCS &middot; 1B Guild</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="section page-layout page-layout--credits" aria-labelledby="developers-heading">
+      <span class="bg-island bg-island--inner-a bg-island--castle" aria-hidden="true"><span class="bg-island__house"></span></span>
+      <span class="bg-island bg-island--inner-b bg-island--material" aria-hidden="true"><span class="bg-island__tree"></span></span>
+      <span class="bg-island bg-island--inner-c bg-island--filipino" aria-hidden="true"><span class="bg-island__house"></span></span>
+
+      <div class="container page-layout__grid">
+        <!-- Interactive Credits Explorer (Mode Selection + Pokédex Mode + Pokémon Center Mode) -->
+        <div class="layout-block layout-block--full" id="credits-explorer">
+
+          <!-- 1. INITIAL PRESENTATION MODE SELECTION SCREEN -->
+          <section class="credits-mode-select card" id="credits-mode-select" aria-labelledby="mode-select-heading">
+            <div class="credits-mode-select__header">
+              <p class="eyebrow">Choose Your Viewing Experience</p>
+              <h2 id="mode-select-heading">How would you like to explore our contributors?</h2>
+              <p>Select an interactive viewing mode below to meet all 38 developers, writers, pixel artists, and BSCS &ndash; 1B classmates behind <strong>LEVEL UP YOUR SELF</strong>.</p>
+            </div>
+
+            <div class="mode-choice-grid" role="group" aria-label="Credits presentation modes">
+              <!-- OPTION A: Pokédex Mode -->
+              <button type="button" class="mode-choice-card mode-choice-card--pokedex" id="select-pokedex-mode" data-mode="pokedex">
+                <div class="mode-choice-card__preview">
+                  <canvas id="preview-pokedex-canvas" width="240" height="136" aria-hidden="true"></canvas>
+                  <span class="mode-choice-card__badge">Option A &middot; Directory</span>
+                </div>
+                <div class="mode-choice-card__body">
+                  <h3>1B-DEX</h3>
+                  <p>Explore an organized 1B-DEX contributor directory sorted by guild category. Click or drag across pixel portraits to inspect each contributor&rsquo;s profile on the side.</p>
+                  <span class="mode-choice-card__cta">Launch 1B-DEX &rarr;</span>
+                </div>
+              </button>
+
+              <!-- OPTION B: Pokémon Center Mode -->
+              <button type="button" class="mode-choice-card mode-choice-card--center" id="select-center-mode" data-mode="center">
+                <div class="mode-choice-card__preview">
+                  <canvas id="preview-center-canvas" width="240" height="136" aria-hidden="true"></canvas>
+                  <span class="mode-choice-card__badge">Option B &middot; Interactive Box</span>
+                </div>
+                <div class="mode-choice-card__body">
+                  <h3>BSCS1B CENTER</h3>
+                  <p>Step into an interactive BSCS1B CENTER PC Box environment. Click or drag across themed contributor boxes with the live selection cursor while viewing profiles beside the box.</p>
+                  <span class="mode-choice-card__cta">Enter BSCS1B CENTER &rarr;</span>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- 2. OPTION A: POKÉDEX MODE -->
+          <section class="credits-workspace credits-pokedex" id="credits-pokedex-view" aria-labelledby="pokedex-heading" hidden>
+            <div class="credits-mode-bar">
+              <div class="credits-mode-bar__left">
+                <button type="button" class="button button--secondary button--sm" data-credits-action="back">&larr; Change Mode</button>
+                <span class="credits-mode-pill credits-mode-pill--pokedex">1B-DEX</span>
+              </div>
+              <button type="button" class="button button--secondary button--sm" data-credits-action="switch-center">Switch to BSCS1B CENTER &rarr;</button>
+            </div>
+
+            <div class="pokedex-shell">
+              <div class="pokedex-topbar">
+                <div class="pokedex-lights" aria-hidden="true">
+                  <span class="pokedex-lens"></span>
+                  <span class="pokedex-led pokedex-led--red"></span>
+                  <span class="pokedex-led pokedex-led--yellow"></span>
+                  <span class="pokedex-led pokedex-led--green"></span>
+                </div>
+                <h2 id="pokedex-heading" class="pokedex-topbar__title">1B-DEX &middot; GUILD DIRECTORY</h2>
+                <span class="pokedex-topbar__counter" id="pokedex-counter">No. 001 / 038</span>
+              </div>
+
+              <div class="pokedex-toolbar">
+                <div class="pokedex-cats" id="pokedex-categories" role="tablist" aria-label="Contributor categories"></div>
+                <label class="pokedex-search" aria-label="Search contributors">
+                  <span class="pokedex-search__icon" aria-hidden="true">&#128269;</span>
+                  <input type="search" id="pokedex-search-input" placeholder="Search name or role..." autocomplete="off">
+                </label>
+              </div>
+
+              <!-- Side-by-Side Split: LEFT = Draggable Directory Grid, RIGHT = Profile Panel -->
+              <div class="pokedex-split">
+                <div class="pokedex-directory">
+                  <div class="pokedex-directory__bar">
+                    <span class="pokedex-drag-hint">Click a sprite or drag to browse</span>
+                    <div class="pokedex-nav-btns">
+                      <button type="button" class="poke-icon-btn" id="pokedex-prev" aria-label="Previous contributor">&lsaquo;</button>
+                      <button type="button" class="poke-icon-btn" id="pokedex-next" aria-label="Next contributor">&rsaquo;</button>
+                    </div>
+                  </div>
+                  <div class="pokedex-grid-viewport" id="pokedex-grid-viewport" tabindex="0" aria-label="Contributor sprite index">
+                    <div class="pokedex-grid" id="pokedex-grid" role="listbox" aria-label="Contributors"></div>
+                  </div>
+                </div>
+
+                <aside class="pokedex-profile" id="pokedex-profile" aria-live="polite" aria-label="Selected contributor profile"></aside>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. OPTION B: POKÉMON CENTER MODE -->
+          <section class="credits-workspace credits-center" id="credits-center-view" aria-labelledby="center-heading" hidden>
+            <div class="credits-mode-bar">
+              <div class="credits-mode-bar__left">
+                <button type="button" class="button button--secondary button--sm" data-credits-action="back">&larr; Change Mode</button>
+                <span class="credits-mode-pill credits-mode-pill--center">BSCS1B CENTER</span>
+              </div>
+              <button type="button" class="button button--secondary button--sm" data-credits-action="switch-pokedex">Switch to 1B-DEX &rarr;</button>
+            </div>
+
+            <div class="pcenter-shell">
+              <div class="pcenter-topbar">
+                <div class="pcenter-brand">
+                  <span class="pcenter-pokeball" aria-hidden="true"></span>
+                  <h2 id="center-heading" class="pcenter-topbar__title">BSCS1B CENTER &middot; GUILD PC</h2>
+                </div>
+                <span class="pcenter-topbar__hint">Click or drag across sprites &middot; Switch boxes below</span>
+              </div>
+
+              <!-- Side-by-Side Split: LEFT = Pokémon Center PC Box Environment, RIGHT = Summary Profile -->
+              <div class="pcenter-split">
+                <div class="pcenter-env">
+                  <div class="pcenter-box-header">
+                    <button type="button" class="pcenter-arrow" id="pcenter-box-prev" aria-label="Previous box">&#9664;</button>
+                    <div class="pcenter-box-banner" id="pcenter-box-banner">
+                      <span class="pcenter-box-banner__num" id="pcenter-box-num">Box 1</span>
+                      <span class="pcenter-box-banner__name" id="pcenter-box-name">Core Development Guild</span>
+                    </div>
+                    <button type="button" class="pcenter-arrow" id="pcenter-box-next" aria-label="Next box">&#9654;</button>
+                  </div>
+
+                  <div class="pcenter-box-stage" id="pcenter-box-stage" data-wallpaper="indigo" role="listbox" aria-label="BSCS1B CENTER contributor box">
+                    <div class="pcenter-box-grid" id="pcenter-box-grid"></div>
+                  </div>
+
+                  <div class="pcenter-party-dock">
+                    <div class="pcenter-party-dock__head">
+                      <span class="pcenter-party-dock__title">Lead Party &middot; Core Guild</span>
+                      <span class="pcenter-party-dock__sub">Quick-select lead developers</span>
+                    </div>
+                    <div class="pcenter-party-slots" id="pcenter-party-slots" role="group" aria-label="Core Development Guild quick party"></div>
+                  </div>
+                </div>
+
+                <aside class="pcenter-summary" id="pcenter-summary" aria-live="polite" aria-label="Selected contributor summary"></aside>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Special Thanks -->
+        <div class="layout-block layout-block--full">
+          <div class="section__header">
+            <h2 id="thanks-heading">Special Thanks</h2>
+          </div>
+          <div class="card lesson-card">
+            <p>Thank you to our <strong>Understanding the Self (GE 1)</strong> instructor Ma'am Luziviminda Hosana for guiding us through the lessons that inspired every building in this town, and to every classmate who shared ideas, feedback, and encouragement throughout the build.</p>
+            <p class="spaced-top">Remember: personal growth starts with knowing yourself&mdash;keep leveling up!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="section-pager" aria-label="Section navigation">
+      <div class="container section-pager__inner">
+        <a class="button button--secondary" href="personal-development.html">&larr; Back to Level Up</a>
+        <a href="index.html">All sections (homepage)</a>
+        <a class="button" href="material-self.html">Start Journey Again &rarr;</a>
+      </div>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>
+        <p><strong>LEVEL UP YOUR SELF</strong> <span class="footer-section-tag">BSCS - 1B</span></p>
+        <p>Understanding the Self (GE 1) &ndash; final examination project</p>
+      </div>
+      <p class="site-footer__links"><a href="index.html">Back to homepage</a> &middot; <a href="credits.html" aria-current="page">Credits</a></p>
+    </div>
+  </footer>
+</body>
+</html>
