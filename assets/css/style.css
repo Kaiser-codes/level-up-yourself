@@ -2609,11 +2609,8 @@ body.inner-page .section-pager {
 }
 
 /* Page 3 — Filipino Identity: Town Plaza / Cultural Tapestry layout */
-.page--filipino .layout-block--intro { grid-column: 1 / 8; }
-.page--filipino .layout-block--activity {
-  grid-column: 8 / 13;
-  grid-row: 1;
-}
+.page--filipino .layout-block--intro { grid-column: span 5; }
+.page--filipino .layout-block--concepts { grid-column: span 7; }
 .page--filipino .layout-block--values { grid-column: 1 / -1; }
 .page--filipino .layout-block--reflection { grid-column: span 12; }
 
@@ -6276,5 +6273,238 @@ html.sky-drag, html.sky-drag * { cursor: var(--cur-grabbing) !important; user-se
 
   .poke-type-row {
     justify-content: center;
+  }
+}
+
+/* ==========================================================================
+   Embrace Your Roots — Bahay Kubo Character Analysis & Profile Output
+   ========================================================================== */
+.roots-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+
+.roots-inputs,
+.roots-profile-panel {
+  min-width: 0;
+}
+
+.roots-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.roots-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.roots-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.roots-scenarios {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.roots-scenario {
+  background: rgba(15, 13, 18, 0.78);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--page-accent, var(--gold));
+  border-radius: var(--radius-md);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  transition: border-color var(--ease-step);
+}
+
+.roots-scenario.is-answered {
+  border-color: var(--gold);
+}
+
+.roots-scenario__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.roots-scenario__prompt {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.roots-scenario__choices {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.roots-growth-chips .trait-chip.is-selected {
+  background: rgba(245, 201, 98, 0.18);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.roots-profile-panel {
+  position: sticky;
+  top: 88px;
+  background: rgba(15, 13, 18, 0.84);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--page-accent, var(--gold));
+  border-radius: var(--radius-md);
+  padding: var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.roots-crest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  background: rgba(24, 19, 42, 0.68);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--ease-step), box-shadow var(--ease-step);
+}
+
+.roots-crest.is-forged {
+  border-color: var(--gold);
+  box-shadow: 0 0 22px rgba(245, 201, 98, 0.22);
+}
+
+.roots-crest__svg {
+  width: 112px;
+  height: auto;
+  display: block;
+}
+
+.roots-pillar-pane {
+  transition: fill 220ms ease;
+}
+
+.roots-pillar-pane.is-lit[data-root-pane="community"] { fill: #5FA8D3; }
+.roots-pillar-pane.is-lit[data-root-pane="heritage"] { fill: #F5C962; }
+.roots-pillar-pane.is-lit[data-root-pane="resilience"] { fill: #99D4AD; }
+
+.roots-crest__status {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.roots-archetype {
+  text-align: center;
+  padding-bottom: var(--s-3);
+  border-bottom: 1px dashed var(--line-soft);
+}
+
+.roots-archetype__title {
+  margin: var(--s-1) 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--text);
+}
+
+.roots-archetype__sub {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+.roots-meter {
+  margin-top: 0;
+}
+
+.roots-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.roots-analysis__text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.roots-pledge {
+  background: rgba(24, 19, 42, 0.72);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  padding: var(--s-3);
+}
+
+.roots-pledge__label {
+  margin: 0 0 var(--s-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.roots-pledge__list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: var(--s-2);
+  font-size: 0.86rem;
+  color: var(--text-soft);
+}
+
+.roots-proverb {
+  margin: 0;
+  padding: var(--s-3);
+  background: rgba(245, 201, 98, 0.08);
+  border: 1px solid rgba(245, 201, 98, 0.35);
+  border-radius: var(--radius-sm);
+}
+
+.roots-proverb__tl {
+  margin: 0 0 4px;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--gold);
+}
+
+.roots-proverb__en {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+@media (max-width: 1040px) {
+  .page--filipino .layout-block--intro,
+  .page--filipino .layout-block--concepts {
+    grid-column: 1 / -1;
+  }
+
+  .roots-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .roots-profile-panel {
+    position: static;
   }
 }

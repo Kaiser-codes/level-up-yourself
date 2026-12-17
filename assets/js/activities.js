@@ -81,45 +81,125 @@
       }
     ],
 
-    /* Section 3 — The Bahay Kubo (Filipino Identity Flip-Cards) */
+    /* Section 3 — The Bahay Kubo (Filipino Identity Character Analysis) */
+    filipinoPillars: [
+      { id: "community", label: "Kapwa & Community", color: "#5FA8D3" },
+      { id: "heritage", label: "Family & Respect", color: "#F5C962" },
+      { id: "resilience", label: "Grit & Joy", color: "#99D4AD" }
+    ],
     filipinoCards: [
       {
         id: "bayanihan",
         title: "Bayanihan",
         tag: "Community Spirit",
+        pillar: "community",
         desc: "Working together to carry a shared burden—from moving a neighbor's house to helping classmates finish a tough project."
       },
       {
         id: "hospitality",
         title: "Hospitality",
         tag: "Warm Welcome",
+        pillar: "community",
         desc: "Making guests feel genuinely at home, often offering the best food and care even with simple means."
       },
       {
         id: "paggalang",
         title: "Paggalang",
         tag: "Mano Po & Opo",
+        pillar: "heritage",
         desc: "Showing deep respect for elders and others through gestures like pagmamano and polite language (po and opo)."
       },
       {
         id: "family",
         title: "Close Family Ties",
         tag: "Pamilya",
+        pillar: "heritage",
         desc: "Staying connected across generations, turning to family for strength, celebration, and support during hard times."
       },
       {
         id: "bahala-na",
         title: "Bahala Na",
         tag: "Resilient Courage",
+        pillar: "resilience",
         desc: "Originally 'Bathala na'—stepping forward with determination and faith even when the outcome is uncertain."
       },
       {
         id: "cheerfulness",
         title: "Cheerfulness",
         tag: "Joy in Hardship",
+        pillar: "resilience",
         desc: "Finding humor, warmth, and hope even through storms, while remembering it's also okay to ask for real help."
       }
     ],
+    filipinoScenarios: [
+      {
+        id: "s1",
+        title: "Scenario 1 · Neighbor in Need",
+        prompt: "A classmate's family is affected by a strong typhoon and falls behind on schoolwork. What is your first instinct?",
+        choices: [
+          { label: "Organize classmates to share notes and pool help together.", pillar: "community", trait: "Bayanihan" },
+          { label: "Check in personally and ask your family how you can share supplies.", pillar: "heritage", trait: "Malasakit" },
+          { label: "Encourage them warmly and help break their catch-up tasks into small steps.", pillar: "resilience", trait: "Steadfast Hope" }
+        ]
+      },
+      {
+        id: "s2",
+        title: "Scenario 2 · Generations at the Table",
+        prompt: "At a family gathering, older relatives share traditional sayings and superstitions (pamahiin) you don't fully agree with.",
+        choices: [
+          { label: "Listen respectfully with po and opo, valuing the care behind their words.", pillar: "heritage", trait: "Paggalang" },
+          { label: "Share a warm laugh and ask for the story behind the tradition.", pillar: "resilience", trait: "Cheerfulness" },
+          { label: "Bridge the conversation gently so both elders and younger cousins feel heard.", pillar: "community", trait: "Kapwa" }
+        ]
+      },
+      {
+        id: "s3",
+        title: "Scenario 3 · Representing Your Roots",
+        prompt: "You're collaborating with a diverse team on a project that suddenly runs into a setback. How do you show up?",
+        choices: [
+          { label: "Make sure every teammate feels welcomed, included, and backed up.", pillar: "community", trait: "Hospitality" },
+          { label: "Draw inspiration from stories, proverbs, or values you grew up with.", pillar: "heritage", trait: "Cultural Pride" },
+          { label: "Stay adaptable, calm, and resourceful until the team finds a way through.", pillar: "resilience", trait: "Diskarte" }
+        ]
+      }
+    ],
+    filipinoGrowthHabits: [
+      { id: "manana", label: "Mañana Habit", pledge: "Replace 'mamaya na' with a 5-minute first step today." },
+      { id: "ningas", label: "Ningas Kugon", pledge: "Trade short bursts of hype for small, steady follow-through." },
+      { id: "filipino-time", label: "Filipino Time", pledge: "Honor others' time by preparing and arriving early." },
+      { id: "colonial", label: "Colonial Mentality", pledge: "Take pride in local craft, language, stories, and Filipino talent." },
+      { id: "crab", label: "Crab Mentality", pledge: "Celebrate others' wins genuinely and lift peers as you climb." }
+    ],
+    filipinoArchetypes: {
+      community: {
+        title: "The Bayanihan Builder",
+        subtitle: "Kapwa-Driven Connector",
+        summary: "Your Filipino identity shines brightest in how you bring people together. You instinctively look out for the group, welcome others with warmth, and believe no one should carry a heavy load alone.",
+        proverbTl: "“Ang sakit ng kalingkingan, damdam ng buong katawan.”",
+        proverbEn: "The pain of the little finger is felt by the whole body."
+      },
+      heritage: {
+        title: "The Hearth Keeper",
+        subtitle: "Rooted in Pamilya & Paggalang",
+        summary: "Your character is anchored in deep respect, gratitude, and loyalty to the people who shaped you. You carry family traditions with care and honor the elders and stories that came before you.",
+        proverbTl: "“Ang hindi marunong lumingon sa pinanggalingan ay hindi makararating sa paroroonan.”",
+        proverbEn: "One who does not look back at where they came from will never reach their destination."
+      },
+      resilience: {
+        title: "The Steadfast Optimist",
+        subtitle: "Guided by Diskarte & Joy",
+        summary: "You embody Filipino grit and warmth under pressure. Even when plans shift or storms arrive, you stay resourceful, lift spirits with humor, and step forward with quiet courage.",
+        proverbTl: "“Kung may tiyaga, may nilaga.”",
+        proverbEn: "With patience and perseverance, you will reap the reward."
+      },
+      balanced: {
+        title: "The Balanced Kababayan",
+        subtitle: "Bridge of Heritage, Heart & Grit",
+        summary: "You weave community spirit, respect for roots, and everyday resilience into a well-rounded Filipino identity. You know when to honor tradition, when to rally others, and when to adapt with courage.",
+        proverbTl: "“Matibay ang walis, palibhasa'y magkabigkis.”",
+        proverbEn: "A broom is sturdy because its strands are tightly bound together."
+      }
+    },
 
     /* Section 4 — The Workshop (Meaning of Life — 4 Lantern Pillars) */
     meaningPillars: [
@@ -1217,71 +1297,171 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. BAHAY KUBO — FILIPINO VALUE FLIP-CARDS + MATCHMAKER PASSPORT LINK
+     3. BAHAY KUBO — FILIPINO ROOTS CHARACTER ANALYSIS
      ------------------------------------------------------------------------ */
   function initFilipinoActivity() {
+    var root = document.getElementById("filipino-activity");
     var gridEl = document.getElementById("filipino-flip-grid");
-    if (!gridEl) return;
+    if (!root || !gridEl) return;
 
-    var STORAGE_KEY = "levelUpYourSelf.filipinoCards";
+    var STORAGE_KEY = "levelUpYourSelf.filipinoRoots";
+    var LEGACY_KEY = "levelUpYourSelf.filipinoCards";
+    var MAX_GROWTH = 2;
+
+    var scenariosEl = document.getElementById("filipino-scenarios");
+    var growthChipsEl = document.getElementById("filipino-growth-chips");
+    var ratedCountEl = document.getElementById("filipino-rated-count");
+    var scenarioCountEl = document.getElementById("filipino-scenario-count");
+    var growthCountEl = document.getElementById("filipino-growth-count");
+    var crestEl = document.getElementById("filipino-crest");
+    var crestStatusEl = document.getElementById("filipino-crest-status");
+    var archetypeTitleEl = document.getElementById("filipino-archetype-title");
+    var archetypeSubEl = document.getElementById("filipino-archetype-sub");
+    var meterBarEl = document.getElementById("filipino-meter-bar");
+    var meterLegendEl = document.getElementById("filipino-meter-legend");
+    var analysisTextEl = document.getElementById("filipino-analysis-text");
+    var pledgeBoxEl = document.getElementById("filipino-pledge");
+    var pledgeListEl = document.getElementById("filipino-pledge-list");
+    var proverbBoxEl = document.getElementById("filipino-proverb");
+    var proverbTlEl = document.getElementById("filipino-proverb-tl");
+    var proverbEnEl = document.getElementById("filipino-proverb-en");
+    var copyBtn = document.getElementById("filipino-copy-profile");
     var resetBtn = document.getElementById("filipino-reset");
     var badgeEl = document.querySelector('[data-quest-badge="filipino"]');
 
-    var ratings = readStore(STORAGE_KEY, {});
-    var flipped = {};
-    var matchmakerDone = false;
+    var legacyRatings = readStore(LEGACY_KEY, {});
+    var state = readStore(STORAGE_KEY, null);
+    if (!state || typeof state !== "object") {
+      state = {
+        ratings: legacyRatings && typeof legacyRatings === "object" ? legacyRatings : {},
+        scenarios: {},
+        growth: []
+      };
+    }
+    if (!state.ratings || typeof state.ratings !== "object") state.ratings = {};
+    if (!state.scenarios || typeof state.scenarios !== "object") state.scenarios = {};
+    if (!Array.isArray(state.growth)) state.growth = [];
 
-    function save() {
-      writeStore(STORAGE_KEY, ratings);
+    var flipped = {};
+    var lastPlainProfile = "";
+
+    var LEVELS = [
+      { id: "strong", label: "Strong in my life", shortLabel: "Strong", weight: 3 },
+      { id: "sometimes", label: "Sometimes", shortLabel: "Sometimes", weight: 2 },
+      { id: "exploring", label: "Still exploring", shortLabel: "Exploring", weight: 1 }
+    ];
+
+    function getLevelMeta(id) {
+      return LEVELS.find(function (l) { return l.id === id; }) || null;
     }
 
-    function updateQuestStatus() {
-      var ratedCount = Object.keys(ratings).length;
-      var isDone = ratedCount >= 3 || matchmakerDone;
-      if (badgeEl) {
-        if (isDone) {
-          badgeEl.textContent = "★ Quest Complete";
-        } else {
-          badgeEl.textContent = "Quest: Rate 3+ cards (" + ratedCount + "/3) or finish Matchmaker";
-        }
-        badgeEl.classList.toggle("is-complete", isDone);
-      }
-      TownPassport.setComplete("filipino", isDone);
+    function save() {
+      writeStore(STORAGE_KEY, state);
     }
 
     if (resetBtn) {
       resetBtn.addEventListener("click", function () {
-        ratings = {};
+        state = { ratings: {}, scenarios: {}, growth: [] };
         flipped = {};
         removeStore(STORAGE_KEY);
-        updateQuestStatus();
+        removeStore(LEGACY_KEY);
+        TownPassport.setComplete("filipino", false);
         render();
       });
     }
 
-    // Hook into the existing Matchmaker score so finishing 4/4 also completes the quest
-    var scoreEl = document.querySelector("[data-match-score]");
-    if (scoreEl && typeof MutationObserver !== "undefined") {
-      var obs = new MutationObserver(function () {
-        if (scoreEl.textContent.indexOf("4 / 4") !== -1) {
-          matchmakerDone = true;
-          updateQuestStatus();
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        if (!lastPlainProfile) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastPlainProfile).then(function () {
+            copyBtn.textContent = "Copied!";
+            window.setTimeout(function () {
+              copyBtn.textContent = "Copy profile";
+            }, 1600);
+          });
         }
       });
-      obs.observe(scoreEl, { childList: true, characterData: true, subtree: true });
     }
 
-    var LEVELS = [
-      { id: "strong", label: "Strong in my life" },
-      { id: "sometimes", label: "Sometimes" },
-      { id: "exploring", label: "Still exploring" }
-    ];
+    function computeProfile() {
+      var scores = { community: 0, heritage: 0, resilience: 0 };
+      var strongValues = [];
+      var ratedCount = 0;
 
-    function render() {
+      ACTIVITY_CONTENT.filipinoCards.forEach(function (card) {
+        var r = state.ratings[card.id];
+        var meta = getLevelMeta(r);
+        if (meta) {
+          ratedCount++;
+          scores[card.pillar] += meta.weight;
+          if (r === "strong") {
+            strongValues.push(card.title);
+          }
+        }
+      });
+
+      var scenarioCount = 0;
+      var chosenTraits = [];
+      ACTIVITY_CONTENT.filipinoScenarios.forEach(function (sc) {
+        var idx = state.scenarios[sc.id];
+        if (typeof idx === "number" && sc.choices[idx]) {
+          scenarioCount++;
+          var ch = sc.choices[idx];
+          scores[ch.pillar] += 3;
+          chosenTraits.push(ch.trait);
+        }
+      });
+
+      var growthPicked = ACTIVITY_CONTENT.filipinoGrowthHabits.filter(function (h) {
+        return state.growth.indexOf(h.id) !== -1;
+      });
+
+      var totalScore = scores.community + scores.heritage + scores.resilience;
+      var sortedPillars = ACTIVITY_CONTENT.filipinoPillars.slice().sort(function (a, b) {
+        return scores[b.id] - scores[a.id];
+      });
+
+      var archetypeKey = "balanced";
+      if (totalScore > 0) {
+        var topScore = scores[sortedPillars[0].id];
+        var secondScore = scores[sortedPillars[1].id];
+        var lowestScore = scores[sortedPillars[2].id];
+        if (topScore - lowestScore <= 2 && topScore > 0) {
+          archetypeKey = "balanced";
+        } else if (topScore > secondScore) {
+          archetypeKey = sortedPillars[0].id;
+        } else {
+          archetypeKey = "balanced";
+        }
+      }
+
+      var step1Done = ratedCount >= 3;
+      var step2Done = scenarioCount === ACTIVITY_CONTENT.filipinoScenarios.length;
+      var step3Done = growthPicked.length >= 1;
+      var stepsDone = (step1Done ? 1 : 0) + (step2Done ? 1 : 0) + (step3Done ? 1 : 0);
+      var isComplete = step1Done && step2Done && step3Done;
+
+      return {
+        scores: scores,
+        totalScore: totalScore,
+        ratedCount: ratedCount,
+        scenarioCount: scenarioCount,
+        growthPicked: growthPicked,
+        strongValues: strongValues,
+        chosenTraits: chosenTraits,
+        archetype: ACTIVITY_CONTENT.filipinoArchetypes[archetypeKey],
+        stepsDone: stepsDone,
+        isComplete: isComplete
+      };
+    }
+
+    function renderFlipCards() {
       gridEl.replaceChildren();
       ACTIVITY_CONTENT.filipinoCards.forEach(function (card) {
         var isOpen = Boolean(flipped[card.id]);
-        var currentRating = ratings[card.id] || "";
+        var currentRating = state.ratings[card.id] || "";
+        var levelMeta = getLevelMeta(currentRating);
 
         var article = document.createElement("article");
         article.className = "flip-card" + (isOpen ? " is-flipped" : "") + (currentRating ? " is-rated" : "");
@@ -1294,7 +1474,7 @@
 
         var tag = document.createElement("span");
         tag.className = "flip-card__tag";
-        tag.textContent = currentRating ? "★ " + card.tag : card.tag;
+        tag.textContent = levelMeta ? "★ " + card.tag + " · " + levelMeta.shortLabel : card.tag;
 
         var title = document.createElement("strong");
         title.className = "flip-card__title";
@@ -1310,7 +1490,7 @@
 
         toggle.addEventListener("click", function () {
           flipped[card.id] = !flipped[card.id];
-          render();
+          renderFlipCards();
         });
 
         article.appendChild(toggle);
@@ -1334,9 +1514,8 @@
             rBtn.setAttribute("aria-pressed", String(currentRating === lvl.id));
             rBtn.textContent = lvl.label;
             rBtn.addEventListener("click", function () {
-              ratings[card.id] = lvl.id;
+              state.ratings[card.id] = lvl.id;
               save();
-              updateQuestStatus();
               render();
             });
             rateRow.appendChild(rBtn);
@@ -1349,8 +1528,252 @@
 
         gridEl.appendChild(article);
       });
+    }
 
-      updateQuestStatus();
+    function renderScenarios() {
+      if (!scenariosEl) return;
+      scenariosEl.replaceChildren();
+
+      ACTIVITY_CONTENT.filipinoScenarios.forEach(function (sc) {
+        var pickedIdx = state.scenarios[sc.id];
+        var box = document.createElement("div");
+        box.className = "roots-scenario" + (typeof pickedIdx === "number" ? " is-answered" : "");
+
+        var heading = document.createElement("p");
+        heading.className = "roots-scenario__title";
+        heading.textContent = sc.title;
+
+        var prompt = document.createElement("p");
+        prompt.className = "roots-scenario__prompt";
+        prompt.textContent = sc.prompt;
+
+        var choicesWrap = document.createElement("div");
+        choicesWrap.className = "roots-scenario__choices";
+
+        sc.choices.forEach(function (ch, idx) {
+          var isPicked = pickedIdx === idx;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dialogue-choice" + (isPicked ? " is-picked" : "");
+          btn.setAttribute("aria-pressed", String(isPicked));
+
+          var text = document.createElement("span");
+          text.textContent = ch.label;
+
+          var tag = document.createElement("span");
+          tag.className = "dialogue-choice__tag";
+          tag.textContent = isPicked ? "★ " + ch.trait : "Choose";
+
+          btn.appendChild(text);
+          btn.appendChild(tag);
+
+          btn.addEventListener("click", function () {
+            state.scenarios[sc.id] = idx;
+            save();
+            render();
+          });
+
+          choicesWrap.appendChild(btn);
+        });
+
+        box.appendChild(heading);
+        box.appendChild(prompt);
+        box.appendChild(choicesWrap);
+        scenariosEl.appendChild(box);
+      });
+    }
+
+    function renderGrowthChips() {
+      if (!growthChipsEl) return;
+      growthChipsEl.replaceChildren();
+
+      ACTIVITY_CONTENT.filipinoGrowthHabits.forEach(function (habit) {
+        var isPicked = state.growth.indexOf(habit.id) !== -1;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "trait-chip" + (isPicked ? " is-selected" : "");
+        btn.setAttribute("aria-pressed", String(isPicked));
+        btn.textContent = (isPicked ? "✓ " : "+ ") + habit.label;
+
+        btn.addEventListener("click", function () {
+          var idx = state.growth.indexOf(habit.id);
+          if (idx !== -1) {
+            state.growth.splice(idx, 1);
+          } else {
+            if (state.growth.length >= MAX_GROWTH) {
+              state.growth.shift();
+            }
+            state.growth.push(habit.id);
+          }
+          save();
+          render();
+        });
+
+        growthChipsEl.appendChild(btn);
+      });
+    }
+
+    function renderProfile() {
+      var p = computeProfile();
+
+      if (ratedCountEl) {
+        ratedCountEl.textContent = p.ratedCount + " / " + ACTIVITY_CONTENT.filipinoCards.length + " rated";
+      }
+      if (scenarioCountEl) {
+        scenarioCountEl.textContent = p.scenarioCount + " / " + ACTIVITY_CONTENT.filipinoScenarios.length + " answered";
+      }
+      if (growthCountEl) {
+        growthCountEl.textContent = p.growthPicked.length + " / " + MAX_GROWTH + " picked";
+      }
+
+      // Light up Bahay Kubo crest windows
+      ACTIVITY_CONTENT.filipinoPillars.forEach(function (pillar) {
+        var pane = root.querySelector('.roots-pillar-pane[data-root-pane="' + pillar.id + '"]');
+        if (pane) {
+          pane.classList.toggle("is-lit", p.scores[pillar.id] > 0);
+        }
+      });
+
+      if (crestEl) {
+        crestEl.classList.toggle("is-forged", p.isComplete);
+      }
+      if (crestStatusEl) {
+        crestStatusEl.textContent = p.isComplete
+          ? "★ ROOTS PROFILE UNLOCKED"
+          : p.stepsDone + " / 3 STEPS COMPLETE";
+      }
+
+      // Meter bar & legend
+      if (meterBarEl && meterLegendEl) {
+        meterBarEl.replaceChildren();
+        meterLegendEl.replaceChildren();
+
+        ACTIVITY_CONTENT.filipinoPillars.forEach(function (pillar) {
+          var score = p.scores[pillar.id];
+          var pct = p.totalScore ? Math.round((score / p.totalScore) * 100) : 0;
+
+          if (score > 0) {
+            var seg = document.createElement("span");
+            seg.className = "meter-bar__seg";
+            seg.style.width = pct + "%";
+            seg.style.backgroundColor = pillar.color;
+            meterBarEl.appendChild(seg);
+          }
+
+          var li = document.createElement("li");
+          var dot = document.createElement("span");
+          dot.className = "meter-dot";
+          dot.style.backgroundColor = pillar.color;
+          var label = document.createElement("span");
+          label.textContent = pillar.label + (p.totalScore ? ": " + pct + "%" : ": —");
+          li.appendChild(dot);
+          li.appendChild(label);
+          meterLegendEl.appendChild(li);
+        });
+      }
+
+      // Quest badge & Town Passport
+      if (badgeEl) {
+        if (p.isComplete) {
+          badgeEl.textContent = "★ Quest Complete (Roots Profile Unlocked)";
+        } else {
+          badgeEl.textContent = "Quest: " + p.stepsDone + " / 3 steps complete";
+        }
+        badgeEl.classList.toggle("is-complete", p.isComplete);
+      }
+      TownPassport.setComplete("filipino", p.isComplete);
+
+      // Character archetype & narrative output
+      if (p.totalScore === 0) {
+        if (archetypeTitleEl) archetypeTitleEl.textContent = "Exploring Your Roots…";
+        if (archetypeSubEl) archetypeSubEl.textContent = "Rate at least 3 values, answer all 3 scenarios, and pick 1 growth focus to unlock your full character portrait.";
+        if (analysisTextEl) analysisTextEl.textContent = "Start flipping value cards or answering the scenarios to watch your character portrait take shape.";
+        if (proverbBoxEl) proverbBoxEl.hidden = true;
+        if (copyBtn) copyBtn.hidden = true;
+        lastPlainProfile = "";
+      } else {
+        if (archetypeTitleEl) {
+          archetypeTitleEl.textContent = p.isComplete
+            ? p.archetype.title
+            : p.archetype.title + " (In Progress)";
+        }
+        if (archetypeSubEl) {
+          archetypeSubEl.textContent = p.archetype.subtitle;
+        }
+
+        var detailParts = [p.archetype.summary];
+        if (p.strongValues.length > 0) {
+          detailParts.push("Values you carry most strongly: " + p.strongValues.join(", ") + ".");
+        }
+        if (p.chosenTraits.length > 0) {
+          detailParts.push("In everyday situations, you leaned on " + p.chosenTraits.join(", ") + ".");
+        }
+        if (!p.isComplete) {
+          var missing = [];
+          if (p.ratedCount < 3) missing.push("rate " + (3 - p.ratedCount) + " more value" + (3 - p.ratedCount === 1 ? "" : "s"));
+          if (p.scenarioCount < ACTIVITY_CONTENT.filipinoScenarios.length) {
+            var leftSc = ACTIVITY_CONTENT.filipinoScenarios.length - p.scenarioCount;
+            missing.push("answer " + leftSc + " more scenario" + (leftSc === 1 ? "" : "s"));
+          }
+          if (p.growthPicked.length < 1) missing.push("pick 1 habit to outgrow");
+          detailParts.push("Next to complete your portrait: " + missing.join(", ") + ".");
+        }
+
+        if (analysisTextEl) {
+          analysisTextEl.textContent = detailParts.join(" ");
+        }
+
+        if (proverbBoxEl && proverbTlEl && proverbEnEl) {
+          proverbBoxEl.hidden = !p.isComplete;
+          proverbTlEl.textContent = p.archetype.proverbTl;
+          proverbEnEl.textContent = p.archetype.proverbEn;
+        }
+
+        if (copyBtn) {
+          copyBtn.hidden = !p.isComplete;
+        }
+
+        if (p.isComplete) {
+          var pledgeLines = p.growthPicked.map(function (h) {
+            return "- Outgrowing " + h.label + ": " + h.pledge;
+          });
+          lastPlainProfile =
+            "LEVEL UP YOUR SELF — Filipino Roots Character Profile\n" +
+            "Archetype: " + p.archetype.title + " (" + p.archetype.subtitle + ")\n" +
+            "Analysis: " + p.archetype.summary + "\n" +
+            (p.strongValues.length ? "Strongest Values: " + p.strongValues.join(", ") + "\n" : "") +
+            "Everyday Traits: " + p.chosenTraits.join(", ") + "\n" +
+            "Growth Pledge:\n" + pledgeLines.join("\n") + "\n" +
+            "Guiding Salawikain: " + p.archetype.proverbTl + " (" + p.archetype.proverbEn + ")";
+        } else {
+          lastPlainProfile = "";
+        }
+      }
+
+      // Growth pledge block (show as soon as user picks at least 1 habit)
+      if (pledgeBoxEl && pledgeListEl) {
+        pledgeListEl.replaceChildren();
+        if (p.growthPicked.length > 0) {
+          pledgeBoxEl.hidden = false;
+          p.growthPicked.forEach(function (h) {
+            var li = document.createElement("li");
+            var strong = document.createElement("strong");
+            strong.textContent = h.label + ": ";
+            li.appendChild(strong);
+            li.appendChild(document.createTextNode(h.pledge));
+            pledgeListEl.appendChild(li);
+          });
+        } else {
+          pledgeBoxEl.hidden = true;
+        }
+      }
+    }
+
+    function render() {
+      renderFlipCards();
+      renderScenarios();
+      renderGrowthChips();
+      renderProfile();
     }
 
     render();

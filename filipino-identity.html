@@ -76,62 +76,123 @@
         <div class="section__header">
           <h2 id="intro-heading">Introduction</h2>
         </div>
-        <div class="card">
-          <p>Welcome to Level 3: Embrace Your Roots! Your quest is to discover what makes you Filipino. Legally, being Filipino means having Filipino parents, being born in the Philippines, or becoming a citizen through naturalization under the 1987 Constitution. But shared history, values, and traditions are what shape real identity. Complete this level to understand yourself better as a Filipino.</p>
+        <div class="card lesson-card">
+          <p>Welcome to Level 3: Embrace Your Roots! Your quest is to discover what makes you Filipino. Legally, being Filipino means having Filipino parents, being born in the Philippines, or becoming a citizen through naturalization under the 1987 Constitution. But shared history, values, and traditions are what shape real identity.</p>
+          <p>Complete the Bahay Kubo character analysis below to explore which Filipino values shine strongest in your life, how you live them out in everyday moments, and which habits you want to grow beyond.</p>
+        </div>
+      
+        </div>
+        <div class="layout-block layout-block--concepts">
+        <div class="section__header">
+          <h2 id="concepts-heading">Key concepts</h2>
+        </div>
+        <div class="card lesson-card">
+          <ul class="lesson-list">
+            <li><strong>Strengths:</strong> hospitality, respect for elders (<em>mano po</em>, <em>opo</em>), close family ties, cheerfulness, <em>bayanihan</em>, and <em>bahala na</em>.</li>
+            <li><strong>Areas to improve:</strong> colonial mentality, <em>ma&ntilde;ana</em> habit, <em>ningas kugon</em>, crab mentality, and Filipino time.</li>
+            <li><strong>Cultural markers:</strong> proverbs (&ldquo;Kung may tiyaga, may nilaga&rdquo;), superstitions, legends (Legend of the Pineapple), and heroes like Jos&eacute; Rizal.</li>
+          </ul>
         </div>
       
         </div>
         <div class="layout-block layout-block--values">
         <div class="section__header section__header--quest">
           <div>
-            <h2 id="values-heading">Filipino values and cultural practices</h2>
-            <p>Practices and beliefs differ from person to person and region to region. Flip any card to reflect on how strongly it shows up in your life.</p>
+            <h2 id="values-heading">Bahay Kubo: Filipino Roots Character Analysis</h2>
+            <p>Rate your core values, respond to three everyday scenarios, and pick a habit to outgrow&mdash;your personal Filipino Roots Profile updates live.</p>
           </div>
-          <span class="quest-badge" data-quest-badge="filipino">Quest: Explore &amp; match</span>
+          <span class="quest-badge" data-quest-badge="filipino">Quest: Build your Roots Profile</span>
         </div>
-        <div class="card lesson-card">
-          <ul class="lesson-list">
-            <li><strong>Strengths:</strong> hospitality, respect for elders (<em>mano po</em>, <em>opo</em>), close family ties, cheerfulness, <em>bayanihan</em>, and <em>bahala na</em>.</li>
-            <li><strong>Areas to improve:</strong> colonial mentality, <em>ma&ntilde;ana</em> habit, <em>ningas kugon</em>, crab mentality, and Filipino time.</li>
-            <li><strong>Cultural markers:</strong> proverbs (&ldquo;Kung may tiyaga, may nilaga&rdquo;), superstitions, legends (Legend of the Pineapple), and heroes like Rizal.</li>
-          </ul>
-          <div class="activity-divider">
-            <div class="activity-panel__top">
-              <h3 class="activity-subheading">Inside the Bahay Kubo: Value Flip-Cards</h3>
-              <button type="button" class="button button--secondary button--sm" id="filipino-reset">Reset cards</button>
+        <div class="card activity-panel" id="filipino-activity" data-activity="filipino">
+          <div class="activity-panel__top">
+            <p class="storage-note">Explore how Filipino values shape your character. Choices stay private in this browser only.</p>
+            <button type="button" class="button button--secondary button--sm" id="filipino-reset">Reset analysis</button>
+          </div>
+
+          <div class="roots-layout">
+            <div class="roots-inputs">
+              <div class="roots-step">
+                <div class="roots-step__head">
+                  <h3 class="activity-subheading">1. Rate Your Core Filipino Values</h3>
+                  <span class="slot-counter" id="filipino-rated-count">0 / 6 rated</span>
+                </div>
+                <p class="form-hint">Tap any card to flip it and rate how strongly that value shows up in your life (rate at least 3).</p>
+                <div class="flip-grid" id="filipino-flip-grid" role="list"></div>
+              </div>
+
+              <div class="roots-step">
+                <div class="roots-step__head">
+                  <h3 class="activity-subheading">2. Everyday Roots Scenarios</h3>
+                  <span class="slot-counter" id="filipino-scenario-count">0 / 3 answered</span>
+                </div>
+                <p class="form-hint">Choose how you would naturally respond in each situation&mdash;there are no &ldquo;right&rdquo; answers.</p>
+                <div class="roots-scenarios" id="filipino-scenarios"></div>
+              </div>
+
+              <div class="roots-step">
+                <div class="roots-step__head">
+                  <h3 class="activity-subheading">3. Choose a Habit to Outgrow</h3>
+                  <span class="slot-counter" id="filipino-growth-count">0 / 2 picked</span>
+                </div>
+                <p class="form-hint">Self-awareness includes spotting cultural habits we want to leave behind. Pick 1&ndash;2 to turn into a growth pledge.</p>
+                <div class="trait-chips roots-growth-chips" id="filipino-growth-chips" role="group" aria-label="Filipino habits to outgrow"></div>
+              </div>
             </div>
-            <div class="flip-grid" id="filipino-flip-grid" role="list"></div>
+
+            <aside class="roots-profile-panel" id="filipino-profile-panel" aria-live="polite">
+              <div class="roots-crest" id="filipino-crest" aria-hidden="true">
+                <svg viewBox="0 0 120 110" class="roots-crest__svg" shape-rendering="crispEdges">
+                  <!-- Pixel Bahay Kubo & Sun Crest -->
+                  <rect x="56" y="6" width="8" height="8" fill="#F5C962"/>
+                  <rect x="44" y="10" width="6" height="4" fill="#E7C34C"/>
+                  <rect x="70" y="10" width="6" height="4" fill="#E7C34C"/>
+                  <!-- Nipa Roof -->
+                  <polygon points="60,18 16,54 104,54" fill="#C98A33"/>
+                  <rect x="22" y="50" width="76" height="6" fill="#9E6822"/>
+                  <rect x="42" y="34" width="36" height="4" fill="#DFAA54"/>
+                  <!-- House Body -->
+                  <rect x="28" y="56" width="64" height="34" fill="#4B3E5E"/>
+                  <rect x="24" y="56" width="4" height="34" fill="#2B2238"/>
+                  <rect x="92" y="56" width="4" height="34" fill="#2B2238"/>
+                  <!-- 3 Root Windows that light up -->
+                  <rect class="roots-pillar-pane" data-root-pane="community" x="34" y="62" width="14" height="18" fill="#241D30"/>
+                  <rect class="roots-pillar-pane" data-root-pane="heritage" x="53" y="62" width="14" height="18" fill="#241D30"/>
+                  <rect class="roots-pillar-pane" data-root-pane="resilience" x="72" y="62" width="14" height="18" fill="#241D30"/>
+                  <!-- Bamboo Stilts & Ground -->
+                  <rect x="32" y="90" width="6" height="14" fill="#8C5A2B"/>
+                  <rect x="57" y="90" width="6" height="14" fill="#8C5A2B"/>
+                  <rect x="82" y="90" width="6" height="14" fill="#8C5A2B"/>
+                  <rect x="14" y="102" width="92" height="6" fill="#316949"/>
+                </svg>
+                <span class="roots-crest__status" id="filipino-crest-status">0 / 3 STEPS COMPLETE</span>
+              </div>
+
+              <div class="roots-archetype" id="filipino-archetype">
+                <p class="motto-card__label">Your Filipino Roots Archetype</p>
+                <h4 class="roots-archetype__title" id="filipino-archetype-title">Exploring Your Roots&hellip;</h4>
+                <p class="roots-archetype__sub" id="filipino-archetype-sub">Rate at least 3 values, answer all 3 scenarios, and pick 1 growth focus to unlock your full character portrait.</p>
+              </div>
+
+              <div class="meter-card roots-meter" id="filipino-meter">
+                <h4 class="activity-subheading">Roots Character Balance</h4>
+                <div class="meter-bar" id="filipino-meter-bar" role="img" aria-label="Filipino roots balance meter"></div>
+                <ul class="meter-legend" id="filipino-meter-legend"></ul>
+              </div>
+
+              <div class="roots-analysis" id="filipino-analysis">
+                <p class="roots-analysis__text" id="filipino-analysis-text">Start flipping value cards or answering the scenarios to watch your character portrait take shape.</p>
+                <div class="roots-pledge" id="filipino-pledge" hidden>
+                  <p class="roots-pledge__label">Growth Pledge</p>
+                  <ul class="roots-pledge__list" id="filipino-pledge-list"></ul>
+                </div>
+                <blockquote class="roots-proverb" id="filipino-proverb" hidden>
+                  <p class="roots-proverb__tl" id="filipino-proverb-tl"></p>
+                  <p class="roots-proverb__en" id="filipino-proverb-en"></p>
+                </blockquote>
+                <button type="button" class="button button--secondary button--sm" id="filipino-copy-profile" hidden>Copy profile</button>
+              </div>
+            </aside>
           </div>
-        </div>
-      
-        </div>
-        <div class="layout-block layout-block--activity">
-        <div class="section__header">
-          <h2 id="activity-heading">Activity: Matchmaker</h2>
-          <p>Tap an example, then tap its category.</p>
-        </div>
-        <div class="card matchmaker" data-matchmaker>
-          <div class="matchmaker__grid">
-            <div class="matchmaker__col">
-              <p class="matchmaker__col-title">Examples</p>
-              <button type="button" class="match-btn" data-match-example="proverb">&ldquo;Kung may tiyaga, may nilaga&rdquo;</button>
-              <button type="button" class="match-btn" data-match-example="superstition">No singing while cooking</button>
-              <button type="button" class="match-btn" data-match-example="legend">Legend of the Pineapple</button>
-              <button type="button" class="match-btn" data-match-example="heroes">Rizal, Pacquiao, Lea Salonga</button>
-            </div>
-            <div class="matchmaker__col">
-              <p class="matchmaker__col-title">Categories</p>
-              <button type="button" class="match-btn" data-match-category="legend">Myth and Legend</button>
-              <button type="button" class="match-btn" data-match-category="proverb">Proverb (Salawikain)</button>
-              <button type="button" class="match-btn" data-match-category="heroes">Heroes and Icons</button>
-              <button type="button" class="match-btn" data-match-category="superstition">Superstition</button>
-            </div>
-          </div>
-          <div class="matchmaker__footer">
-            <p class="matchmaker__score" data-match-score>Matched: 0 / 4</p>
-            <button type="button" class="button button--secondary" data-match-reset>Reset</button>
-          </div>
-          <p class="feedback" data-match-feedback role="status" aria-live="polite"></p>
         </div>
       
         </div>
