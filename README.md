@@ -88,4 +88,4 @@ No installation, build step, or server is required:
 * **Guild 02 – Visual Design & Pixel Art:** Brian Celeste
 * **Guild 03 – Documentation & Presentation:** Kristine Mae Cuadro, Paul Gabriel Adan, Mcroy Alvaro, Hanz Andrei Bellista
 * **Class Contributors:** BSCS – 1B (full list in `credits.html`)
-* **Instructor:** Ma'am Luziviminda Hosana — *Understanding the Self (GE 1)*
+* **Instructor:** Ma'am Luzviminda Hosana — *Understanding the Self (GE 1)*
