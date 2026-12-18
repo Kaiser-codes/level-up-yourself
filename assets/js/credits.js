@@ -10,7 +10,7 @@
   if (!explorerEl) return;
 
   /* ------------------------------------------------------------------------
-     CONTRIBUTOR ROSTER (All 28 contributors preserved from credits.html)
+     CONTRIBUTOR ROSTER (All 36 contributors: 11 Guild + 25 Class Contributors)
      ------------------------------------------------------------------------ */
   var BOXES = [
     { id: "dev", num: "Box 1", name: "Core Development Guild", short: "Core Dev", wallpaper: "indigo", typeClass: "poke-type--dev", typeLabel: "CORE DEV" },
@@ -162,7 +162,7 @@
     }
   ];
 
-  /* Box 5: Class Contributors (27 BSCS - 1B classmates) */
+  /* Box 5: Class Contributors (25 BSCS - 1B classmates) */
   var CLASSMATES = [
     { name: "Wentworth Jay Basagre", style: "spiky", acc: "glasses", item: "trophy" },
     { name: "Angel Borromeo", style: "long", acc: "ribbon", item: "halo" },
@@ -183,11 +183,11 @@
     { name: "Lowie Jay Soliman", style: "cap", acc: "glasses", item: "hourglass" },
     { name: "James Jairus Babila", style: "spiky", acc: "scarf", item: "mic", specialty: "Presentation & Support" },
     { name: "Rex Bolina", style: "cap", acc: "none", item: "axe" },
-    { name: "Ian Mavic Cedo", style: "fluffy", acc: "glasses", item: "key" },
+    // { name: "Ian Mavic Cedo", style: "fluffy", acc: "glasses", item: "key" },
     { name: "Marc James Daza", style: "spiky", acc: "headphones", item: "flag" },
     { name: "John Ron Dimaunahan", style: "beanie", acc: "none", item: "binoculars" },
     { name: "Louie Elisan", style: "cap", acc: "headphones", item: "skateboard" },
-    { name: "Zofia Mae Raquel Flores", style: "long", acc: "ribbon", item: "butterfly" },
+    // { name: "Zofia Mae Raquel Flores", style: "long", acc: "ribbon", item: "butterfly" },
     { name: "Erick Ankie Napagal", style: "fluffy", acc: "none", item: "dice" },
     { name: "Michaella Rabina", style: "buns", acc: "ribbon", item: "lollipop" },
     { name: "Cyril Segarra", style: "bob", acc: "glasses", item: "lightning" }
