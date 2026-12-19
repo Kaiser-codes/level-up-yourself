@@ -227,6 +227,377 @@
     }
   }
 
+  /* Night-time ambient music controller
+     Plays assets/media/night-theme.wav in a gapless loop at lowered volume
+     whenever the sky is in NIGHT phase (or on night-themed inner pages).
+     Uses Web Audio API for a sample-accurate seamless loop,
+     and falls back gracefully to HTML5 <audio> when opened via file://.
+     ---------------------------------------------------------------------- */
+  var nightAmbience = (function () {
+    var SRC = "assets/media/night-theme.wav";
+    var TARGET_VOLUME = 0.22;
+    var FADE_IN_SEC = 0.8;
+    var FADE_OUT_SEC = 0.55;
+
+    var active = false;
+    var usingFallback = false;
+    var unlockBound = false;
+
+    // Web Audio state
+    var audioCtx = null;
+    var gainNode = null;
+    var sourceNode = null;
+    var decodedBuffer = null;
+    var loopStart = 0;
+    var loopEnd = 0;
+    var loadingBuffer = false;
+    var stopTimer = null;
+
+    // HTML5 <audio> fallback state
+    var fallbackAudio = null;
+    var fallbackFadeRaf = null;
+    var fallbackLoopGuardBound = false;
+
+    function trimBufferBounds(buffer) {
+      var sr = buffer.sampleRate;
+      var len = buffer.length;
+      var ch0 = buffer.getChannelData(0);
+      var ch1 = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : ch0;
+      var threshold = 0.004;
+      var startIdx = 0;
+      var endIdx = len - 1;
+
+      while (startIdx < len && Math.abs(ch0[startIdx]) < threshold && Math.abs(ch1[startIdx]) < threshold) {
+        startIdx++;
+      }
+      while (endIdx > startIdx && Math.abs(ch0[endIdx]) < threshold && Math.abs(ch1[endIdx]) < threshold) {
+        endIdx--;
+      }
+
+      if (endIdx - startIdx < sr * 0.5) {
+        return { start: 0, end: buffer.duration };
+      }
+      return { start: startIdx / sr, end: endIdx / sr };
+    }
+
+    function ensureAudioCtx() {
+      if (audioCtx) return audioCtx;
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      try {
+        audioCtx = new Ctx();
+        gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+        gainNode.connect(audioCtx.destination);
+      } catch (error) {
+        audioCtx = null;
+      }
+      return audioCtx;
+    }
+
+    function startWebAudioLoop() {
+      if (!active || !audioCtx || !decodedBuffer || !gainNode) return;
+      if (stopTimer) {
+        window.clearTimeout(stopTimer);
+        stopTimer = null;
+      }
+
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {
+          bindUnlock();
+        });
+      }
+
+      if (!sourceNode) {
+        try {
+          sourceNode = audioCtx.createBufferSource();
+          sourceNode.buffer = decodedBuffer;
+          sourceNode.loop = true;
+          sourceNode.loopStart = loopStart;
+          sourceNode.loopEnd = loopEnd;
+          sourceNode.connect(gainNode);
+          sourceNode.start(0, loopStart);
+        } catch (error) {
+          sourceNode = null;
+          switchToFallback();
+          return;
+        }
+      }
+
+      var now = audioCtx.currentTime;
+      gainNode.gain.cancelScheduledValues(now);
+      gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+      gainNode.gain.linearRampToValueAtTime(TARGET_VOLUME, now + FADE_IN_SEC);
+    }
+
+    function stopWebAudioLoop() {
+      if (!audioCtx || !gainNode || !sourceNode) return;
+      if (stopTimer) {
+        window.clearTimeout(stopTimer);
+        stopTimer = null;
+      }
+      var now = audioCtx.currentTime;
+      gainNode.gain.cancelScheduledValues(now);
+      gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+      gainNode.gain.linearRampToValueAtTime(0, now + FADE_OUT_SEC);
+
+      var oldSource = sourceNode;
+      stopTimer = window.setTimeout(function () {
+        if (active) return;
+        try {
+          oldSource.stop();
+          oldSource.disconnect();
+        } catch (error) {
+          /* ignore */
+        }
+        if (sourceNode === oldSource) sourceNode = null;
+        stopTimer = null;
+      }, Math.round(FADE_OUT_SEC * 1000) + 60);
+    }
+
+    function ensureFallbackAudio() {
+      if (fallbackAudio) return fallbackAudio;
+      try {
+        fallbackAudio = new Audio(SRC);
+        fallbackAudio.loop = true;
+        fallbackAudio.preload = "auto";
+        fallbackAudio.volume = 0;
+      } catch (error) {
+        fallbackAudio = null;
+      }
+      return fallbackAudio;
+    }
+
+    function fadeFallback(targetVol, durationMs, pauseOnEnd) {
+      if (!fallbackAudio) return;
+      if (fallbackFadeRaf) {
+        window.cancelAnimationFrame(fallbackFadeRaf);
+        fallbackFadeRaf = null;
+      }
+      var startVol = fallbackAudio.volume;
+      var startTs = null;
+
+      function step(ts) {
+        if (!fallbackAudio) return;
+        if (startTs === null) startTs = ts;
+        var p = Math.min(1, (ts - startTs) / durationMs);
+        fallbackAudio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * p));
+        if (p < 1) {
+          fallbackFadeRaf = window.requestAnimationFrame(step);
+        } else {
+          fallbackFadeRaf = null;
+          if (pauseOnEnd && !active) {
+            try {
+              fallbackAudio.pause();
+            } catch (error) {
+              /* ignore */
+            }
+          }
+        }
+      }
+
+      fallbackFadeRaf = window.requestAnimationFrame(step);
+    }
+
+    function startFallbackLoop() {
+      if (!active) return;
+      var audio = ensureFallbackAudio();
+      if (!audio) return;
+      try {
+        var playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise
+            .then(function () {
+              if (active) fadeFallback(TARGET_VOLUME, FADE_IN_SEC * 1000, false);
+            })
+            .catch(function () {
+              bindUnlock();
+            });
+        } else {
+          fadeFallback(TARGET_VOLUME, FADE_IN_SEC * 1000, false);
+        }
+      } catch (error) {
+        bindUnlock();
+      }
+    }
+
+    function stopFallbackLoop() {
+      if (!fallbackAudio) return;
+      fadeFallback(0, FADE_OUT_SEC * 1000, true);
+    }
+
+    function switchToFallback() {
+      usingFallback = true;
+      if (active) startFallbackLoop();
+    }
+
+    function loadAndStart() {
+      if (usingFallback) {
+        startFallbackLoop();
+        return;
+      }
+      var ctx = ensureAudioCtx();
+      if (!ctx || typeof window.fetch !== "function") {
+        switchToFallback();
+        return;
+      }
+      if (decodedBuffer) {
+        startWebAudioLoop();
+        return;
+      }
+      if (loadingBuffer) return;
+      loadingBuffer = true;
+
+      window
+        .fetch(SRC)
+        .then(function (res) {
+          if (!res.ok) throw new Error("Audio load failed");
+          return res.arrayBuffer();
+        })
+        .then(function (arrayBuf) {
+          return ctx.decodeAudioData(arrayBuf);
+        })
+        .then(function (buffer) {
+          loadingBuffer = false;
+          decodedBuffer = buffer;
+          var bounds = trimBufferBounds(buffer);
+          loopStart = bounds.start;
+          loopEnd = bounds.end;
+          if (active) startWebAudioLoop();
+        })
+        .catch(function () {
+          loadingBuffer = false;
+          switchToFallback();
+        });
+    }
+
+    function onUserUnlock() {
+      if (!active) return;
+      if (!usingFallback && audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().then(function () {
+          if (active) loadAndStart();
+        }).catch(function () {
+          /* ignore */
+        });
+      } else {
+        loadAndStart();
+      }
+    }
+
+    function bindUnlock() {
+      if (unlockBound) return;
+      unlockBound = true;
+      var events = ["pointerdown", "click", "keydown", "touchstart"];
+      function handle() {
+        events.forEach(function (ev) {
+          window.removeEventListener(ev, handle, true);
+        });
+        unlockBound = false;
+        onUserUnlock();
+      }
+      events.forEach(function (ev) {
+        window.addEventListener(ev, handle, { capture: true, passive: true });
+      });
+    }
+
+    return {
+      setActive: function (shouldPlay) {
+        var next = Boolean(shouldPlay);
+        if (next === active) return;
+        active = next;
+        if (active) {
+          bindUnlock();
+          loadAndStart();
+        } else if (usingFallback) {
+          stopFallbackLoop();
+        } else {
+          stopWebAudioLoop();
+        }
+      },
+    };
+  })();
+
+  /* Fast-forward tree easter egg music controller
+     Plays assets/media/easter-egg-time.mp3 whenever the left-islet tree
+     fast-forward mode is active, and stops cleanly when turned off.
+     ---------------------------------------------------------------------- */
+  var fastForwardMusic = (function () {
+    var SRC = "assets/media/easter-egg-time.mp3";
+    var VOLUME = 0.55;
+    var active = false;
+    var audio = null;
+
+    function createAudio() {
+      try {
+        var el = new Audio(SRC);
+        el.loop = true;
+        el.preload = "auto";
+        el.volume = VOLUME;
+        el.addEventListener("canplay", function () {
+          if (active && el.paused) {
+            try {
+              var retry = el.play();
+              if (retry && typeof retry.catch === "function") {
+                retry.catch(function () {});
+              }
+            } catch (error) {
+              /* ignore */
+            }
+          }
+        });
+        return el;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    // Preload immediately on homepage so clicking the tree plays without delay
+    if (document.getElementById("island-canvas") || document.readyState === "loading") {
+      audio = createAudio();
+    }
+
+    function ensureAudio() {
+      if (!audio) audio = createAudio();
+      return audio;
+    }
+
+    return {
+      setActive: function (shouldPlay) {
+        var next = Boolean(shouldPlay);
+        if (next === active) return;
+        active = next;
+        if (active) {
+          var el = ensureAudio();
+          if (!el) return;
+          try {
+            if (el.readyState >= 1 && el.currentTime > 0) {
+              el.currentTime = 0;
+            }
+          } catch (error) {
+            /* ignore seek errors before metadata is loaded */
+          }
+          try {
+            var p = el.play();
+            if (p && typeof p.catch === "function") {
+              p.catch(function () {});
+            }
+          } catch (error) {
+            /* ignore playback errors */
+          }
+        } else if (audio) {
+          try {
+            audio.pause();
+            if (audio.readyState >= 1) {
+              audio.currentTime = 0;
+            }
+          } catch (error) {
+            /* ignore */
+          }
+        }
+      },
+    };
+  })();
+
   var sharedHoveredBuilding = null;
 
   function drawHouse(ctx, cfg, sky) {
@@ -1596,9 +1967,34 @@
   const tooltipTitle = document.getElementById('tooltip-title');
   const tooltipDesc = document.getElementById('tooltip-desc');
 
+  let houseHoverAudio = null;
+  try {
+    houseHoverAudio = new Audio('assets/media/house-hover.mp3');
+    houseHoverAudio.preload = 'auto';
+    houseHoverAudio.volume = 0.7;
+  } catch (error) {
+    houseHoverAudio = null;
+  }
+
+  function playHouseHoverSound() {
+    if (!houseHoverAudio) return;
+    try {
+      houseHoverAudio.pause();
+      houseHoverAudio.currentTime = 0;
+      const playPromise = houseHoverAudio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    } catch (error) {
+      /* ignore autoplay or audio errors */
+    }
+  }
+
   function setBuildingActive(spot, active) {
     const id = spot.getAttribute('data-building');
+    const isNewHover = active && sharedHoveredBuilding !== id;
     sharedHoveredBuilding = active ? id : null;
+    if (isNewHover) playHouseHoverSound();
     drawScene();
     Object.keys(sprites).forEach((key) => {
       sprites[key].classList.toggle('is-popped', key === sharedHoveredBuilding);
@@ -2347,8 +2743,9 @@
       iCtx.restore();
     }
 
-    // Sync footer town window/lantern glow with the sky cycle
+    // Sync footer town window/lantern glow & night ambient music with the sky cycle
     document.body.classList.toggle('is-lit', sky.glow > 0.25);
+    nightAmbience.setActive(!fastForward && sky.phase === 'NIGHT');
 
     // Update clock readout & presets
     const hh = String(Math.floor(timeMinutes / 60) % 24).padStart(2, '0');
@@ -2381,9 +2778,16 @@
   requestAnimationFrame(loop);
 
   // Clock Controls
+  function setFastForward(on) {
+    fastForward = Boolean(on);
+    fastForwardMusic.setActive(fastForward);
+    if (fastForward) {
+      nightAmbience.setActive(false);
+    }
+  }
   function glideToLive() {
     const from = totalMinutes;
-    fastForward = false;
+    setFastForward(false);
     setLive(true);
     tweenState = null;
     if (!reducedMotion) { // shortest way round the clock
@@ -2442,7 +2846,7 @@
     if (t && t.closest && t.closest('a, button, input, select, header, .hero-card, .clock-card')) return false;
     const p = toIsland(e);
     if (!p) return false;
-    return Math.abs(p.x - 39) <= 6 && p.y >= satTreeBaseY - 13 && p.y <= satTreeBaseY + 2;
+    return Math.abs(p.x - 39) <= 9 && p.y >= satTreeBaseY - 15 && p.y <= satTreeBaseY + 4;
   }
   function hit(e) {
     const t = e.target;
@@ -2456,7 +2860,7 @@
   window.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || !hit(e)) return;
     e.preventDefault();
-    fastForward = false;
+    setFastForward(false);
     tweenState = null;
     const halves = posMod(getTimeOfDay() - 360, 1440) / 720; // 0-1 day, 1-2 night
     const whole = Math.floor(halves);
@@ -2464,20 +2868,18 @@
     root.classList.add('sky-drag');
     setLive(false);
   });
-  if (islandCanvas.parentElement) {
-    islandCanvas.parentElement.addEventListener('click', (e) => {
-      if (!hitTree(e)) return;
-      tweenState = null;
-      if (reducedMotion) {
-        offset = posMod(offset + 180, 1440);
-        setLive(false);
-        drawScene();
-        return;
-      }
-      fastForward = !fastForward;
-      if (fastForward) setLive(false);
-    });
-  }
+  document.addEventListener('click', (e) => {
+    if (!hitTree(e)) return;
+    tweenState = null;
+    if (reducedMotion) {
+      offset = posMod(offset + 180, 1440);
+      setLive(false);
+      drawScene();
+      return;
+    }
+    setFastForward(!fastForward);
+    if (fastForward) setLive(false);
+  });
   window.addEventListener('pointermove', (e) => {
     if (!drag) { root.classList.toggle('sky-grab', hit(e)); return; }
     if (e.pointerId !== drag.id) return;
@@ -2497,7 +2899,7 @@
   }, { passive: false });
 
   document.getElementById('time-slider').addEventListener('input', (e) => {
-    fastForward = false;
+    setFastForward(false);
     tweenState = null;
     setLive(false);
     const targetMin = Number(e.target.value);
@@ -2508,7 +2910,7 @@
 
   document.querySelectorAll('.time-preset').forEach((btn) => {
     btn.addEventListener('click', () => {
-      fastForward = false;
+      setFastForward(false);
       var targetMin = Number(btn.getAttribute('data-time'));
       var delta = targetMin - getTimeOfDay();
       setLive(false);
@@ -2549,6 +2951,10 @@
     else if (cls.contains('page--filipino')) themeKey = 'noon';
     else if (cls.contains('page--meaning')) themeKey = 'dusk';
     else if (cls.contains('page--personal') || cls.contains('page--credits')) themeKey = 'night';
+
+    if (themeKey === 'night') {
+      nightAmbience.setActive(true);
+    }
 
     var THEME_CFG = {
       pastel: { bands: SKY_PALETTES.pastel, cloud: CLOUD_PALETTES.pastel, stars: 0.45, moon: false, sun: false, shoot: true,  flare: false, bankAlpha: 0.42, dayLife: 0.72, nightLife: 0.38 },
@@ -2931,12 +3337,15 @@
 
   /* 5. Page transition
      60fps Canvas 2D diagonal pixel-dither tile wipe (gold leading/trailing
-     scatter edge + deep indigo fill) with centered "Now entering" typography.
+     scatter edge + deep indigo fill) with centered "Now entering" typography
+     and page-switch audio playback.
      ---------------------------------------------------------------------- */
   function initPageTransition() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var reducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     var TRANSITION_KEY = "levelUpYourSelf.pixelTransition";
+    var TRANSITION_AUDIO_SRC = "assets/media/page-switch.mp3";
     var PAGE_TITLES = {
       "material-self.html": "The Observatory",
       "spiritual-self.html": "The Chapel",
@@ -2947,27 +3356,87 @@
       "index.html": "The Floating Town",
     };
 
-    var overlay = document.createElement("div");
-    overlay.className = "page-transition";
-    overlay.setAttribute("aria-hidden", "true");
+    var transitionAudio = null;
+    try {
+      transitionAudio = new Audio(TRANSITION_AUDIO_SRC);
+      transitionAudio.preload = "auto";
+      transitionAudio.volume = 0.75;
+    } catch (error) {
+      transitionAudio = null;
+    }
 
-    var canvas = document.createElement("canvas");
-    canvas.className = "page-transition__canvas";
-    var ctx = canvas.getContext("2d");
+    function playTransitionAudio(onFinish) {
+      var settled = false;
+      var fallbackTimer = null;
 
-    var banner = document.createElement("div");
-    banner.className = "page-transition__banner";
-    var label = document.createElement("span");
-    label.className = "page-transition__label";
-    label.textContent = "NOW ENTERING";
-    var title = document.createElement("span");
-    title.className = "page-transition__title";
-    banner.appendChild(label);
-    banner.appendChild(title);
+      function done() {
+        if (settled) return;
+        settled = true;
+        if (fallbackTimer) {
+          window.clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+        if (transitionAudio) {
+          transitionAudio.removeEventListener("ended", done);
+          transitionAudio.removeEventListener("error", done);
+        }
+        if (onFinish) onFinish();
+      }
 
-    overlay.appendChild(canvas);
-    overlay.appendChild(banner);
-    document.body.appendChild(overlay);
+      if (!transitionAudio) {
+        done();
+        return;
+      }
+
+      try {
+        transitionAudio.pause();
+        transitionAudio.currentTime = 0;
+      } catch (error) {
+        /* ignore reset errors */
+      }
+
+      transitionAudio.addEventListener("ended", done, { once: true });
+      transitionAudio.addEventListener("error", done, { once: true });
+      fallbackTimer = window.setTimeout(done, 2400);
+
+      try {
+        var playPromise = transitionAudio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(done);
+        }
+      } catch (error) {
+        done();
+      }
+    }
+
+    var overlay = null;
+    var canvas = null;
+    var ctx = null;
+    var title = null;
+
+    if (!reducedMotion) {
+      overlay = document.createElement("div");
+      overlay.className = "page-transition";
+      overlay.setAttribute("aria-hidden", "true");
+
+      canvas = document.createElement("canvas");
+      canvas.className = "page-transition__canvas";
+      ctx = canvas.getContext("2d");
+
+      var banner = document.createElement("div");
+      banner.className = "page-transition__banner";
+      var label = document.createElement("span");
+      label.className = "page-transition__label";
+      label.textContent = "NOW ENTERING";
+      title = document.createElement("span");
+      title.className = "page-transition__title";
+      banner.appendChild(label);
+      banner.appendChild(title);
+
+      overlay.appendChild(canvas);
+      overlay.appendChild(banner);
+      document.body.appendChild(overlay);
+    }
 
     var TILE = 26;
     var GOLD = "#F5E171";
@@ -3067,27 +3536,29 @@
     }
 
     // Arrival dissolve on destination page
-    try {
-      if (sessionStorage.getItem(TRANSITION_KEY) === "1") {
-        sessionStorage.removeItem(TRANSITION_KEY);
-        if (ctx) {
-          canvas.width = window.innerWidth;
-          canvas.height = window.innerHeight;
-          ctx.fillStyle = DARK;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
-        overlay.classList.add("is-visible");
+    if (!reducedMotion && overlay) {
+      try {
+        if (sessionStorage.getItem(TRANSITION_KEY) === "1") {
+          sessionStorage.removeItem(TRANSITION_KEY);
+          if (ctx) {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            ctx.fillStyle = DARK;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          overlay.classList.add("is-visible");
 
-        window.requestAnimationFrame(function () {
           window.requestAnimationFrame(function () {
-            runWipe("out", 460, null, function () {
-              overlay.classList.remove("is-visible", "is-showing-title");
+            window.requestAnimationFrame(function () {
+              runWipe("out", 460, null, function () {
+                overlay.classList.remove("is-visible", "is-showing-title");
+              });
             });
           });
-        });
+        }
+      } catch (error) {
+        /* sessionStorage unavailable */
       }
-    } catch (error) {
-      /* sessionStorage unavailable */
     }
 
     var navigating = false;
@@ -3113,6 +3584,15 @@
 
       event.preventDefault();
       navigating = true;
+      nightAmbience.setActive(false);
+      fastForwardMusic.setActive(false);
+
+      if (reducedMotion || !overlay) {
+        playTransitionAudio(function () {
+          window.location.href = link.href;
+        });
+        return;
+      }
 
       var file = href.split("#")[0].split("/").pop();
       title.textContent =
@@ -3126,6 +3606,21 @@
         /* ignore */
       }
 
+      var wipeDone = false;
+      var audioDone = false;
+      var didNavigate = false;
+
+      function tryNavigate() {
+        if (didNavigate || !wipeDone || !audioDone) return;
+        didNavigate = true;
+        window.location.href = link.href;
+      }
+
+      playTransitionAudio(function () {
+        audioDone = true;
+        tryNavigate();
+      });
+
       overlay.classList.add("is-visible", "is-blocking");
       runWipe(
         "in",
@@ -3135,7 +3630,8 @@
         },
         function () {
           window.setTimeout(function () {
-            window.location.href = link.href;
+            wipeDone = true;
+            tryNavigate();
           }, 260);
         }
       );
@@ -3143,9 +3639,17 @@
 
     window.addEventListener("pageshow", function (event) {
       navigating = false;
-      if (event && event.persisted) {
+      if (transitionAudio) {
+        try {
+          transitionAudio.pause();
+          transitionAudio.currentTime = 0;
+        } catch (error) {
+          /* ignore */
+        }
+      }
+      if (event && event.persisted && overlay) {
         overlay.classList.remove("is-visible", "is-blocking", "is-showing-title");
-        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     });
   }
@@ -3721,6 +4225,170 @@
     document.addEventListener("DOMContentLoaded", initStartupOverlay, { once: true });
   }
 
+  /* Global UI Hover & Select SFX
+     Plays assets/media/ui-hover.wav on all hoverable interactive elements
+     (while preserving assets/media/house-hover.mp3 on the island houses),
+     and plays assets/media/ui-select.wav on clicking any clickable element
+     (including the island houses).
+     ---------------------------------------------------------------------- */
+  function initUiSfx() {
+    var HOVER_SRC = "assets/media/ui-hover.wav";
+    var SELECT_SRC = "assets/media/ui-select.wav";
+    var HOVER_VOLUME = 0.45;
+    var SELECT_VOLUME = 0.65;
+
+    var INTERACTIVE_SELECTOR = [
+      "a[href]",
+      "button",
+      "summary",
+      "select",
+      "input[type='button']",
+      "input[type='submit']",
+      "input[type='reset']",
+      "input[type='checkbox']",
+      "input[type='radio']",
+      "input[type='range']",
+      "label[for]",
+      "[role='button']",
+      "[role='link']",
+      "[role='tab']",
+      "[role='menuitem']",
+      "[role='option']",
+      "[role='switch']",
+      "[role='checkbox']",
+      "[role='radio']",
+      "[tabindex]:not([tabindex='-1'])",
+      ".choice-list__option",
+      ".section-card",
+      ".dev-card",
+      ".prompt-grid .card",
+      ".mode-choice-card",
+      ".item-tile",
+      ".cat-chip",
+      ".trait-chip",
+      ".dialogue-choice",
+      ".pokedex-cell",
+      ".pcenter-slot",
+      ".pcenter-party-btn",
+      ".pcenter-arrow",
+      ".pokedex-cat-btn",
+      ".poke-icon-btn",
+      ".portal-meadow__trigger",
+      ".portal-enter-banner",
+      "[data-easter-tree]"
+    ].join(", ");
+
+    // House elements keep their dedicated house-hover.mp3 on hover,
+    // while still playing ui-select.wav on click.
+    var HOUSE_HOVER_SELECTOR = ".island-hotspot, [data-building-pill]";
+
+    function createPool(src, volume, size) {
+      var pool = [];
+      var idx = 0;
+      for (var i = 0; i < size; i++) {
+        try {
+          var el = new Audio(src);
+          el.preload = "auto";
+          el.volume = volume;
+          pool.push(el);
+        } catch (error) {
+          /* ignore audio creation errors */
+        }
+      }
+      return function play() {
+        if (!pool.length) return;
+        var audio = pool[idx];
+        idx = (idx + 1) % pool.length;
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+          var p = audio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(function () {});
+          }
+        } catch (error) {
+          /* ignore autoplay or audio errors */
+        }
+      };
+    }
+
+    var playHoverRaw = createPool(HOVER_SRC, HOVER_VOLUME, 4);
+    var playSelectRaw = createPool(SELECT_SRC, SELECT_VOLUME, 3);
+
+    var lastHoverTime = 0;
+    var lastSelectTime = 0;
+    var lastHoveredEl = null;
+
+    function playHover() {
+      var now = Date.now();
+      if (now - lastHoverTime < 40) return;
+      lastHoverTime = now;
+      playHoverRaw();
+    }
+
+    function playSelect() {
+      var now = Date.now();
+      if (now - lastSelectTime < 80) return;
+      lastSelectTime = now;
+      playSelectRaw();
+    }
+
+    function isDisabled(el) {
+      if (!el) return true;
+      if (el.disabled) return true;
+      if (el.getAttribute("aria-disabled") === "true") return true;
+      if (el.hidden) return true;
+      return false;
+    }
+
+    function findInteractive(target) {
+      if (!target || typeof target.closest !== "function") return null;
+      var el = target.closest(INTERACTIVE_SELECTOR);
+      if (!el || isDisabled(el)) return null;
+      return el;
+    }
+
+    document.addEventListener(
+      "pointerover",
+      function (event) {
+        if (event.pointerType === "touch") return;
+        var el = findInteractive(event.target);
+        if (!el) {
+          lastHoveredEl = null;
+          return;
+        }
+        if (el === lastHoveredEl) return;
+        lastHoveredEl = el;
+        // Keep dedicated house-hover.mp3 on island houses & building pills
+        if (el.matches && el.matches(HOUSE_HOVER_SELECTOR)) return;
+        playHover();
+      },
+      true
+    );
+
+    document.addEventListener(
+      "pointerout",
+      function (event) {
+        if (!lastHoveredEl) return;
+        var related = event.relatedTarget;
+        if (related && lastHoveredEl.contains && lastHoveredEl.contains(related)) return;
+        lastHoveredEl = null;
+      },
+      true
+    );
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (event.button && event.button !== 0) return;
+        var el = findInteractive(event.target);
+        if (!el) return;
+        playSelect();
+      },
+      true
+    );
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initMobileNav();
     initChoiceForms();
@@ -3732,5 +4400,6 @@
     initHouseScenes();
     initPageTransition();
     initTreeEasterEgg();
+    initUiSfx();
   });
 })();
