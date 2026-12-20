@@ -89,3 +89,14 @@ No installation, build step, or server is required:
 * **Guild 03 – Documentation & Presentation:** Kristine Mae Cuadro, Paul Gabriel Adan, Mcroy Alvaro, Hanz Andrei Bellista
 * **Class Contributors:** BSCS – 1B (full list in `credits.html`)
 * **Instructor:** Ma'am Luzviminda Hosana — *Understanding the Self (GE 1)*
+
+---
+
+## Music & Audio Credits
+
+Full credit goes to the original creators of the background music used across the day/night cycle and pages:
+
+* https://youtu.be/8Rw_D4IRu6g?si=SjSKWmRUoUO4OlST
+* https://youtu.be/hP94uULbhUs?si=0RYP4tOyeV-3AvpP
+* https://youtu.be/rj7sCptHdcQ?si=E0fXoQSF9qi1PpCv
+* https://youtu.be/POMNynMVTk0?si=x9qx1WmE2E23-m4j

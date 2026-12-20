@@ -227,15 +227,14 @@
     }
   }
 
-  /* Night-time ambient music controller
-     Plays assets/media/night-theme.wav in a gapless loop at lowered volume
-     whenever the sky is in NIGHT phase (or on night-themed inner pages).
+  /* Gapless ambient music loop factory (used for Night & Dusk BGM)
+     Plays an audio file in a gapless loop at lowered volume.
      Uses Web Audio API for a sample-accurate seamless loop,
      and falls back gracefully to HTML5 <audio> when opened via file://.
      ---------------------------------------------------------------------- */
-  var nightAmbience = (function () {
-    var SRC = "assets/media/night-theme.wav";
-    var TARGET_VOLUME = 0.22;
+  function createAmbientLoop(src, targetVolume) {
+    var SRC = src;
+    var TARGET_VOLUME = targetVolume;
     var FADE_IN_SEC = 0.8;
     var FADE_OUT_SEC = 0.55;
 
@@ -515,7 +514,12 @@
         }
       },
     };
-  })();
+  }
+
+  var nightAmbience = createAmbientLoop("assets/media/night-theme.wav", 0.08);
+  var dawnAmbience = createAmbientLoop("assets/media/dawn-theme.mp3", 0.14);
+  var noonAmbience = createAmbientLoop("assets/media/noon-theme.mp3", 0.14);
+  var duskAmbience = createAmbientLoop("assets/media/dusk-theme.mp3", 0.14);
 
   /* Fast-forward tree easter egg music controller
      Plays assets/media/easter-egg-time.mp3 whenever the left-islet tree
@@ -523,7 +527,7 @@
      ---------------------------------------------------------------------- */
   var fastForwardMusic = (function () {
     var SRC = "assets/media/easter-egg-time.mp3";
-    var VOLUME = 0.55;
+    var VOLUME = 0.18;
     var active = false;
     var audio = null;
 
@@ -2743,9 +2747,12 @@
       iCtx.restore();
     }
 
-    // Sync footer town window/lantern glow & night ambient music with the sky cycle
+    // Sync footer town window/lantern glow & ambient music with the sky cycle
     document.body.classList.toggle('is-lit', sky.glow > 0.25);
     nightAmbience.setActive(!fastForward && sky.phase === 'NIGHT');
+    dawnAmbience.setActive(!fastForward && (sky.phase === 'DAWN' || sky.phase === 'MORNING'));
+    noonAmbience.setActive(!fastForward && (sky.phase === 'NOON' || sky.phase === 'AFTERNOON'));
+    duskAmbience.setActive(!fastForward && (sky.phase === 'GOLDEN HOUR' || sky.phase === 'TWILIGHT'));
 
     // Update clock readout & presets
     const hh = String(Math.floor(timeMinutes / 60) % 24).padStart(2, '0');
@@ -2783,6 +2790,9 @@
     fastForwardMusic.setActive(fastForward);
     if (fastForward) {
       nightAmbience.setActive(false);
+      dawnAmbience.setActive(false);
+      noonAmbience.setActive(false);
+      duskAmbience.setActive(false);
     }
   }
   function glideToLive() {
@@ -2857,6 +2867,139 @@
     const reach = Math.max(10, 24 / p.scale);
     return bodies.some((b) => b.a > 0.2 && Math.hypot(p.x - b.x, p.y - b.y) <= reach);
   }
+  // Velocity-reactive celestial "whoooz" SFX when dragging the sun/moon
+  const celestialWhoosh = (() => {
+    let ctx = null;
+    let noiseBuffer = null;
+    let noiseSrc = null;
+    let filter = null;
+    let noiseGain = null;
+    let osc = null;
+    let oscGain = null;
+    let active = false;
+    let decayTimer = null;
+
+    function ensureContext() {
+      if (ctx) return ctx;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      try {
+        ctx = new Ctx();
+        const len = Math.floor(ctx.sampleRate * 2);
+        noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        // Soft pink-ish filtered noise for a smooth airy whoosh
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          data[i] = (b0 + b1 + b2 + white * 0.18) * 0.55;
+        }
+      } catch (error) {
+        ctx = null;
+      }
+      return ctx;
+    }
+
+    function start() {
+      const audioCtx = ensureContext();
+      if (!audioCtx || !noiseBuffer) return;
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (active) return;
+      active = true;
+      const now = audioCtx.currentTime;
+
+      noiseSrc = audioCtx.createBufferSource();
+      noiseSrc.buffer = noiseBuffer;
+      noiseSrc.loop = true;
+
+      filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(320, now);
+      filter.Q.setValueAtTime(2.6, now);
+
+      noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.0001, now);
+      // Soft initial pickup swoosh
+      noiseGain.gain.linearRampToValueAtTime(0.07, now + 0.06);
+      noiseGain.gain.setTargetAtTime(0.0001, now + 0.08, 0.07);
+
+      noiseSrc.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+      noiseSrc.start(now);
+
+      // Subtle ethereal harmonic glide for a cosmic "whoooz" character
+      osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(240, now);
+
+      oscGain = audioCtx.createGain();
+      oscGain.gain.setValueAtTime(0.0001, now);
+
+      osc.connect(oscGain);
+      oscGain.connect(audioCtx.destination);
+      osc.start(now);
+    }
+
+    function update(speed, timeOfDay) {
+      if (!active || !ctx || !filter || !noiseGain || !osc || !oscGain) return;
+      const now = ctx.currentTime;
+      // Normalize drag speed into 0..1 intensity
+      const intensity = Math.min(1, Math.pow(speed / 1.4, 0.75));
+      // Sky brightness factor (higher pitch near noon, deeper near midnight)
+      const dayFactor = Math.max(0, Math.sin(((timeOfDay - 360) / 720) * Math.PI));
+
+      const targetFreq = 240 + intensity * 1280 + dayFactor * 180;
+      const targetNoiseVol = 0.015 + intensity * 0.2;
+      const targetOscFreq = 190 + intensity * 280 + dayFactor * 90;
+      const targetOscVol = intensity * 0.032;
+
+      filter.frequency.setTargetAtTime(targetFreq, now, 0.035);
+      filter.Q.setTargetAtTime(2.2 + intensity * 2.0, now, 0.05);
+      noiseGain.gain.setTargetAtTime(targetNoiseVol, now, 0.025);
+      osc.frequency.setTargetAtTime(targetOscFreq, now, 0.045);
+      oscGain.gain.setTargetAtTime(targetOscVol, now, 0.035);
+
+      if (decayTimer) window.clearTimeout(decayTimer);
+      decayTimer = window.setTimeout(() => {
+        if (!active || !ctx || !noiseGain || !oscGain) return;
+        const t = ctx.currentTime;
+        noiseGain.gain.setTargetAtTime(0.0001, t, 0.07);
+        oscGain.gain.setTargetAtTime(0.0001, t, 0.07);
+      }, 65);
+    }
+
+    function stop() {
+      if (!active || !ctx) return;
+      active = false;
+      if (decayTimer) {
+        window.clearTimeout(decayTimer);
+        decayTimer = null;
+      }
+      const now = ctx.currentTime;
+      const sNoise = noiseSrc;
+      const sOsc = osc;
+      if (noiseGain) noiseGain.gain.setTargetAtTime(0.0001, now, 0.05);
+      if (oscGain) oscGain.gain.setTargetAtTime(0.0001, now, 0.05);
+      noiseSrc = null;
+      filter = null;
+      noiseGain = null;
+      osc = null;
+      oscGain = null;
+      window.setTimeout(() => {
+        try { if (sNoise) { sNoise.stop(); sNoise.disconnect(); } } catch (e) {}
+        try { if (sOsc) { sOsc.stop(); sOsc.disconnect(); } } catch (e) {}
+      }, 220);
+    }
+
+    return { start, update, stop };
+  })();
+
   window.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || !hit(e)) return;
     e.preventDefault();
@@ -2864,9 +3007,17 @@
     tweenState = null;
     const halves = posMod(getTimeOfDay() - 360, 1440) / 720; // 0-1 day, 1-2 night
     const whole = Math.floor(halves);
-    drag = { id: e.pointerId, x: toSky(e).x, pos: whole + (1 - Math.cos(Math.PI * (halves - whole))) / 2 };
+    const sx = toSky(e).x;
+    drag = {
+      id: e.pointerId,
+      x: sx,
+      lastX: sx,
+      lastTime: performance.now(),
+      pos: whole + (1 - Math.cos(Math.PI * (halves - whole))) / 2
+    };
     root.classList.add('sky-drag');
     setLive(false);
+    celestialWhoosh.start();
   });
   document.addEventListener('click', (e) => {
     if (!hitTree(e)) return;
@@ -2883,13 +3034,21 @@
   window.addEventListener('pointermove', (e) => {
     if (!drag) { root.classList.toggle('sky-grab', hit(e)); return; }
     if (e.pointerId !== drag.id) return;
-    const pos = drag.pos + (toSky(e).x - drag.x) / (2 * orbit().rx);
+    const now = performance.now();
+    const sx = toSky(e).x;
+    const dt = Math.max(8, now - drag.lastTime);
+    const speed = Math.abs(sx - drag.lastX) / dt;
+    drag.lastX = sx;
+    drag.lastTime = now;
+    const pos = drag.pos + (sx - drag.x) / (2 * orbit().rx);
     const whole = Math.floor(pos);
     const halves = whole + Math.acos(1 - 2 * (pos - whole)) / Math.PI;
     offset = posMod(360 + halves * 720, 1440) - zoneMinutes();
     drawScene();
+    celestialWhoosh.update(speed, getTimeOfDay());
   });
   ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, () => {
+    if (drag) celestialWhoosh.stop();
     drag = null;
     root.classList.remove('sky-drag');
   }));
@@ -2954,6 +3113,12 @@
 
     if (themeKey === 'night') {
       nightAmbience.setActive(true);
+    } else if (themeKey === 'dawn' || themeKey === 'pastel') {
+      dawnAmbience.setActive(true);
+    } else if (themeKey === 'noon') {
+      noonAmbience.setActive(true);
+    } else if (themeKey === 'dusk') {
+      duskAmbience.setActive(true);
     }
 
     var THEME_CFG = {
@@ -3585,6 +3750,9 @@
       event.preventDefault();
       navigating = true;
       nightAmbience.setActive(false);
+      dawnAmbience.setActive(false);
+      noonAmbience.setActive(false);
+      duskAmbience.setActive(false);
       fastForwardMusic.setActive(false);
 
       if (reducedMotion || !overlay) {
@@ -4278,9 +4446,9 @@
       "[data-easter-tree]"
     ].join(", ");
 
-    // House elements keep their dedicated house-hover.mp3 on hover,
+    // House elements & footer doors keep their dedicated hover SFX,
     // while still playing ui-select.wav on click.
-    var HOUSE_HOVER_SELECTOR = ".island-hotspot, [data-building-pill]";
+    var HOUSE_HOVER_SELECTOR = ".island-hotspot, [data-building-pill], .ft-door";
 
     function createPool(src, volume, size) {
       var pool = [];
@@ -4389,6 +4557,121 @@
     );
   }
 
+  /* Footer town doors
+     Hovering a house door swings it open (CSS). Clicking fully opens the
+     door, waits for the animation, then redirects to the linked profile.
+     Ctrl/Cmd/Shift/middle-click keep normal new-tab behaviour.
+     ---------------------------------------------------------------------- */
+  function initFooterDoors() {
+    var doors = document.querySelectorAll(".footer-town .ft-door");
+    if (!doors.length) return;
+
+    var reducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var OPEN_DELAY = reducedMotion ? 0 : 420;
+
+    // Synthesized wooden door / castle gate opening SFX on hover
+    var doorAudioCtx = null;
+    var lastDoorSfxTime = 0;
+
+    function getDoorAudioCtx() {
+      if (doorAudioCtx) return doorAudioCtx;
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      try {
+        doorAudioCtx = new Ctx();
+      } catch (error) {
+        doorAudioCtx = null;
+      }
+      return doorAudioCtx;
+    }
+
+    function playDoorOpenSfx(isGate) {
+      var nowMs = Date.now();
+      if (nowMs - lastDoorSfxTime < 60) return;
+      lastDoorSfxTime = nowMs;
+
+      var ctx = getDoorAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(function () {});
+      }
+
+      var now = ctx.currentTime;
+
+      // 1. Crisp wooden/iron latch click
+      var latchOsc = ctx.createOscillator();
+      var latchGain = ctx.createGain();
+      latchOsc.type = "triangle";
+      latchOsc.frequency.setValueAtTime(isGate ? 185 : 320, now);
+      latchOsc.frequency.exponentialRampToValueAtTime(isGate ? 72 : 120, now + 0.035);
+      latchGain.gain.setValueAtTime(0.0001, now);
+      latchGain.gain.linearRampToValueAtTime(isGate ? 0.16 : 0.12, now + 0.005);
+      latchGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+      latchOsc.connect(latchGain);
+      latchGain.connect(ctx.destination);
+      latchOsc.start(now);
+      latchOsc.stop(now + 0.045);
+
+      // 2. Warm hinge creak / swing matching the 260ms open animation
+      var creakStart = now + 0.025;
+      var creakDur = isGate ? 0.28 : 0.21;
+
+      var creakOsc = ctx.createOscillator();
+      var creakFilter = ctx.createBiquadFilter();
+      var creakGain = ctx.createGain();
+
+      creakOsc.type = "sawtooth";
+      var baseFreq = isGate ? 128 : 215;
+      creakOsc.frequency.setValueAtTime(baseFreq, creakStart);
+      creakOsc.frequency.exponentialRampToValueAtTime(baseFreq * 1.48, creakStart + creakDur * 0.55);
+      creakOsc.frequency.exponentialRampToValueAtTime(baseFreq * 1.18, creakStart + creakDur);
+
+      creakFilter.type = "bandpass";
+      creakFilter.frequency.setValueAtTime(isGate ? 420 : 760, creakStart);
+      creakFilter.frequency.linearRampToValueAtTime(isGate ? 680 : 1180, creakStart + creakDur * 0.6);
+      creakFilter.Q.setValueAtTime(isGate ? 4.2 : 5.0, creakStart);
+
+      creakGain.gain.setValueAtTime(0.0001, creakStart);
+      creakGain.gain.linearRampToValueAtTime(isGate ? 0.13 : 0.095, creakStart + 0.04);
+      creakGain.gain.exponentialRampToValueAtTime(0.0001, creakStart + creakDur);
+
+      creakOsc.connect(creakFilter);
+      creakFilter.connect(creakGain);
+      creakGain.connect(ctx.destination);
+      creakOsc.start(creakStart);
+      creakOsc.stop(creakStart + creakDur + 0.02);
+    }
+
+    doors.forEach(function (door) {
+      var isGate = door.classList.contains("ft-door--gate");
+      door.addEventListener("mouseenter", function () {
+        playDoorOpenSfx(isGate);
+      });
+      door.addEventListener("focus", function () {
+        playDoorOpenSfx(isGate);
+      });
+      door.addEventListener("click", function (event) {
+        if (event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        var href = door.getAttribute("href");
+        if (!href) return;
+        event.preventDefault();
+        door.classList.add("is-open");
+        window.setTimeout(function () {
+          window.location.href = href;
+        }, OPEN_DELAY);
+      });
+    });
+
+    // Close doors again when returning via the back button (bfcache)
+    window.addEventListener("pageshow", function () {
+      doors.forEach(function (door) {
+        door.classList.remove("is-open");
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initMobileNav();
     initChoiceForms();
@@ -4401,5 +4684,6 @@
     initPageTransition();
     initTreeEasterEgg();
     initUiSfx();
+    initFooterDoors();
   });
 })();
